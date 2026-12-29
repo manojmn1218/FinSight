@@ -148,41 +148,45 @@ export default function SignupPage() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-      <div className="blob blob-3" style={{ left: '-10%', top: '-10%', width: 500, height: 500 }} />
-      <div className="blob blob-2" style={{ right: '-5%', bottom: '-5%', width: 400, height: 400 }} />
+    <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: '24px 16px' }}>
+      <div className="ambient-stage" aria-hidden="true">
+        <div className="ambient-orb ambient-orb--warm" />
+        <div className="ambient-orb ambient-orb--amber" />
+        <div className="ambient-orb ambient-orb--cool" />
+        <div className="ambient-grid-overlay" />
+      </div>
 
       <motion.div
-        className="panel"
-        style={{ width: '100%', maxWidth: 440, padding: '40px 32px', zIndex: 1 }}
+        className="glass-layer-3"
+        style={{ width: '100%', maxWidth: 448, padding: '32px', zIndex: 1 }}
         initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
           <Link to="/login" aria-label="FinSight Home">
             <FinSightLogo size={48} className="app-logo auth-blend" style={{ cursor: 'pointer' }} />
           </Link>
         </div>
-        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--purple)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10, textAlign: 'center' }}>Secure Registration</div>
-        <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8, textAlign: 'center' }}>Create your account</h2>
-        <p style={{ fontSize: 13.5, color: 'var(--text2)', marginBottom: 28, textAlign: 'center' }}>Private on-device statement analysis, automated ledger audits, and capital tracking.</p>
+        <div className="type-overline" style={{ color: 'var(--pop)', marginBottom: 8, textAlign: 'center' }}>Secure Registration</div>
+        <h1 className="type-h1" style={{ marginBottom: 8, textAlign: 'center' }}>Create your account</h1>
+        <p className="type-body" style={{ marginBottom: 24, textAlign: 'center' }}>Private on-device statement analysis, automated ledger audits, and capital tracking.</p>
 
         {error && (
-          <div style={{ padding: '12px 14px', background: 'rgba(248,113,113,0.12)', color: '#f87171', borderRadius: 8, fontSize: 13, fontWeight: 500, marginBottom: 16, border: '1px solid rgba(248,113,113,0.25)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ padding: '12px 16px', background: 'rgba(220, 38, 38, 0.08)', color: 'var(--red)', borderRadius: 8, fontSize: 13, fontWeight: 500, marginBottom: 16, border: '1px solid rgba(220, 38, 38, 0.25)', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
               <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{error}</span>
             </div>
             {error.includes('backend server') && (
-              <div style={{ fontSize: 12, color: 'var(--text2)', borderTop: '1px solid rgba(248,113,113,0.2)', paddingTop: 6, lineHeight: 1.4 }}>
+              <div style={{ fontSize: 12, color: 'var(--text2)', borderTop: '1px solid rgba(220, 38, 38, 0.2)', paddingTop: 8, lineHeight: 1.4 }}>
                 <Info size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-                <strong>Tip:</strong> In your terminal, run <code style={{ color: '#a78bfa', background: 'rgba(0,0,0,0.2)', padding: '1px 5px', borderRadius: 4 }}>npm run dev</code> to start both frontend &amp; backend.
+                <strong>Tip:</strong> In your terminal, run <code style={{ color: 'var(--pop)', background: 'var(--bg2)', padding: '2px 6px', borderRadius: 4 }}>npm run dev</code> to start both frontend &amp; backend.
               </div>
             )}
           </div>
         )}
 
         {/* Google Authentication — Single Button */}
-        <div style={{ marginBottom: 18, display: 'flex', justifyContent: 'center', width: '100%', minHeight: 44 }}>
+        <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'center', width: '100%', minHeight: 44 }}>
           {hasGoogleClientId ? (
             <GoogleLogin
               onSuccess={handleGoogleSuccess}
@@ -196,24 +200,18 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={handleCustomGoogleClick}
+              className="btn-outline"
               style={{
                 width: '100%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 12,
-                padding: '11px 18px',
+                padding: '12px 16px',
                 borderRadius: 24,
-                border: '1px solid rgba(255,255,255,0.14)',
-                background: 'rgba(255,255,255,0.06)',
-                color: '#ffffff',
                 fontSize: 14,
                 fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
               }}
-              onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
-              onMouseOut={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
             >
               <GoogleIcon />
               <span>Sign up with Google</span>
@@ -221,25 +219,25 @@ export default function SignupPage() {
           )}
         </div>
 
-        <p style={{ fontSize: 11, color: 'var(--text3)', textAlign: 'center', marginBottom: 16, lineHeight: 1.4 }}>
+        <p style={{ fontSize: 11.5, color: 'var(--text3)', textAlign: 'center', marginBottom: 16, lineHeight: 1.45 }}>
           By continuing, you verify you are 18+ and accept our{' '}
-          <Link to="/legal" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--purple)', textDecoration: 'underline' }}>Terms</Link> &amp;{' '}
-          <Link to="/legal#privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--purple)', textDecoration: 'underline' }}>Privacy Policy</Link>.
+          <Link to="/legal" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--pop)', textDecoration: 'underline' }}>Terms</Link> &amp;{' '}
+          <Link to="/legal#privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--pop)', textDecoration: 'underline' }}>Privacy Policy</Link>.
         </p>
 
         {infoMsg && (
-          <div style={{ padding: '10px 14px', background: 'rgba(96,165,250,0.12)', color: '#93c5fd', borderRadius: 8, fontSize: 12, marginBottom: 14, border: '1px solid rgba(96,165,250,0.25)', lineHeight: 1.4 }}>
+          <div style={{ padding: '12px 16px', background: 'rgba(2, 132, 199, 0.08)', color: 'var(--blue)', borderRadius: 8, fontSize: 12, marginBottom: 16, border: '1px solid rgba(2, 132, 199, 0.25)', lineHeight: 1.45 }}>
             {infoMsg}
           </div>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
           <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-          <span style={{ fontSize: 11, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: 1, fontWeight: 600 }}>or with email</span>
+          <span className="type-overline">or with email</span>
           <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
         </div>
 
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <label className="label">Full name</label>
             <input type="text" placeholder="Your name" value={name} onChange={e => setName(e.target.value)} required className="input" />
@@ -270,10 +268,10 @@ export default function SignupPage() {
 
           {/* COPPA Compliance & Age Verification Gate */}
           <div style={{
-            padding: '12px 14px',
+            padding: '12px 16px',
             borderRadius: 'var(--radius-sm)',
-            background: ageConfirmed ? 'rgba(52, 211, 153, 0.06)' : 'rgba(255, 255, 255, 0.02)',
-            border: `1px solid ${ageConfirmed ? 'rgba(52, 211, 153, 0.3)' : 'var(--border)'}`,
+            background: ageConfirmed ? 'rgba(21, 128, 61, 0.08)' : 'var(--glass-base)',
+            border: `1px solid ${ageConfirmed ? 'rgba(21, 128, 61, 0.3)' : 'var(--border)'}`,
             transition: 'all 0.2s ease',
           }}>
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', userSelect: 'none' }}>

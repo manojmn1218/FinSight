@@ -5,6 +5,7 @@ import { useFinance } from '../context/FinanceContext';
 import { CATEGORY_CONFIG } from '../utils/types';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../utils/format';
+import PageHero from '../components/PageHero';
 
 export default function InsightsPage() {
   const { data, totalExpenses, budget } = useFinance();
@@ -74,7 +75,7 @@ export default function InsightsPage() {
       icon: Wallet,
       title: 'Financial Overview',
       desc: `From ${txns.length} transactions: Total income ${fmt(income)}, total expenses ${fmt(expenses)}, net ${net >= 0 ? 'surplus' : 'deficit'} of ${fmt(net)}. ${months.length > 1 ? `Avg monthly spend: ${fmt(avgMonthlyExpense)}.` : ''}`,
-      color: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.08)',
+      color: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.1)',
       link: '/reports',
     });
 
@@ -88,7 +89,7 @@ export default function InsightsPage() {
         title: `Top Spend: ${topCat} (${topPct}%)`,
         desc: `${fmt(topAmt)} spent on ${topCat}, making up ${topPct}% of all expenses.${sortedCats.length > 1 ? ` Runner-up: ${sortedCats[1][0]} at ${fmt(sortedCats[1][1])}.` : ''} ${topPct > 40 ? 'This category accounts for over 40% of your total spend.' : ''}`,
         color: cfg?.color || 'var(--pop)',
-        bg: cfg?.bg || 'rgba(234, 88, 12, 0.08)',
+        bg: cfg?.bg || 'rgba(234, 88, 12, 0.1)',
         link: '/analytics',
       });
     }
@@ -104,8 +105,8 @@ export default function InsightsPage() {
           : savingsRate >= 0
             ? `Savings rate is ${savingsRate}%, below the 20% target. Saving ${fmt(income * 0.2 - net)} more reaches the target.`
             : `Expenses exceed income by ${fmt(Math.abs(net))}. Review top expense categories to rebalance cash flow.`,
-      color: savingsRate >= 20 ? '#34d399' : savingsRate >= 0 ? '#f0b429' : '#f87171',
-      bg: savingsRate >= 20 ? 'rgba(52,211,153,0.08)' : savingsRate >= 0 ? 'rgba(240,180,41,0.08)' : 'rgba(248,113,113,0.08)',
+      color: savingsRate >= 20 ? 'var(--green)' : savingsRate >= 0 ? 'var(--amber)' : 'var(--red)',
+      bg: savingsRate >= 20 ? 'rgba(21,128,61,0.1)' : savingsRate >= 0 ? 'rgba(180,83,9,0.1)' : 'rgba(220,38,38,0.1)',
     });
 
     // 4. Spending trend (if multiple months)
@@ -207,57 +208,67 @@ export default function InsightsPage() {
 
   if (data.currentPlan === 'Basic') {
     return (
-      <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '65vh', textAlign: 'center', padding: 20 }}>
-        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.4 }}>
-          <div style={{ width: 80, height: 80, borderRadius: 24, background: 'rgba(167,139,250,0.15)', color: 'var(--purple)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Lock size={40} />
+      <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <PageHero
+          variant="editorial"
+          eyebrow={<><Lock size={12} /><span>Pro Intelligence Tier</span></>}
+          title="AI Insights"
+          subtitle="Automated anomaly alerts, recurring bill telemetry, and actuarial cash-flow forecasts powered by your ledger."
+          actions={
+            <Link to="/premium" className="btn-primary" style={{ padding: '12px 24px', fontSize: 14 }}>
+              Upgrade to Pro
+            </Link>
+          }
+        />
+        <div className="glass-layer-2" style={{ padding: 32, textAlign: 'center', maxWidth: 640, margin: '0 auto', width: '100%' }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: 'rgba(234,88,12,0.1)', color: 'var(--pop)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+            <Lock size={28} />
           </div>
-        </motion.div>
-        <h2 style={{ fontSize: 24, fontWeight: 800, marginBottom: 12 }}>AI Insights</h2>
-        <p style={{ fontSize: 14, color: 'var(--text2)', maxWidth: 440, marginBottom: 32, lineHeight: 1.6 }}>
-          AI Insights analyzes your statements to flag unusual transactions, track recurring subscription charges, and project cash flow trends.
-        </p>
-        <Link to="/premium" className="btn-primary" style={{ padding: '12px 32px', fontSize: 15 }}>
-          Upgrade to Pro ⚡
-        </Link>
-        <div style={{ display: 'flex', gap: 24, justifyContent: 'center', marginTop: 40, fontSize: 12, color: 'var(--text3)' }}>
-          <span>📈 Saving predictions</span>
-          <span>🚨 Creep alerts</span>
-          <span>📊 Tax optimization</span>
+          <h2 className="type-h2" style={{ marginBottom: 8 }}>Unlock Smart Financial Intelligence</h2>
+          <p className="type-body" style={{ maxWidth: 440, margin: '0 auto 24px' }}>
+            AI Insights analyzes your statements to flag unusual transactions, track recurring subscription charges, and project cash flow trends.
+          </p>
+          <div style={{ display: 'flex', gap: 24, justifyContent: 'center', fontSize: 12, color: 'var(--text3)', flexWrap: 'wrap' }}>
+            <span>Saving Predictions</span>
+            <span>Creep Alerts</span>
+            <span>Tax Optimization</span>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>AI Insights</h1>
-        <p style={{ color: 'var(--text2)', fontSize: 14 }}>
-          {hasTxns
-            ? `${insights.length} personalized insights from ${txns.length} analyzed transactions.`
-            : 'Personalized financial advice based on your data.'}
-        </p>
-      </div>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <PageHero
+        variant="editorial"
+        eyebrow={<><Lightbulb size={12} /><span>Actuarial Telemetry</span></>}
+        title="AI Insights"
+        subtitle={
+          hasTxns
+            ? `${insights.length} personalized financial signals derived from ${txns.length} analyzed transactions.`
+            : 'Personalized financial recommendations tuned to your cash flow.'
+        }
+      />
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {insights.map((ins, i) => {
           const Icon = ins.icon;
           const content = (
             <motion.div
               key={ins.title}
               className="panel panel-glow"
-              style={{ padding: '20px 24px', display: 'flex', gap: 18, alignItems: 'flex-start', borderLeft: `3px solid ${ins.color}`, cursor: ins.link ? 'pointer' : 'default', textDecoration: 'none', color: 'inherit' }}
+              style={{ padding: '24px', display: 'flex', gap: 16, alignItems: 'flex-start', borderLeft: `3px solid ${ins.color}`, cursor: ins.link ? 'pointer' : 'default', textDecoration: 'none', color: 'inherit' }}
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.06, duration: 0.35, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] }}
             >
-              <div style={{ padding: 10, background: ins.bg, borderRadius: 12, color: ins.color, flexShrink: 0 }}>
+              <div style={{ padding: 12, background: ins.bg, borderRadius: 12, color: ins.color, flexShrink: 0 }}>
                 <Icon size={22} />
               </div>
               <div style={{ flex: 1 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>{ins.title}</h3>
-                <p style={{ color: 'var(--text2)', lineHeight: 1.65, fontSize: 13 }}>{ins.desc}</p>
+                <h3 className="type-h3" style={{ marginBottom: 4 }}>{ins.title}</h3>
+                <p className="type-body">{ins.desc}</p>
               </div>
               <ArrowRight size={16} style={{ color: 'var(--text3)', flexShrink: 0, marginTop: 4 }} />
             </motion.div>

@@ -7,6 +7,7 @@ import type { Category } from '../utils/types';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../utils/format';
+import PageHero from '../components/PageHero';
 
 export default function ReportsPage() {
   const { data } = useFinance();
@@ -134,48 +135,52 @@ export default function ReportsPage() {
   const an = (i: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.06, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } });
 
   return (
-    <div className="page-enter reports-print-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 960, margin: '0 auto' }}>
+    <div className="page-enter reports-print-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       
-      {/* Title & Actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} className="no-print">
-        <div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 4 }}>Financial Statement & Audit</h1>
-          <p style={{ color: 'var(--text2)', fontSize: 14 }}>Formal balance ledger, category budget variance analysis, and liquidity audit.</p>
-        </div>
-        <button onClick={handlePrint} className="btn-outline" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px' }} disabled={!hasTxns}>
-          <Printer size={16} /> Print Statement
-        </button>
-      </div>
+      {/* Full-Bleed Statement & Audit Hero */}
+      <PageHero
+        variant="editorial"
+        className="no-print"
+        eyebrow={<><BookOpen size={12} /><span>Actuarial Audit &amp; Variance Ledger</span></>}
+        title="Financial Statement &amp; Audit"
+        subtitle="Formal balance ledger, category budget variance analysis, and household liquidity index."
+        actions={
+          <button onClick={handlePrint} className="btn-outline" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px' }} disabled={!hasTxns}>
+            <Printer size={16} /> Print Statement
+          </button>
+        }
+      />
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1024, margin: '0 auto', width: '100%' }}>
       {!hasTxns ? (
-        <div className="panel" style={{ padding: '80px 40px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+        <div className="panel" style={{ padding: '64px 32px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
           <FileText size={48} color="var(--text3)" />
-          <h2 style={{ fontSize: 20, fontWeight: 700 }}>No Statement Uploaded</h2>
-          <p style={{ color: 'var(--text2)', maxWidth: 440, fontSize: 14, lineHeight: 1.6 }}>
+          <h2 className="type-h2">No Statement Uploaded</h2>
+          <p className="type-body" style={{ maxWidth: 440 }}>
             Formal audit reports, budget variance tables, and liquidity indexes are computed using actual transaction history. Please upload your bank statements.
           </p>
-          <Link to="/transactions" className="btn-primary" style={{ padding: '10px 24px' }}>Upload Statement</Link>
+          <Link to="/transactions" className="btn-primary" style={{ padding: '12px 24px' }}>Upload Statement</Link>
         </div>
       ) : (
         <>
           {/* Executive Summary Card (Audit Style) */}
-          <motion.div className="panel" style={{ padding: 28, borderLeft: `4px solid ${auditOpinion.color}` }} {...an(0)}>
+          <motion.div className="panel" style={{ padding: 24, borderLeft: `4px solid ${auditOpinion.color}` }} {...an(0)}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <span style={{ fontSize: 11, fontWeight: 750, textTransform: 'uppercase', letterSpacing: 1, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <BookOpen size={13} /> EXECUTIVE AUDIT SUMMARY
+              <span className="type-overline" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <BookOpen size={13} /> Executive Audit Summary
               </span>
               <span className="badge" style={{ background: `${auditOpinion.color}15`, color: auditOpinion.color, fontSize: 11, fontWeight: 700 }}>
                 {auditOpinion.status}
               </span>
             </div>
-            <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Auditor's Financial Opinion</h2>
-            <p style={{ fontSize: 14, color: 'var(--text2)', lineHeight: 1.7, margin: 0, fontStyle: 'italic' }}>
+            <h2 className="type-h3" style={{ marginBottom: 8 }}>Auditor's Financial Opinion</h2>
+            <p className="type-body" style={{ margin: 0, fontStyle: 'italic' }}>
               "{auditOpinion.text}"
             </p>
           </motion.div>
 
           {/* Key Financial Ledger & Ratios */}
-          <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 20 }}>
+          <div className="responsive-grid-3-2" style={{ gap: 24 }}>
             {/* Balance Ledger */}
             <motion.div className="panel" style={{ padding: 24 }} {...an(1)}>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text3)', marginBottom: 16, textTransform: 'uppercase', letterSpacing: 0.8, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -331,6 +336,7 @@ export default function ReportsPage() {
           </motion.div>
         </>
       )}
+      </div>
 
       {/* CSS for print mode */}
       <style>{`

@@ -16,6 +16,7 @@ import CategoryIcon from '../components/CategoryIcon';
 import type { BankDataResult } from '../utils/setuApi';
 import { api, type AiParseResponse, type AiStatusResponse } from '../services/api';
 import { formatCurrency, getErrorMessage } from '../utils/format';
+import PageHero from '../components/PageHero';
 
 interface AiStagedTransaction {
   id: string;
@@ -638,85 +639,144 @@ export default function TransactionsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1200, margin: '0 auto', width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
       {/* ═══════════════════════════════════════════════ */}
-      {/* PAGE HEADER                                    */}
+      {/* FULL-BLEED LEDGER HERO & 4-CARD METRIC STRIP   */}
       {/* ═══════════════════════════════════════════════ */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
-            <h1 style={{ fontSize: 28, fontWeight: 750, margin: 0, letterSpacing: '-0.5px' }}>
-              Transactions
-            </h1>
-            <span
-              style={{
-                fontSize: 11.5,
-                fontWeight: 600,
-                padding: '3px 10px',
-                borderRadius: 999,
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                color: 'var(--text2)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981' }} />
-              {aiStatus?.activeProvider === 'gemini' ? 'FinSight AI' : 'Auto-Categorization'}
-            </span>
-          </div>
-          <p style={{ color: 'var(--text2)', fontSize: 14, margin: 0 }}>
-            Unified ledger with automated bank statement OCR & exact 12-category matching.
-          </p>
-        </div>
-
-        {/* Quick action buttons */}
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          {/* Gemini AI Connect / Status Button */}
-          <button
-            onClick={() => setShowAiKeyModal(true)}
-            className="btn-outline"
-            style={{ padding: '8px 14px', fontSize: 12.5, borderRadius: 10 }}
-          >
-            <Sliders size={13} color="var(--text2)" />
-            {aiStatus?.hasGeminiKey ? 'Model Configured' : 'Configure API Key'}
-          </button>
-
-          {/* Re-classify with AI Button */}
-          {txns.length > 0 && (
+      <PageHero
+        variant="editorial"
+        eyebrow={
+          <>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
+            <span>{aiStatus?.activeProvider === 'gemini' ? 'FinSight AI Engine' : 'Auto-Categorization Pipeline'}</span>
+          </>
+        }
+        title="Transactions"
+        subtitle="Unified financial ledger with dual-pipeline PDF statement OCR and deterministic 12-category classification."
+        actions={
+          <>
             <button
-              className="btn-ghost"
-              disabled={reclassifying}
-              onClick={handleReclassifyAll}
-              title="Have Gemini AI re-evaluate and accurately classify all ledger transactions"
-              style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 14px', fontSize: 12.5, borderRadius: 10 }}
+              onClick={() => setShowAiKeyModal(true)}
+              className="btn-outline"
+              style={{ padding: '8px 16px', fontSize: 13 }}
             >
-              {reclassifying ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <RefreshCw size={14} />}
-              {reclassifying ? 'AI Classifying…' : 'Re-classify with AI'}
+              <Sliders size={14} color="var(--text2)" />
+              {aiStatus?.hasGeminiKey ? 'Model Configured' : 'Configure API Key'}
             </button>
-          )}
 
-          <button
-            className="btn-primary"
-            onClick={() => fileRef.current?.click()}
-            style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', fontSize: 13 }}
-          >
-            <Upload size={15} /> Upload Statement (PDF, CSV, Excel)
-          </button>
-        </div>
-      </div>
+            {txns.length > 0 && (
+              <button
+                className="btn-outline"
+                disabled={reclassifying}
+                onClick={handleReclassifyAll}
+                title="Have Gemini AI re-evaluate and accurately classify all ledger transactions"
+                style={{ padding: '8px 16px', fontSize: 13 }}
+              >
+                {reclassifying ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <RefreshCw size={14} />}
+                {reclassifying ? 'AI Classifying…' : 'Re-classify with AI'}
+              </button>
+            )}
 
+            <button
+              className="btn-primary"
+              onClick={() => fileRef.current?.click()}
+              style={{ padding: '10px 20px', fontSize: 13 }}
+            >
+              <Upload size={15} /> Upload Statement
+            </button>
+          </>
+        }
+      >
+        {/* 4-COLUMN LAYERED GLASS TELEMETRY STRIP (8pt Grid) */}
+        {txns.length > 0 && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+            {/* Card 1: Total Transactions */}
+            <div className="glass-layer-2" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{
+                width: 48, height: 48, borderRadius: 12,
+                background: 'var(--bg2)', border: '1px solid var(--border)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text)', flexShrink: 0,
+              }}>
+                <Layers size={22} />
+              </div>
+              <div>
+                <p className="type-overline" style={{ margin: 0 }}>Total Records</p>
+                <p className="type-h2 tnum" style={{ margin: '2px 0 0' }}>{txns.length}</p>
+                <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                  {filtered.length !== txns.length ? `${filtered.length} filtered` : 'All statement & manual entries'}
+                </p>
+              </div>
+            </div>
+
+            {/* Card 2: Total Credits */}
+            <div className="glass-layer-2 panel-glow" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{
+                width: 48, height: 48, borderRadius: 12,
+                background: 'rgba(21, 128, 61, 0.1)', border: '1px solid rgba(21, 128, 61, 0.22)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--green)', flexShrink: 0,
+              }}>
+                <ArrowDownLeft size={22} />
+              </div>
+              <div>
+                <p className="type-overline" style={{ margin: 0 }}>Total Inflow</p>
+                <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: '2px 0 0' }}>+{fmt(totalIncome)}</p>
+                <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                  {txns.filter(t => t.amount > 0).length} credit entries
+                </p>
+              </div>
+            </div>
+
+            {/* Card 3: Total Debits */}
+            <div className="glass-layer-2 panel-glow" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{
+                width: 48, height: 48, borderRadius: 12,
+                background: 'rgba(220, 38, 38, 0.08)', border: '1px solid rgba(220, 38, 38, 0.2)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--red)', flexShrink: 0,
+              }}>
+                <ArrowUpRight size={22} />
+              </div>
+              <div>
+                <p className="type-overline" style={{ margin: 0 }}>Total Outflow</p>
+                <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>-{fmt(totalExpense)}</p>
+                <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                  {txns.filter(t => t.amount < 0).length} debit expenses
+                </p>
+              </div>
+            </div>
+
+            {/* Card 4: Active Categories */}
+            <div className="glass-layer-2 panel-glow" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{
+                width: 48, height: 48, borderRadius: 12,
+                background: 'rgba(234, 88, 12, 0.1)', border: '1px solid rgba(234, 88, 12, 0.22)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)', flexShrink: 0,
+              }}>
+                <FolderCheck size={22} />
+              </div>
+              <div>
+                <p className="type-overline" style={{ margin: 0 }}>Active Categories</p>
+                <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>
+                  {new Set(txns.map(t => t.category)).size} / 12
+                </p>
+                <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                  Exact FinSight taxonomy
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </PageHero>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1320, margin: '0 auto', width: '100%' }}>
       {/* AI Reclassifying live notification */}
       {reclassifying && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
+          className="glass-layer-2"
           style={{
-            display: 'flex', alignItems: 'center', gap: 12, padding: '14px 20px',
-            background: 'var(--surface)',
-            border: '1px solid var(--border)', borderRadius: 12, fontSize: 13, color: 'var(--text)',
-            boxShadow: 'var(--shadow)',
+            display: 'flex', alignItems: 'center', gap: 12, padding: '16px 24px',
+            fontSize: 13, color: 'var(--text)',
           }}
         >
           <Loader2 size={18} color="var(--pop)" style={{ animation: 'spin 1s linear infinite' }} />
@@ -732,13 +792,13 @@ export default function TransactionsPage() {
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
+          className="glass-layer-1"
           style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '14px 20px', background: 'var(--bg2)',
-            border: '1px solid var(--border)', borderRadius: 'var(--radius)', fontSize: 13,
+            padding: '16px 24px', fontSize: 13,
           }}
         >
-          <span style={{ color: 'var(--text2)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ color: 'var(--text2)', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <FileText size={15} color="var(--pop)" /> Statement Uploads: <strong>{data.statementUploadsCount || 0}/3</strong> processed on free plan.
           </span>
           {(data.statementUploadsCount || 0) >= 3 ? (
@@ -749,102 +809,6 @@ export default function TransactionsPage() {
             <span style={{ color: 'var(--text3)' }}>Basic plan limit</span>
           )}
         </motion.div>
-      )}
-
-      {/* ═══════════════════════════════════════════════ */}
-      {/* 4-COLUMN STATS METRIC GRID                     */}
-      {/* ═══════════════════════════════════════════════ */}
-      {txns.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-          {/* Card 1: Total Transactions */}
-          <div className="panel" style={{ padding: '18px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{
-              width: 48, height: 48, borderRadius: 14,
-              background: 'var(--bg2)', border: '1px solid var(--border)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text)', flexShrink: 0,
-            }}>
-              <Layers size={22} />
-            </div>
-            <div>
-              <p style={{ fontSize: 11.5, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px', margin: 0 }}>
-                Total Records
-              </p>
-              <p style={{ fontSize: 24, fontWeight: 750, margin: '2px 0 0', letterSpacing: '-0.3px' }}>
-                {txns.length}
-              </p>
-              <p style={{ fontSize: 11, color: 'var(--text2)', margin: '2px 0 0' }}>
-                {filtered.length !== txns.length ? `${filtered.length} filtered` : 'All statement & manual entries'}
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Total Credits */}
-          <div className="panel panel-glow" style={{ padding: '18px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{
-              width: 48, height: 48, borderRadius: 14,
-              background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4ade80', flexShrink: 0,
-            }}>
-              <ArrowDownLeft size={22} />
-            </div>
-            <div>
-              <p style={{ fontSize: 11.5, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px', margin: 0 }}>
-                Total Inflow (Credits)
-              </p>
-              <p style={{ fontSize: 24, fontWeight: 750, color: 'var(--green)', margin: '2px 0 0', letterSpacing: '-0.3px' }}>
-                +{fmt(totalIncome)}
-              </p>
-              <p style={{ fontSize: 11, color: 'var(--text2)', margin: '2px 0 0' }}>
-                {txns.filter(t => t.amount > 0).length} credit transactions
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Total Debits */}
-          <div className="panel panel-glow" style={{ padding: '18px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{
-              width: 48, height: 48, borderRadius: 14,
-              background: 'rgba(251,113,133,0.12)', border: '1px solid rgba(251,113,133,0.2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fb7185', flexShrink: 0,
-            }}>
-              <ArrowUpRight size={22} />
-            </div>
-            <div>
-              <p style={{ fontSize: 11.5, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px', margin: 0 }}>
-                Total Outflow (Debits)
-              </p>
-              <p style={{ fontSize: 24, fontWeight: 750, color: 'var(--text)', margin: '2px 0 0', letterSpacing: '-0.3px' }}>
-                -{fmt(totalExpense)}
-              </p>
-              <p style={{ fontSize: 11, color: 'var(--text2)', margin: '2px 0 0' }}>
-                {txns.filter(t => t.amount < 0).length} debit expenses
-              </p>
-            </div>
-          </div>
-
-          {/* Card 4: Active Categories */}
-          <div className="panel panel-glow" style={{ padding: '18px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{
-              width: 48, height: 48, borderRadius: 14,
-              background: 'var(--bg2)',
-              border: '1px solid var(--border)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)', flexShrink: 0,
-            }}>
-              <FolderCheck size={22} />
-            </div>
-            <div>
-              <p style={{ fontSize: 11.5, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px', margin: 0 }}>
-                Active Categories
-              </p>
-              <p style={{ fontSize: 24, fontWeight: 750, color: 'var(--text)', margin: '2px 0 0', letterSpacing: '-0.3px' }}>
-                {new Set(txns.map(t => t.category)).size} / 12
-              </p>
-              <p style={{ fontSize: 11, color: 'var(--text2)', margin: '2px 0 0' }}>
-                Exact FinSight classification
-              </p>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* ═══════════════════════════════════════════════ */}
@@ -1999,8 +1963,8 @@ export default function TransactionsPage() {
 
               {keyModalError && (
                 <div style={{
-                  padding: '10px 14px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)',
-                  borderRadius: 8, color: '#fca5a5', fontSize: 12, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8,
+                  padding: '12px 16px', background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.25)',
+                  borderRadius: 8, color: 'var(--red)', fontSize: 12, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8,
                 }}>
                   <AlertCircle size={15} style={{ flexShrink: 0 }} />
                   <span>{keyModalError}</span>
@@ -2009,16 +1973,16 @@ export default function TransactionsPage() {
 
               {keyModalSuccess && (
                 <div style={{
-                  padding: '10px 14px', background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)',
-                  borderRadius: 8, color: '#86efac', fontSize: 12, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8,
+                  padding: '12px 16px', background: 'rgba(21,128,61,0.08)', border: '1px solid rgba(21,128,61,0.25)',
+                  borderRadius: 8, color: 'var(--green)', fontSize: 12, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8,
                 }}>
                   <CheckCircle2 size={15} style={{ flexShrink: 0 }} />
                   <span>{keyModalSuccess}</span>
                 </div>
               )}
 
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text2)', marginBottom: 6 }}>
+              <div style={{ marginBottom: 24 }}>
+                <label className="type-caption" style={{ display: 'block', fontWeight: 600, color: 'var(--text2)', marginBottom: 8 }}>
                   Paste Google Gemini API Key:
                 </label>
                 <input
@@ -2027,20 +1991,20 @@ export default function TransactionsPage() {
                   value={inputApiKey}
                   onChange={e => setInputApiKey(e.target.value)}
                   style={{
-                    width: '100%', padding: '10px 14px', fontSize: 13, borderRadius: 8,
-                    background: 'var(--surface2)', border: '1px solid var(--border)',
+                    width: '100%', padding: '12px 16px', fontSize: 13, borderRadius: 8,
+                    background: 'var(--bg3)', border: '1px solid var(--border)',
                     color: 'var(--text)', outline: 'none', fontFamily: 'monospace',
                   }}
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
                 <button
                   type="button"
                   className="btn-ghost"
                   onClick={() => setShowAiKeyModal(false)}
                   disabled={testingKey}
-                  style={{ padding: '9px 16px', fontSize: 13 }}
+                  style={{ padding: '8px 16px', fontSize: 13 }}
                 >
                   Cancel
                 </button>
@@ -2049,7 +2013,7 @@ export default function TransactionsPage() {
                   className="btn-primary"
                   onClick={handleSaveGeminiKey}
                   disabled={testingKey || !inputApiKey.trim()}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 20px', fontSize: 13 }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 20px', fontSize: 13 }}
                 >
                   {testingKey ? <Loader2 size={15} style={{ animation: 'spin 1s linear infinite' }} /> : <CheckCircle2 size={15} />}
                   {testingKey ? 'Validating API Key…' : 'Save & Validate Key'}
@@ -2059,6 +2023,7 @@ export default function TransactionsPage() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

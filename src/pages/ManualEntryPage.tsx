@@ -19,6 +19,7 @@ import { useFinance } from '../context/FinanceContext';
 import { CATEGORIES, CATEGORY_CONFIG, type Category, type Transaction } from '../utils/types';
 import { api } from '../services/api';
 import { formatCurrency } from '../utils/format';
+import PageHero from '../components/PageHero';
 
 // Payment mode options
 const PAYMENT_MODES = ['UPI', 'Credit Card', 'Debit Card', 'Net Banking', 'Cash', 'Cheque'] as const;
@@ -488,91 +489,71 @@ export default function ManualEntryPage() {
         )}
       </AnimatePresence>
 
-      {/* Hero Header */}
-      <div style={{ marginBottom: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-            <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.5px' }}>Manual Entry Hub</h1>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                padding: '4px 10px',
-                borderRadius: 20,
-                background: 'rgba(129, 140, 248, 0.15)',
-                color: 'var(--purple)',
-                border: '1px solid rgba(129, 140, 248, 0.3)',
-                textTransform: 'uppercase',
-                letterSpacing: 0.5,
-              }}
-            >
-              Granular Data Entry
-            </span>
-          </div>
-          <p style={{ color: 'var(--text2)', fontSize: 14, maxWidth: 650, lineHeight: 1.5 }}>
-            Record detailed transactions, track physical and unlinked assets, manage debt & EMI commitments, and calibrate monthly category budget allocations.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button onClick={exportManualCsv} className="btn-outline" style={{ padding: '10px 18px', fontSize: 13 }}>
+      {/* Full-Bleed Manual Entry Hub Hero */}
+      <PageHero
+        variant="editorial"
+        eyebrow={<><FileSpreadsheet size={12} /><span>Granular Data Entry</span></>}
+        title="Manual Entry Hub"
+        subtitle="Record detailed transactions, track physical and unlinked assets, manage debt & EMI commitments, and calibrate monthly category budget allocations."
+        actions={
+          <button onClick={exportManualCsv} className="btn-outline" style={{ padding: '10px 20px', fontSize: 13 }}>
             <Download size={15} /> Export CSV
           </button>
+        }
+      >
+        {/* 8pt Metrics Row inside Hero */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="type-overline">Manual Records</span>
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(234, 88, 12, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)' }}>
+                <FileSpreadsheet size={16} />
+              </div>
+            </div>
+            <p className="type-h2 tnum" style={{ margin: 0 }}>{allManualTxns.length}</p>
+            <p className="type-caption" style={{ marginTop: 4 }}>Total manual ledger entries</p>
+          </motion.div>
+
+          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="type-overline">Manual Inflow</span>
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(21, 128, 61, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--green)' }}>
+                <ArrowDownLeft size={16} />
+              </div>
+            </div>
+            <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: 0 }}>
+              +{fmt(totalManualInflow)}
+            </p>
+            <p className="type-caption" style={{ marginTop: 4 }}>Recorded earnings & credits</p>
+          </motion.div>
+
+          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="type-overline">Manual Outflow</span>
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(220, 38, 38, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--red)' }}>
+                <ArrowUpRight size={16} />
+              </div>
+            </div>
+            <p className="type-h2 tnum" style={{ color: 'var(--red)', margin: 0 }}>
+              -{fmt(totalManualOutflow)}
+            </p>
+            <p className="type-caption" style={{ marginTop: 4 }}>Recorded expenses & debits</p>
+          </motion.div>
+
+          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="type-overline">Offline Assets Tracked</span>
+              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(180, 83, 9, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--amber)' }}>
+                <Coins size={16} />
+              </div>
+            </div>
+            <p className="type-h2 tnum" style={{ color: 'var(--amber)', margin: 0 }}>
+              {fmt(totalAssetValue)}
+            </p>
+            <p className="type-caption" style={{ marginTop: 4 }}>{manualAssets.length} asset holdings logged</p>
+          </motion.div>
         </div>
-      </div>
-
-      {/* Metrics Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 28 }}>
-        <motion.div className="panel" style={{ padding: '20px 22px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500 }}>Manual Records</span>
-            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(129, 140, 248, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple)' }}>
-              <FileSpreadsheet size={18} />
-            </div>
-          </div>
-          <p style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{allManualTxns.length}</p>
-          <p style={{ fontSize: 12, color: 'var(--text3)', marginTop: 4 }}>Total manual ledger entries</p>
-        </motion.div>
-
-        <motion.div className="panel" style={{ padding: '20px 22px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500 }}>Manual Inflow</span>
-            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(52, 211, 153, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--green)' }}>
-              <ArrowDownLeft size={18} />
-            </div>
-          </div>
-          <p style={{ fontSize: 24, fontWeight: 800, color: 'var(--green)', margin: 0 }}>
-            +{fmt(totalManualInflow)}
-          </p>
-          <p style={{ fontSize: 12, color: 'var(--text3)', marginTop: 4 }}>Recorded earnings & credits</p>
-        </motion.div>
-
-        <motion.div className="panel" style={{ padding: '20px 22px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500 }}>Manual Outflow</span>
-            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(248, 113, 113, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--red)' }}>
-              <ArrowUpRight size={18} />
-            </div>
-          </div>
-          <p style={{ fontSize: 24, fontWeight: 800, color: 'var(--red)', margin: 0 }}>
-            -{fmt(totalManualOutflow)}
-          </p>
-          <p style={{ fontSize: 12, color: 'var(--text3)', marginTop: 4 }}>Recorded expenses & debits</p>
-        </motion.div>
-
-        <motion.div className="panel" style={{ padding: '20px 22px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500 }}>Offline Assets Tracked</span>
-            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(240, 180, 41, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--amber)' }}>
-              <Coins size={18} />
-            </div>
-          </div>
-          <p style={{ fontSize: 24, fontWeight: 800, color: 'var(--amber)', margin: 0 }}>
-            {fmt(totalAssetValue)}
-          </p>
-          <p style={{ fontSize: 12, color: 'var(--text3)', marginTop: 4 }}>{manualAssets.length} asset holdings logged</p>
-        </motion.div>
-      </div>
+      </PageHero>
 
       {/* Tabs Navigation */}
       <div className="tabs-container">

@@ -83,7 +83,13 @@ export default function DashboardLayout() {
   });
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', position: 'relative' }}>
+      {/* Workspace Ambient Light Backdrop */}
+      <div className="ambient-stage" style={{ position: 'fixed', inset: 0, zIndex: 0 }} aria-hidden="true">
+        <div className="ambient-orb ambient-orb--warm" style={{ top: '-12%', left: '16%' }} />
+        <div className="ambient-orb ambient-orb--amber" style={{ bottom: '-14%', right: '8%' }} />
+        <div className="ambient-orb ambient-orb--cool" style={{ top: '36%', right: '22%' }} />
+      </div>
       {/* Mobile menu button */}
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
@@ -109,19 +115,23 @@ export default function DashboardLayout() {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar (Layered Frosted Glass Rail on 8pt Grid) */}
       <aside className={`sidebar-collapsible${mobileOpen ? ' open' : ''}`} style={{
-        width: 242,
+        width: 248,
         height: '100vh',
         maxHeight: '100vh',
         overflowY: 'hidden',
         overflowX: 'hidden',
-        padding: '10px 10px 6px',
-        background: 'var(--bg2)',
+        padding: '16px 12px 8px',
+        background: 'rgba(239, 233, 222, 0.74)',
+        backdropFilter: 'blur(24px) saturate(150%)',
+        WebkitBackdropFilter: 'blur(24px) saturate(150%)',
         borderRight: '1px solid var(--border)',
         display: 'flex',
         flexDirection: 'column',
         flexShrink: 0,
+        position: 'relative',
+        zIndex: 20,
       }}>
         {/* Clickable Brand Logo Header */}
         <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '3px 8px 6px', textDecoration: 'none', color: 'inherit' }}>
@@ -229,13 +239,28 @@ export default function DashboardLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className="main-content-area" style={{ flex: 1, padding: '32px 40px', background: 'var(--bg)', overflowY: 'auto', maxHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <main
+        className="main-content-area"
+        style={{
+          flex: 1,
+          padding: 'var(--main-pad-y) var(--main-pad-x)',
+          background: 'transparent',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          maxHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
         <motion.div
           key={loc.pathname}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          style={{ flex: 1 }}
+          style={{ flex: 1, position: 'relative', zIndex: 2 }}
         >
           <Outlet />
         </motion.div>
@@ -243,7 +268,7 @@ export default function DashboardLayout() {
         {/* Dashboard Universal Footer */}
         <footer style={{
           marginTop: 48,
-          paddingTop: 20,
+          paddingTop: 24,
           borderTop: '1px solid var(--border)',
           display: 'flex',
           alignItems: 'center',
@@ -251,7 +276,9 @@ export default function DashboardLayout() {
           fontSize: 12,
           color: 'var(--text3)',
           flexWrap: 'wrap',
-          gap: 12,
+          gap: 16,
+          position: 'relative',
+          zIndex: 2,
         }}>
           <div>
             &copy; {new Date().getFullYear()} FinSight Technologies Inc. Client-side cryptographic processing &amp; zero data monetization.

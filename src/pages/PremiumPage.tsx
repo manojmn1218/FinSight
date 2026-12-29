@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useFinance } from '../context/FinanceContext';
 import { api } from '../services/api';
 import { launchRazorpayCheckout } from '../utils/razorpay';
+import PageHero from '../components/PageHero';
 
 // ─── Plan data ───
 const PLANS = [
@@ -841,7 +842,7 @@ export default function PremiumPage() {
   const yearlyDiscount = 17;
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 48, paddingBottom: 60, maxWidth: 1100, margin: '0 auto' }}>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 40, paddingBottom: 48 }}>
 
       {/* ═══ Checkout Modal ═══ */}
       <AnimatePresence>
@@ -855,41 +856,35 @@ export default function PremiumPage() {
         )}
       </AnimatePresence>
 
-      {/* ═══ Hero Section ═══ */}
-      <motion.div {...an(0)} style={{ textAlign: 'center', paddingTop: 12 }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px',
-          borderRadius: 999, background: 'var(--bg2)', color: 'var(--text2)',
-          border: '1px solid var(--border)',
-          fontSize: 12, fontWeight: 600, marginBottom: 20, letterSpacing: 0.5,
-        }}>
-          <Crown size={14} color="var(--pop)" /> FinSight Membership
-        </div>
-        <h1 style={{ fontSize: 36, fontWeight: 800, marginBottom: 12, lineHeight: 1.2 }}>
-          FinSight <br />
-          <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            Plans & Pricing
-          </span>
-        </h1>
-        <p style={{ color: 'var(--text2)', fontSize: 16, lineHeight: 1.7, maxWidth: 560, margin: '0 auto' }}>
-          Automated subscription tracking, anomaly alerts, budget health scoring, and multi-asset portfolio management.
-        </p>
-      </motion.div>
+      {/* ═══ Full-Bleed Membership Hero ═══ */}
+      <PageHero
+        variant="obsidian"
+        eyebrow={<><Crown size={12} /><span>FinSight Membership Tiers</span></>}
+        title={
+          <>
+            Institutional Wealth Tools.{' '}
+            <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              Transparent Pricing.
+            </span>
+          </>
+        }
+        subtitle="Automated subscription tracking, anomaly alerts, budget health scoring, and multi-asset portfolio management with zero ad tracking."
+      />
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 48, maxWidth: 1120, margin: '0 auto', width: '100%' }}>
       {/* ═══ Billing Toggle ═══ */}
       <motion.div {...an(1)} style={{ display: 'flex', justifyContent: 'center' }}>
-        <div style={{
+        <div className="glass-layer-1" style={{
           display: 'flex', alignItems: 'center', gap: 4, padding: 4, borderRadius: 999,
-          background: 'var(--bg2)', border: '1.5px solid var(--border)',
         }}>
           <button
             onClick={() => setBilling('monthly')}
             style={{
-              padding: '8px 20px', borderRadius: 999, border: 'none', cursor: 'pointer',
+              padding: '8px 24px', borderRadius: 999, border: 'none', cursor: 'pointer',
               fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
-              background: billing === 'monthly' ? 'var(--surface)' : 'transparent',
+              background: billing === 'monthly' ? 'var(--surface-solid)' : 'transparent',
               color: billing === 'monthly' ? 'var(--text)' : 'var(--text3)',
-              boxShadow: billing === 'monthly' ? '0 1px 4px rgba(0,0,0,0.15)' : 'none',
+              boxShadow: billing === 'monthly' ? '0 2px 8px rgba(28, 25, 23, 0.08)' : 'none',
               transition: 'all 0.2s ease',
             }}
           >
@@ -898,18 +893,18 @@ export default function PremiumPage() {
           <button
             onClick={() => setBilling('yearly')}
             style={{
-              padding: '8px 20px', borderRadius: 999, border: 'none', cursor: 'pointer',
+              padding: '8px 24px', borderRadius: 999, border: 'none', cursor: 'pointer',
               fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
-              background: billing === 'yearly' ? 'var(--surface)' : 'transparent',
+              background: billing === 'yearly' ? 'var(--surface-solid)' : 'transparent',
               color: billing === 'yearly' ? 'var(--text)' : 'var(--text3)',
-              boxShadow: billing === 'yearly' ? '0 1px 4px rgba(0,0,0,0.15)' : 'none',
+              boxShadow: billing === 'yearly' ? '0 2px 8px rgba(28, 25, 23, 0.08)' : 'none',
               transition: 'all 0.2s ease',
-              display: 'flex', alignItems: 'center', gap: 6,
+              display: 'flex', alignItems: 'center', gap: 8,
             }}
           >
             Yearly
             <span style={{
-              background: 'rgba(52,211,153,0.15)', color: '#34d399',
+              background: 'rgba(21,128,61,0.12)', color: 'var(--green)',
               padding: '2px 8px', borderRadius: 999, fontSize: 10, fontWeight: 700,
             }}>
               -{yearlyDiscount}%
@@ -919,7 +914,7 @@ export default function PremiumPage() {
       </motion.div>
 
       {/* ═══ Plan Cards ═══ */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+      <div className="responsive-grid-3" style={{ gap: 24 }}>
         {PLANS.map((plan, i) => {
           const isCurrentPlan = currentPlan.toLowerCase() === plan.id;
           const PlanIcon = plan.icon;
@@ -1069,7 +1064,7 @@ export default function PremiumPage() {
           <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Pro Features</h2>
           <p style={{ color: 'var(--text2)', fontSize: 14 }}>Built for detailed statement tracking and analysis.</p>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+        <div className="responsive-grid-4" style={{ gap: 16 }}>
           {[
             { icon: Cpu, title: 'AI Smart Insights', desc: 'Get personalized financial advice based on your spending patterns', color: '#818cf8' },
             { icon: Bell, title: 'Recurring Alerts', desc: 'Never miss a subscription charge — detect and manage automatically', color: '#f472b6' },
@@ -1150,7 +1145,7 @@ export default function PremiumPage() {
             Zero advertising, zero lead-selling kickbacks, and strict client-side bank statement processing.
           </p>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 18 }}>
+        <div className="responsive-grid-3" style={{ gap: 24 }}>
           {ARCHITECTURE_PILLARS.map((p, i) => {
             const Icon = p.icon;
             return (
@@ -1277,6 +1272,7 @@ export default function PremiumPage() {
           </p>
         </div>
       </motion.div>
+      </div>
     </div>
   );
 }

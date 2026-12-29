@@ -97,20 +97,20 @@ export default function LegalPage() {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       width: '100%',
-                      padding: '11px 14px',
+                      padding: '12px 16px',
                       borderRadius: 'var(--radius-sm)',
-                      background: active ? 'rgba(99, 102, 241, 0.14)' : 'transparent',
-                      border: `1px solid ${active ? 'rgba(99, 102, 241, 0.4)' : 'transparent'}`,
-                      color: active ? '#ffffff' : 'var(--text2)',
-                      fontWeight: active ? 650 : 500,
+                      background: active ? 'rgba(234, 88, 12, 0.12)' : 'transparent',
+                      border: `1px solid ${active ? 'rgba(234, 88, 12, 0.35)' : 'transparent'}`,
+                      color: active ? 'var(--text)' : 'var(--text2)',
+                      fontWeight: active ? 700 : 500,
                       fontSize: 14,
                       cursor: 'pointer',
                       textAlign: 'left',
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-                      <Icon size={18} color={active ? 'var(--purple)' : 'var(--text3)'} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <Icon size={18} color={active ? 'var(--pop)' : 'var(--text3)'} />
                       <span>{item.label}</span>
                     </div>
                     {item.badge && (
@@ -118,7 +118,7 @@ export default function LegalPage() {
                         fontSize: 11,
                         padding: '3px 8px',
                         borderRadius: 10,
-                        background: active ? 'var(--purple)' : 'rgba(255,255,255,0.06)',
+                        background: active ? 'var(--pop)' : 'var(--bg2)',
                         color: active ? '#ffffff' : 'var(--text3)',
                         fontWeight: 650,
                       }}>

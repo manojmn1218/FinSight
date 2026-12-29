@@ -4,6 +4,7 @@ import { Download, FileSpreadsheet, FileText, Calendar, CheckCircle2, Lock } fro
 import { useFinance } from '../context/FinanceContext';
 import { computeMonthSummaries } from '../utils/transactionParser';
 import { useNavigate } from 'react-router-dom';
+import PageHero from '../components/PageHero';
 
 export default function ExportPage() {
   const { data } = useFinance();
@@ -130,18 +131,21 @@ export default function ExportPage() {
   const an = (i: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.06, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } });
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 720, margin: '0 auto' }}>
-      <div>
-        <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>Export Reports</h1>
-        <p style={{ color: 'var(--text2)', fontSize: 14 }}>Download your financial data for tax filing, personal records, or sharing.</p>
-      </div>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <PageHero
+        variant="editorial"
+        eyebrow={<><Download size={12} /><span>Portable Financial Archives</span></>}
+        title="Export Reports"
+        subtitle="Download standardized CSV spreadsheets and formatted financial audit summaries for tax filing or offline archiving."
+      />
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 760, margin: '0 auto', width: '100%' }}>
       {/* Date range */}
-      <motion.div className="panel" style={{ padding: 28 }} {...an(0)}>
-        <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Calendar size={18} color="var(--purple)" /> Date Range
+      <motion.div className="panel" style={{ padding: 24 }} {...an(0)}>
+        <h3 className="type-h3" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Calendar size={18} color="var(--pop)" /> Date Range
         </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div className="responsive-grid-2" style={{ gap: 16 }}>
           <div>
             <label className="label">From</label>
             <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="input" />
@@ -180,7 +184,7 @@ export default function ExportPage() {
       </motion.div>
 
       {/* Export buttons */}
-      <motion.div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }} {...an(2)}>
+      <motion.div className="responsive-grid-2" style={{ gap: 16 }} {...an(2)}>
         <button className="panel panel-glow" onClick={exportCsv} disabled={txns.length === 0}
           style={{ padding: 28, border: 'none', cursor: txns.length === 0 ? 'not-allowed' : 'pointer', textAlign: 'left', opacity: txns.length === 0 ? 0.5 : 1, fontFamily: 'inherit', color: 'var(--text)' }}>
           <FileSpreadsheet size={28} color="var(--green)" style={{ marginBottom: 12 }} />
@@ -220,11 +224,12 @@ export default function ExportPage() {
             {exported === 'txt' ? (
               <span style={{ color: 'var(--green)', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}><CheckCircle2 size={14} /> Downloaded!</span>
             ) : (
-              <span className="badge" style={{ background: 'rgba(129,140,248,0.1)', color: 'var(--purple)' }}><Download size={11} /> .txt</span>
+              <span className="badge" style={{ background: 'rgba(234,88,12,0.1)', color: 'var(--pop)' }}><Download size={11} /> .txt</span>
             )}
           </button>
         )}
       </motion.div>
+      </div>
     </div>
   );
 }

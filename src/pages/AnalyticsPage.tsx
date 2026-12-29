@@ -8,6 +8,7 @@ import { CATEGORY_CONFIG } from '../utils/types';
 import type { Category } from '../utils/types';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../utils/format';
+import PageHero from '../components/PageHero';
 
 export default function AnalyticsPage() {
   const { data } = useFinance();
@@ -108,14 +109,42 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>Spending Analytics</h1>
-        <p style={{ color: 'var(--text2)', fontSize: 14 }}>Analysis across your {txns.length} recorded transactions.</p>
-      </div>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Full-Bleed Editorial Telemetry Hero */}
+      <PageHero
+        variant="editorial"
+        eyebrow={
+          <>
+            <BarChart3 size={12} />
+            <span>Cash Flow &amp; Burn Diagnostics</span>
+          </>
+        }
+        title="Spending Analytics"
+        subtitle={`Real-time category breakdowns, monthly cash trends, and recurring burden across ${txns.length} recorded transactions.`}
+      >
+        <div className="responsive-grid-3" style={{ gap: 16 }}>
+          <div className="glass-layer-2" style={{ padding: '16px 24px' }}>
+            <span className="type-overline">Top Expense Driver</span>
+            <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals[0]?.name || '—'}</p>
+            <p className="type-caption tnum" style={{ marginTop: 2 }}>{catTotals[0] ? fmt(catTotals[0].value) : 'No expenses'}</p>
+          </div>
+          <div className="glass-layer-2" style={{ padding: '16px 24px' }}>
+            <span className="type-overline">Active Categories</span>
+            <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals.length}</p>
+            <p className="type-caption" style={{ marginTop: 2 }}>Categorized ledger streams</p>
+          </div>
+          <div className="glass-layer-2" style={{ padding: '16px 24px' }}>
+            <span className="type-overline">Recurring Burden</span>
+            <p className="type-h2 tnum" style={{ marginTop: 4, color: highCostCount > 0 ? 'var(--amber)' : 'var(--text)' }}>
+              ~{fmt(totalRecurringAnnual)}/yr
+            </p>
+            <p className="type-caption" style={{ marginTop: 2 }}>{recurringGroups.length} detected subscriptions</p>
+          </div>
+        </div>
+      </PageHero>
 
       {/* Monthly income vs expenses */}
-      <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 16 }}>
+      <div className="responsive-grid-3-2" style={{ gap: 16 }}>
         <motion.div className="panel" style={{ padding: 24 }} {...an(0)}>
           <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
             <TrendingUp size={18} color="var(--purple)" /> Monthly Income vs Expenses
@@ -170,10 +199,10 @@ export default function AnalyticsPage() {
       {savingsTimeline.length > 1 && (
         <motion.div className="panel" style={{ padding: 24, position: 'relative', overflow: 'hidden' }} {...an(2)}>
           {data.currentPlan === 'Basic' && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(13,17,23,0.85)', backdropFilter: 'blur(4px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 20, textAlign: 'center' }}>
-              <Lock size={24} color="var(--purple)" />
-              <h4 style={{ fontSize: 16, fontWeight: 700 }}>Cumulative Savings Trend</h4>
-              <p style={{ fontSize: 12, color: 'var(--text2)', maxWidth: 360, lineHeight: 1.5 }}>Track your total savings growth over time and view projections.</p>
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+              <Lock size={24} color="var(--pop)" />
+              <h4 className="type-h3">Cumulative Savings Trend</h4>
+              <p className="type-body" style={{ maxWidth: 360 }}>Track your total savings growth over time and view projections.</p>
               <Link to="/premium" className="btn-primary" style={{ padding: '8px 20px', fontSize: 13, marginTop: 4 }}>Unlock Premium</Link>
             </div>
           )}
@@ -199,22 +228,22 @@ export default function AnalyticsPage() {
       )}
 
       {/* Budget Recommendations + Recurring Payments (enhanced) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div className="responsive-grid-2" style={{ gap: 24 }}>
         {/* Recommendations */}
-        <motion.div style={{ display: 'flex', flexDirection: 'column', gap: 12, position: 'relative', overflow: 'hidden' }} {...an(3)}>
+        <motion.div style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'relative', overflow: 'hidden' }} {...an(3)}>
           {data.currentPlan === 'Basic' && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(13,17,23,0.85)', backdropFilter: 'blur(4px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 20, textAlign: 'center', borderRadius: 'var(--radius)' }}>
-              <Lock size={20} color="var(--purple)" />
-              <h4 style={{ fontSize: 14, fontWeight: 700 }}>AI Smart Recommendations</h4>
-              <p style={{ fontSize: 11, color: 'var(--text2)', maxWidth: 260, lineHeight: 1.4 }}>Get customized saving recommendations and budget allocations based on your cash flow.</p>
-              <Link to="/premium" className="badge" style={{ background: 'var(--grad)', color: '#fff', padding: '5px 12px', marginTop: 2 }}>Unlock ⚡</Link>
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center', borderRadius: 'var(--radius)' }}>
+              <Lock size={20} color="var(--pop)" />
+              <h4 className="type-h3">AI Smart Recommendations</h4>
+              <p className="type-body" style={{ maxWidth: 260 }}>Get customized saving recommendations and budget allocations based on your cash flow.</p>
+              <Link to="/premium" className="btn-primary" style={{ padding: '8px 16px', fontSize: 12, marginTop: 4 }}>Unlock Pro</Link>
             </div>
           )}
-          <h3 style={{ fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h3 className="type-h3" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Sparkles size={18} color="var(--amber)" /> AI Recommendations
           </h3>
           {recommendations.map((rec, i) => (
-            <div key={i} className="panel" style={{ padding: '16px 20px', borderLeft: `3px solid ${rec.color}` }}>
+            <div key={i} className="panel" style={{ padding: '16px 24px', borderLeft: `3px solid ${rec.color}` }}>
               <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 6, color: rec.color }}>{rec.title}</h4>
               <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.6 }}>{rec.desc}</p>
             </div>
@@ -224,11 +253,11 @@ export default function AnalyticsPage() {
         {/* Enhanced Recurring Payments */}
         <motion.div className="panel" style={{ padding: 24, position: 'relative', overflow: 'hidden' }} {...an(4)}>
           {data.currentPlan === 'Basic' && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(13,17,23,0.85)', backdropFilter: 'blur(4px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 20, textAlign: 'center' }}>
-              <Lock size={20} color="var(--purple)" />
-              <h4 style={{ fontSize: 14, fontWeight: 700 }}>Recurring Payment Detection</h4>
-              <p style={{ fontSize: 11, color: 'var(--text2)', maxWidth: 260, lineHeight: 1.4 }}>Identify duplicate charges and subcription services dynamically from statements.</p>
-              <Link to="/premium" className="badge" style={{ background: 'var(--grad)', color: '#fff', padding: '5px 12px', marginTop: 2 }}>Unlock ⚡</Link>
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+              <Lock size={20} color="var(--pop)" />
+              <h4 className="type-h3">Recurring Payment Detection</h4>
+              <p className="type-body" style={{ maxWidth: 260 }}>Identify duplicate charges and subscription services dynamically from statements.</p>
+              <Link to="/premium" className="btn-primary" style={{ padding: '8px 16px', fontSize: 12, marginTop: 4 }}>Unlock Pro</Link>
             </div>
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>

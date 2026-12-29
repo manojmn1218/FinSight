@@ -216,23 +216,23 @@ export default function LoginPage() {
           padding: 24,
           position: 'relative',
           overflow: 'hidden',
+          background: 'var(--bg)',
         }}
       >
-        <div className="blob blob-1" />
-        <div className="blob blob-2" />
+        <div className="ambient-stage" aria-hidden="true">
+          <div className="ambient-orb ambient-orb--warm" />
+          <div className="ambient-orb ambient-orb--amber" />
+          <div className="ambient-orb ambient-orb--cool" />
+          <div className="ambient-grid-overlay" />
+        </div>
         <motion.div
-          className="panel"
+          className="glass-layer-3"
           style={{
             width: '100%',
             maxWidth: 440,
-            padding: '40px 36px',
+            padding: '40px 32px',
             textAlign: 'center',
             zIndex: 1,
-            backdropFilter: 'blur(20px)',
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            boxShadow: 'var(--shadow-3d)',
-            borderRadius: 'var(--radius)',
           }}
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -292,18 +292,22 @@ export default function LoginPage() {
         boxSizing: 'border-box',
       }}
     >
-      {/* Dynamic ambient luminous blobs */}
-      <div className="blob blob-1" style={{ opacity: 0.65 }} />
-      <div className="blob blob-2" style={{ opacity: 0.5 }} />
+      {/* Full-bleed studio ambient lighting + 8pt architectural grid */}
+      <div className="ambient-stage" aria-hidden="true">
+        <div className="ambient-orb ambient-orb--warm" />
+        <div className="ambient-orb ambient-orb--amber" />
+        <div className="ambient-orb ambient-orb--cool" />
+        <div className="ambient-grid-overlay" />
+      </div>
 
-      {/* Floating Top Header Bar */}
+      {/* Floating Top Header Bar (8pt aligned) */}
       <motion.header
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         style={{
           width: '100%',
-          maxWidth: 1020,
+          maxWidth: 1024,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -317,76 +321,33 @@ export default function LoginPage() {
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 12,
             textDecoration: 'none',
             color: 'inherit',
           }}
         >
           <FinSightLogo size={32} className="app-logo auth-blend" />
           <div>
-            <div style={{ fontSize: 16.5, fontWeight: 800, letterSpacing: -0.4 }}>FinSight</div>
-            <div style={{ fontSize: 9.5, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: -0.4 }}>FinSight</div>
+            <div className="type-overline" style={{ fontSize: 10 }}>
               Wealth Engine
             </div>
           </div>
         </Link>
-
-        {/* Live system status indicator pill */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '5px 12px',
-            borderRadius: 20,
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            boxShadow: 'var(--shadow)',
-            fontSize: 11.5,
-            fontWeight: 500,
-            color: 'var(--text2)',
-          }}
-        >
-          <span
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              background: '#15803d',
-              boxShadow: '0 0 8px #15803d',
-            }}
-          />
-          <span className="hidden sm:inline">Systems Operational</span>
-          <span style={{ color: 'var(--text3)' }}>•</span>
-          <Link
-            to="/signup"
-            style={{
-              color: 'var(--pop)',
-              fontWeight: 600,
-              textDecoration: 'none',
-            }}
-          >
-            Create account →
-          </Link>
-        </div>
       </motion.header>
 
       {/* ═══════════════════════════════════════════════ */}
-      {/* FLOATING COMMAND DECK MASTER CONTAINER          */}
+      {/* FLOATING LAYERED GLASS COMMAND DECK             */}
       {/* ═══════════════════════════════════════════════ */}
       <motion.div
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="glass-layer-3"
         style={{
           width: '100%',
-          maxWidth: 1020,
-          maxHeight: 'calc(100vh - clamp(60px, 9vh, 90px))',
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 24,
-          boxShadow: 'var(--shadow-3d)',
-          backdropFilter: 'blur(28px)',
+          maxWidth: 1024,
+          maxHeight: 'calc(100dvh - clamp(64px, 9vh, 88px))',
           display: 'flex',
           flexDirection: 'row',
           overflow: 'hidden',
@@ -398,47 +359,34 @@ export default function LoginPage() {
         {/* ───────────────────────────────────────────── */}
         {/* LEFT WING: THE LIVE FINANCIAL TELEMETRY DECK  */}
         {/* ───────────────────────────────────────────── */}
-        <div
-          className="hidden md:flex"
-          style={{
-            flex: '1 1 50%',
-            padding: 'clamp(18px, 2.5vh, 28px) clamp(20px, 2.5vw, 32px)',
-            background: 'var(--bg2)',
-            borderRight: '1px solid var(--border)',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Subtle Ambient Radial Light */}
+        <div className="login-telemetry-wing">
+          {/* Subtle Ambient Radial Catchlight inside Deck */}
           <div
             style={{
               position: 'absolute',
-              top: '-20%',
+              top: '-24%',
               left: '-20%',
               width: '140%',
               height: '140%',
-              background: 'radial-gradient(circle at 30% 30%, rgba(234, 88, 12, 0.08) 0%, transparent 60%)',
+              background: 'radial-gradient(circle at 30% 25%, rgba(234, 88, 12, 0.14) 0%, transparent 58%)',
               pointerEvents: 'none',
             }}
           />
 
-          <div>
-            {/* Top Deck Badge */}
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            {/* Top Deck Eyebrow Badge */}
             <div
+              className="type-overline"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 5,
-                padding: '3px 8px',
-                borderRadius: 20,
-                background: 'rgba(234, 88, 12, 0.1)',
+                gap: 6,
+                padding: '4px 12px',
+                borderRadius: 999,
+                background: 'rgba(234, 88, 12, 0.12)',
+                border: '1px solid rgba(234, 88, 12, 0.24)',
                 color: 'var(--pop)',
                 fontSize: 10,
-                fontWeight: 700,
-                letterSpacing: 0.6,
-                textTransform: 'uppercase',
                 marginBottom: 8,
               }}
             >
@@ -446,16 +394,16 @@ export default function LoginPage() {
               <span>Autonomous Balance Sheet</span>
             </div>
 
-            <h2 style={{ fontSize: 'clamp(18px, 2.2vh, 22px)', fontWeight: 800, lineHeight: 1.25, letterSpacing: -0.4, marginBottom: 6 }}>
+            <h2 className="type-h2" style={{ fontSize: 'clamp(20px, 2.2vh, 24px)', marginBottom: 8 }}>
               Institutional precision for personal net worth.
             </h2>
-            <p style={{ fontSize: 12.5, color: 'var(--text2)', lineHeight: 1.45, marginBottom: 'clamp(8px, 1.5vh, 14px)' }}>
+            <p className="type-body" style={{ fontSize: 13, lineHeight: 1.5, marginBottom: 'clamp(8px, 1.5vh, 16px)' }}>
               Client-side encrypted statement parsing, automated cash runway models, and predictive actuarial intelligence.
             </p>
 
-            {/* Embedded Interactive 3D Card Showcase (Scaled to fit comfortably) */}
-            <div style={{ display: 'flex', justifyContent: 'center', height: 195, margin: '2px 0 10px 0' }}>
-              <div style={{ transform: 'scale(0.85)', transformOrigin: 'top center', width: 380 }}>
+            {/* Embedded Interactive 3D Card Showcase */}
+            <div style={{ display: 'flex', justifyContent: 'center', height: 192, margin: '0 0 8px 0' }}>
+              <div style={{ transform: 'scale(0.84)', transformOrigin: 'top center', width: 380 }}>
                 <InteractiveCard3D
                   balance={384500}
                   userName="FinSight Vault Account"
@@ -466,33 +414,33 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Bottom Live Telemetry Pillars */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
-            <div style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#15803d', marginBottom: 2 }}>
+          {/* Bottom Live Telemetry Pillars (Nested Frosted Glass Tiles on 8pt Grid) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, paddingTop: 12, borderTop: '1px solid var(--border)', position: 'relative', zIndex: 1 }}>
+            <div className="glass-layer-2" style={{ padding: '8px 12px', borderRadius: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--green)', marginBottom: 2 }}>
                 <TrendingUp size={12} />
-                <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}>Runway</span>
+                <span className="type-overline" style={{ fontSize: 9.5, color: 'var(--green)' }}>Runway</span>
               </div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>14.2 mos</div>
-              <div style={{ fontSize: 9.5, color: 'var(--text3)' }}>+18.4% YoY</div>
+              <div className="tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>14.2 mos</div>
+              <div style={{ fontSize: 10, color: 'var(--text3)' }}>+18.4% YoY</div>
             </div>
 
-            <div style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--pop)', marginBottom: 2 }}>
+            <div className="glass-layer-2" style={{ padding: '8px 12px', borderRadius: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--pop)', marginBottom: 2 }}>
                 <Zap size={12} />
-                <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}>Multimodal</span>
+                <span className="type-overline" style={{ fontSize: 9.5, color: 'var(--pop)' }}>Multimodal</span>
               </div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>180ms</div>
-              <div style={{ fontSize: 9.5, color: 'var(--text3)' }}>12 Categories</div>
+              <div className="tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>180ms</div>
+              <div style={{ fontSize: 10, color: 'var(--text3)' }}>12 Categories</div>
             </div>
 
-            <div style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#0284c7', marginBottom: 2 }}>
+            <div className="glass-layer-2" style={{ padding: '8px 12px', borderRadius: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--blue)', marginBottom: 2 }}>
                 <Shield size={12} />
-                <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}>Security</span>
+                <span className="type-overline" style={{ fontSize: 9.5, color: 'var(--blue)' }}>Security</span>
               </div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>AES-256</div>
-              <div style={{ fontSize: 9.5, color: 'var(--text3)' }}>0 Plain-Text</div>
+              <div className="tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>AES-256</div>
+              <div style={{ fontSize: 10, color: 'var(--text3)' }}>0 Plain-Text</div>
             </div>
           </div>
         </div>
@@ -503,39 +451,38 @@ export default function LoginPage() {
         <div
           style={{
             flex: '1 1 50%',
-            padding: 'clamp(18px, 2.5vh, 28px) clamp(20px, 2.8vw, 36px)',
+            padding: 'clamp(16px, 2.5vh, 24px) clamp(20px, 2.8vw, 32px)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
-            background: 'var(--surface)',
+            background: 'var(--glass-elevated)',
             overflowY: 'auto',
           }}
         >
           <div style={{ maxWidth: 360, width: '100%', margin: '0 auto' }}>
             <div
+              className="type-overline"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 5,
-                padding: '3px 8px',
-                borderRadius: 20,
-                background: 'rgba(21, 128, 61, 0.08)',
-                color: '#15803d',
+                gap: 6,
+                padding: '4px 10px',
+                borderRadius: 999,
+                background: 'rgba(21, 128, 61, 0.1)',
+                border: '1px solid rgba(21, 128, 61, 0.2)',
+                color: 'var(--green)',
                 fontSize: 10,
-                fontWeight: 600,
-                letterSpacing: 0.6,
-                textTransform: 'uppercase',
-                marginBottom: 6,
+                marginBottom: 8,
               }}
             >
               <Activity size={12} />
               <span>Secure Authentication</span>
             </div>
 
-            <h1 style={{ fontSize: 'clamp(20px, 2.4vh, 24px)', fontWeight: 800, letterSpacing: -0.5, marginBottom: 4 }}>
+            <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5vh, 26px)', marginBottom: 4 }}>
               Welcome back
             </h1>
-            <p style={{ fontSize: 12.5, color: 'var(--text2)', lineHeight: 1.45, marginBottom: 12 }}>
+            <p className="type-body" style={{ fontSize: 13, marginBottom: 12 }}>
               Log in to manage your unified wealth, transactions, and simulations.
             </p>
 

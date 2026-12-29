@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, MessageCircle, Scale, Phone, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import PageHero from '../components/PageHero';
 
 export default function SupportPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -23,13 +24,15 @@ export default function SupportPage() {
   ];
 
   return (
-    <div className="page-enter" style={{ paddingBottom: 60 }}>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>Support Center</h1>
-        <p style={{ color: 'var(--text2)', fontSize: 14 }}>We are here to assist with statement parsing, account security, and billing inquiries.</p>
-      </div>
+    <div className="page-enter" style={{ paddingBottom: 48 }}>
+      <PageHero
+        variant="editorial"
+        eyebrow={<><MessageCircle size={12} /><span>24/7 Priority Assistance</span></>}
+        title="Support Center"
+        subtitle="We are here to assist with statement parsing, account security, 2FA recovery, and billing inquiries."
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 24, alignItems: 'start' }}>
+      <div className="responsive-grid-sidebar" style={{ gap: 24, alignItems: 'start', maxWidth: 1120, margin: '0 auto' }}>
         {/* Contact Methods */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {contacts.map((c, i) => {

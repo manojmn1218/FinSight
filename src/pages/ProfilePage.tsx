@@ -16,12 +16,10 @@ import {
   Lock,
   Smartphone,
   Briefcase,
-  MapPin,
   Target,
   Sparkles,
   Save,
   ArrowRight,
-  Mail,
   Zap,
   LogOut,
   Scale,
@@ -33,6 +31,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useFinance } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { api } from '../services/api';
+import PageHero from '../components/PageHero';
 
 // Occupations
 const OCCUPATIONS = [
@@ -233,24 +232,108 @@ export default function ProfilePage() {
     .slice(0, 2);
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', paddingBottom: 60 }}>
+    <div style={{ paddingBottom: 48 }}>
+      {/* Full-Bleed Obsidian Profile Identity Hero */}
+      <PageHero
+        variant="obsidian"
+        eyebrow={<><ShieldCheck size={12} /><span>SendGrid Verified Identity</span></>}
+        title={name || 'FinSight Member'}
+        subtitle={`${data.userEmail || 'user@example.com'} · ${city} · ${occupation}`}
+        actions={
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="btn-outline"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '10px 18px',
+              borderColor: 'rgba(248, 113, 113, 0.45)',
+              background: 'rgba(220, 38, 38, 0.14)',
+              color: '#fca5a5',
+              fontSize: 13,
+            }}
+            title="Terminate current authenticated session"
+          >
+            <LogOut size={16} /> Sign Out
+          </button>
+        }
+      >
+        {/* Layered Glass Identity Card Strip */}
+        <div className="glass-dark-elevated" style={{ padding: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+            <div
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 16,
+                background: 'var(--grad)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 24,
+                fontWeight: 800,
+                color: '#ffffff',
+                boxShadow: '0 8px 24px rgba(234, 88, 12, 0.35)',
+                border: '2px solid rgba(255, 255, 255, 0.25)',
+                flexShrink: 0,
+              }}
+            >
+              {initials}
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                <span
+                  className="badge"
+                  style={{
+                    background: data.currentPlan === 'Wealth' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 107, 53, 0.2)',
+                    color: data.currentPlan === 'Wealth' ? '#fcd34d' : '#ff966b',
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {data.currentPlan || 'Basic'} Tier
+                </span>
+                <span className="badge" style={{ background: 'rgba(52, 211, 153, 0.16)', color: '#6ee7b7' }}>
+                  <ShieldCheck size={12} /> 2FA Protected
+                </span>
+              </div>
+              <p style={{ fontSize: 13.5, color: 'rgba(250, 248, 245, 0.72)', margin: 0, maxWidth: 480 }}>
+                {motto}
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ padding: '12px 20px', borderRadius: 12, background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', textAlign: 'center' }}>
+              <p className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.6)', margin: 0 }}>Security Score</p>
+              <p className="type-h3 tnum" style={{ color: '#6ee7b7', margin: '4px 0 0 0' }}>96% High</p>
+            </div>
+            <div style={{ padding: '12px 20px', borderRadius: 12, background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', textAlign: 'center' }}>
+              <p className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.6)', margin: 0 }}>Savings Target</p>
+              <p className="type-h3 tnum" style={{ color: '#ff966b', margin: '4px 0 0 0' }}>{savingsPercent}%</p>
+            </div>
+          </div>
+        </div>
+      </PageHero>
+
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       {/* Informative Redirection Banner for Manual Data Entry */}
       <div
-        className="panel"
+        className="glass-layer-1"
         style={{
-          padding: '14px 20px',
+          padding: '16px 24px',
           marginBottom: 24,
-          background: 'rgba(129, 140, 248, 0.08)',
-          borderColor: 'rgba(129, 140, 248, 0.25)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: 12,
+          gap: 16,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(129, 140, 248, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(234, 88, 12, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)' }}>
             <Sparkles size={16} />
           </div>
           <div>
@@ -265,137 +348,11 @@ export default function ProfilePage() {
         <Link
           to="/manual-entry"
           className="btn-outline"
-          style={{ padding: '8px 16px', fontSize: 12, gap: 6, borderColor: 'var(--purple)', color: 'var(--purple)' }}
+          style={{ padding: '8px 16px', fontSize: 12, gap: 6, borderColor: 'var(--pop)', color: 'var(--pop)' }}
         >
           Go to Manual Entry Hub <ArrowRight size={14} />
         </Link>
       </div>
-
-      {/* Hero Profile Banner */}
-      <motion.div
-        className="panel"
-        style={{
-          padding: '32px 36px',
-          marginBottom: 28,
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          boxShadow: 'var(--shadow)',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 24, position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-            {/* Avatar */}
-            <div
-              style={{
-                width: 80,
-                height: 80,
-                borderRadius: 24,
-                background: 'var(--grad)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 28,
-                fontWeight: 800,
-                color: '#ffffff',
-                boxShadow: '0 8px 24px rgba(234, 88, 12, 0.25)',
-                border: '3px solid rgba(255, 255, 255, 0.4)',
-              }}
-            >
-              {initials}
-            </div>
-
-            {/* Profile Info */}
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                <h2 style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.3px' }}>
-                  {name || 'FinSight User'}
-                </h2>
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    padding: '3px 10px',
-                    borderRadius: 20,
-                    background: data.currentPlan === 'Wealth' ? 'rgba(240, 180, 41, 0.2)' : 'rgba(129, 140, 248, 0.2)',
-                    color: data.currentPlan === 'Wealth' ? 'var(--amber)' : 'var(--purple)',
-                    border: '1px solid rgba(129, 140, 248, 0.3)',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {data.currentPlan || 'Basic'} Tier
-                </span>
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    padding: '3px 10px',
-                    borderRadius: 20,
-                    background: 'rgba(52, 211, 153, 0.15)',
-                    color: 'var(--green)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  <ShieldCheck size={13} /> SendGrid Verified
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 13, color: 'var(--text2)', flexWrap: 'wrap' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <Mail size={14} /> {data.userEmail || 'user@example.com'}
-                </span>
-                <span>•</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <MapPin size={14} /> {city}
-                </span>
-                <span>•</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <Briefcase size={14} /> {occupation}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Metrics & Logout */}
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ padding: '12px 18px', borderRadius: 14, background: 'rgba(255, 255, 255, 0.04)', border: '1px solid var(--border)', textAlign: 'center' }}>
-              <p style={{ fontSize: 11, color: 'var(--text3)', margin: 0, textTransform: 'uppercase', letterSpacing: 0.5 }}>Security Score</p>
-              <p style={{ fontSize: 18, fontWeight: 800, color: 'var(--green)', margin: '4px 0 0 0' }}>96% High</p>
-            </div>
-            <div style={{ padding: '12px 18px', borderRadius: 14, background: 'rgba(255, 255, 255, 0.04)', border: '1px solid var(--border)', textAlign: 'center' }}>
-              <p style={{ fontSize: 11, color: 'var(--text3)', margin: 0, textTransform: 'uppercase', letterSpacing: 0.5 }}>Savings Target</p>
-              <p style={{ fontSize: 18, fontWeight: 800, color: 'var(--purple)', margin: '4px 0 0 0' }}>{savingsPercent}%</p>
-            </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="btn-ghost danger"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '12px 18px',
-                borderRadius: 14,
-                border: '1px solid rgba(248, 113, 113, 0.3)',
-                background: 'rgba(248, 113, 113, 0.08)',
-                color: 'var(--red)',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
-              title="Terminate current authenticated session"
-            >
-              <LogOut size={16} /> Sign Out
-            </button>
-          </div>
-        </div>
-      </motion.div>
 
       {/* Profile Navigation Tabs */}
       <div className="tabs-container">
@@ -1254,6 +1211,7 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

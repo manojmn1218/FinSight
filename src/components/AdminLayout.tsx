@@ -24,7 +24,12 @@ export default function AdminLayout() {
   const sessionLow = sessionTimeLeft > 0 && sessionTimeLeft < 5 * 60 * 1000;
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Inter', sans-serif", position: 'relative' }}>
+      {/* Executive Console Ambient Light Backdrop */}
+      <div className="ambient-stage" style={{ position: 'fixed', inset: 0, zIndex: 0 }} aria-hidden="true">
+        <div className="ambient-orb ambient-orb--warm" style={{ top: '-12%', left: '14%' }} />
+        <div className="ambient-orb ambient-orb--cool" style={{ bottom: '-12%', right: '8%' }} />
+      </div>
       {/* Mobile toggle button */}
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
@@ -50,20 +55,24 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar (Layered Frosted Glass Rail on 8pt Grid) */}
       <aside className={`sidebar-collapsible${mobileOpen ? ' open' : ''}`} style={{
-        width: 250,
+        width: 248,
         height: '100vh',
         maxHeight: '100vh',
         overflowY: 'hidden',
         overflowX: 'hidden',
-        padding: '16px 12px 10px',
-        background: 'var(--bg2)',
+        padding: '16px 12px 8px',
+        background: 'rgba(239, 233, 222, 0.74)',
+        backdropFilter: 'blur(24px) saturate(150%)',
+        WebkitBackdropFilter: 'blur(24px) saturate(150%)',
         borderRight: '1px solid var(--border)',
         display: 'flex',
         flexDirection: 'column',
         gap: 4,
         flexShrink: 0,
+        position: 'relative',
+        zIndex: 20,
       }}>
         {/* Brand */}
         <Link to="/admin/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 8px 10px', textDecoration: 'none', color: 'inherit' }}>
@@ -155,15 +164,29 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="main-content-area" style={{ flex: 1, padding: '32px 48px', overflowY: 'auto', maxHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <div style={{ flex: 1 }}>
+      <main
+        className="main-content-area"
+        style={{
+          flex: 1,
+          padding: 'var(--main-pad-y) var(--main-pad-x)',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          maxHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
+        <div style={{ flex: 1, position: 'relative', zIndex: 2 }}>
           <Outlet />
         </div>
 
         {/* Admin Footer */}
         <footer style={{
           marginTop: 48,
-          paddingTop: 18,
+          paddingTop: 24,
           borderTop: '1px solid var(--border)',
           display: 'flex',
           alignItems: 'center',
@@ -171,7 +194,9 @@ export default function AdminLayout() {
           fontSize: 12,
           color: 'var(--text3)',
           flexWrap: 'wrap',
-          gap: 12,
+          gap: 16,
+          position: 'relative',
+          zIndex: 2,
         }}>
           <div>
             &copy; {new Date().getFullYear()} FinSight Executive Console • Internal Administration Only

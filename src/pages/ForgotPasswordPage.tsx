@@ -162,19 +162,21 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: 20 }}>
-      <div className="blob blob-1" style={{ width: 600, height: 600, left: '50%', top: '50%', transform: 'translate(-50%,-50%)', animationDelay: '-6s' }} />
-      <div className="blob blob-2" style={{ width: 450, height: 450, right: '10%', bottom: '10%' }} />
+    <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: 24 }}>
+      <div className="ambient-stage" aria-hidden="true">
+        <div className="ambient-orb ambient-orb--warm" />
+        <div className="ambient-orb ambient-orb--amber" />
+        <div className="ambient-orb ambient-orb--cool" />
+        <div className="ambient-grid-overlay" />
+      </div>
 
       <motion.div
-        className="panel"
+        className="glass-layer-3"
         style={{
           width: '100%',
-          maxWidth: 440,
-          padding: '40px 36px',
+          maxWidth: 448,
+          padding: '40px 32px',
           zIndex: 1,
-          border: '1px solid rgba(139, 92, 246, 0.25)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.7)',
         }}
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -192,24 +194,24 @@ export default function ForgotPasswordPage() {
               <div style={{ textAlign: 'center', marginBottom: 24 }}>
                 <div
                   style={{
-                    width: 52,
-                    height: 52,
+                    width: 48,
+                    height: 48,
                     borderRadius: '50%',
-                    background: 'rgba(139, 92, 246, 0.15)',
-                    border: '1px solid rgba(139, 92, 246, 0.35)',
+                    background: 'rgba(234, 88, 12, 0.12)',
+                    border: '1px solid rgba(234, 88, 12, 0.28)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#a78bfa',
-                    marginBottom: 14,
+                    color: 'var(--pop)',
+                    marginBottom: 16,
                   }}
                 >
-                  <KeyRound size={26} />
+                  <KeyRound size={24} />
                 </div>
-                <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8, letterSpacing: '-0.3px' }}>
+                <h1 className="type-h1" style={{ marginBottom: 8 }}>
                   Reset Password
-                </h2>
-                <p style={{ color: 'var(--text2)', fontSize: 13.5, margin: 0, lineHeight: 1.5 }}>
+                </h1>
+                <p className="type-body" style={{ margin: 0 }}>
                   Enter your registered email address. We'll send you a secure 6-digit verification code.
                 </p>
               </div>
@@ -217,13 +219,13 @@ export default function ForgotPasswordPage() {
               {error && (
                 <div
                   style={{
-                    background: 'rgba(239, 68, 68, 0.12)',
-                    border: '1px solid rgba(239, 68, 68, 0.35)',
-                    color: '#fca5a5',
-                    padding: '10px 14px',
+                    background: 'rgba(220, 38, 38, 0.08)',
+                    border: '1px solid rgba(220, 38, 38, 0.25)',
+                    color: 'var(--red)',
+                    padding: '12px 16px',
                     borderRadius: 8,
                     fontSize: 13,
-                    marginBottom: 18,
+                    marginBottom: 16,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
@@ -235,7 +237,7 @@ export default function ForgotPasswordPage() {
               )}
 
               <form onSubmit={handleRequestOtp}>
-                <div style={{ marginBottom: 22 }}>
+                <div style={{ marginBottom: 24 }}>
                   <label className="label">Account Email address</label>
                   <input
                     type="email"
@@ -282,27 +284,27 @@ export default function ForgotPasswordPage() {
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.25 }}
             >
-              <div style={{ textAlign: 'center', marginBottom: 20 }}>
+              <div style={{ textAlign: 'center', marginBottom: 24 }}>
                 <div
                   style={{
-                    width: 52,
-                    height: 52,
+                    width: 48,
+                    height: 48,
                     borderRadius: '50%',
-                    background: 'rgba(139, 92, 246, 0.15)',
-                    border: '1px solid rgba(139, 92, 246, 0.35)',
+                    background: 'rgba(234, 88, 12, 0.12)',
+                    border: '1px solid rgba(234, 88, 12, 0.28)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#a78bfa',
-                    marginBottom: 14,
+                    color: 'var(--pop)',
+                    marginBottom: 16,
                   }}
                 >
-                  <ShieldCheck size={26} />
+                  <ShieldCheck size={24} />
                 </div>
-                <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 6, letterSpacing: '-0.3px' }}>
+                <h2 className="type-h2" style={{ marginBottom: 8 }}>
                   Verify &amp; Reset Password
                 </h2>
-                <p style={{ color: 'var(--text2)', fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+                <p className="type-body" style={{ margin: 0 }}>
                   Enter the 6-digit code sent to <strong style={{ color: 'var(--text)' }}>{email}</strong>
                 </p>
               </div>
@@ -311,10 +313,10 @@ export default function ForgotPasswordPage() {
               {error && (
                 <div
                   style={{
-                    background: 'rgba(239, 68, 68, 0.12)',
-                    border: '1px solid rgba(239, 68, 68, 0.35)',
-                    color: '#fca5a5',
-                    padding: '10px 14px',
+                    background: 'rgba(220, 38, 38, 0.08)',
+                    border: '1px solid rgba(220, 38, 38, 0.25)',
+                    color: 'var(--red)',
+                    padding: '12px 16px',
                     borderRadius: 8,
                     fontSize: 13,
                     marginBottom: 16,
@@ -331,10 +333,10 @@ export default function ForgotPasswordPage() {
               {infoMsg && (
                 <div
                   style={{
-                    background: 'rgba(52, 211, 153, 0.12)',
-                    border: '1px solid rgba(52, 211, 153, 0.35)',
-                    color: '#6ee7b7',
-                    padding: '10px 14px',
+                    background: 'rgba(21, 128, 61, 0.08)',
+                    border: '1px solid rgba(21, 128, 61, 0.25)',
+                    color: 'var(--green)',
+                    padding: '12px 16px',
                     borderRadius: 8,
                     fontSize: 13,
                     marginBottom: 16,
@@ -374,9 +376,9 @@ export default function ForgotPasswordPage() {
                           fontWeight: 700,
                           borderRadius: 8,
                           border: digit
-                            ? '2px solid var(--purple)'
-                            : '1.5px solid rgba(255, 255, 255, 0.12)',
-                          background: digit ? 'rgba(139, 92, 246, 0.08)' : 'var(--panel)',
+                            ? '2px solid var(--pop)'
+                            : '1.5px solid var(--border)',
+                          background: digit ? 'rgba(234, 88, 12, 0.08)' : 'var(--glass-base)',
                           color: 'var(--text)',
                           outline: 'none',
                         }}
@@ -542,18 +544,18 @@ export default function ForgotPasswordPage() {
                   width: 64,
                   height: 64,
                   borderRadius: '50%',
-                  background: 'rgba(52, 211, 153, 0.15)',
-                  border: '1px solid rgba(52, 211, 153, 0.35)',
+                  background: 'rgba(21, 128, 61, 0.12)',
+                  border: '1px solid rgba(21, 128, 61, 0.28)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#34d399',
-                  marginBottom: 18,
+                  color: 'var(--green)',
+                  marginBottom: 16,
                 }}
               >
-                <CheckCircle2 size={36} />
+                <CheckCircle2 size={32} />
               </div>
-              <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8, letterSpacing: '-0.3px' }}>
+              <h2 className="type-h1" style={{ marginBottom: 8 }}>
                 Password Updated!
               </h2>
               <p style={{ color: 'var(--text2)', fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>

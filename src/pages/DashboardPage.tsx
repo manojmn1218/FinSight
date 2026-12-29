@@ -12,6 +12,7 @@ import InteractiveCard3D from '../components/3d/InteractiveCard3D';
 import FinancialCore3D from '../components/3d/FinancialCore3D';
 import Tilt3DCard from '../components/3d/Tilt3DCard';
 import HealthGauge3D from '../components/3d/HealthGauge3D';
+import PageHero from '../components/PageHero';
 import { formatCurrency } from '../utils/format';
 
 export default function DashboardPage() {
@@ -438,31 +439,31 @@ export default function DashboardPage() {
     const stats = [
       {
         label: 'Total Income', value: fmt(txnStats.totalIncome), icon: TrendingUp,
-        clr: '#34d399', bg: 'rgba(52,211,153,0.1)',
-        badge: `${txnStats.savingsRate}% saved`, badgeBg: 'rgba(52,211,153,0.1)', badgeClr: '#34d399',
+        clr: 'var(--green)', bg: 'rgba(21,128,61,0.1)',
+        badge: `${txnStats.savingsRate}% saved`, badgeBg: 'rgba(21,128,61,0.1)', badgeClr: 'var(--green)',
         badgeIcon: ArrowUpRight,
       },
       {
         label: 'Total Expenses', value: fmt(txnStats.totalExpenses), icon: CreditCard,
-        clr: '#f472b6', bg: 'rgba(244,114,182,0.1)',
-        badge: txnStats.categoryBreakdown[0]?.name || 'Expenses', badgeBg: 'rgba(244,114,182,0.1)', badgeClr: '#f472b6',
+        clr: 'var(--pink)', bg: 'rgba(190,24,93,0.1)',
+        badge: txnStats.categoryBreakdown[0]?.name || 'Expenses', badgeBg: 'rgba(190,24,93,0.1)', badgeClr: 'var(--pink)',
         badgeIcon: ArrowDownRight,
       },
       {
         label: 'Net Cash Flow', value: fmt(txnStats.netCashFlow),
         icon: txnStats.netCashFlow >= 0 ? TrendingUp : TrendingDown,
-        clr: txnStats.netCashFlow >= 0 ? '#34d399' : '#f87171',
-        bg: txnStats.netCashFlow >= 0 ? 'rgba(52,211,153,0.1)' : 'rgba(248,113,113,0.1)',
+        clr: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)',
+        bg: txnStats.netCashFlow >= 0 ? 'rgba(21,128,61,0.1)' : 'rgba(220,38,38,0.1)',
         badge: txnStats.netCashFlow >= 0 ? 'Surplus' : 'Deficit',
-        badgeBg: txnStats.netCashFlow >= 0 ? 'rgba(52,211,153,0.1)' : 'rgba(248,113,113,0.1)',
-        badgeClr: txnStats.netCashFlow >= 0 ? '#34d399' : '#f87171',
+        badgeBg: txnStats.netCashFlow >= 0 ? 'rgba(21,128,61,0.1)' : 'rgba(220,38,38,0.1)',
+        badgeClr: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)',
       },
       {
         label: 'Current Balance', value: fmt(txnStats.currentBalance), icon: Wallet,
-        clr: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.08)',
+        clr: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.1)',
         badge: txnStats.isStatementBalance ? 'Statement Balance' : `${txnStats.txnCount} txns`,
         badgeBg: txnStats.isStatementBalance ? 'rgba(21,128,61,0.1)' : 'var(--bg2)',
-        badgeClr: txnStats.isStatementBalance ? '#15803d' : 'var(--text2)',
+        badgeClr: txnStats.isStatementBalance ? 'var(--green)' : 'var(--text2)',
       },
     ];
 
@@ -473,139 +474,135 @@ export default function DashboardPage() {
     })();
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        {/* Header */}
-        <motion.div {...an(0)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        {/* Full-Bleed Obsidian Command Hero (8pt Grid • Layered Glass • Ambient Light) */}
+        <PageHero
+          variant="obsidian"
+          eyebrow={
+            <>
+              <Calendar size={12} />
+              <span>{dateRange} · {txnStats.txnCount} transactions analyzed</span>
+            </>
+          }
+          title={
+            <>
               {greeting}, <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{data.userName || 'there'}</span>
-            </h1>
-            <p style={{ fontSize: 14, color: 'var(--text2)' }}>
-              <Calendar size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-              {dateRange} · {txnStats.txnCount} transactions analyzed
-            </p>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button
-              id="clear-all-data-btn"
-              onClick={() => setShowClearModal(true)}
-              className="btn-outline"
-              title="Clear all transactions, goals, and balance data"
-              style={{
-                padding: '9px 16px',
-                fontSize: 13,
-                borderColor: 'rgba(239, 68, 68, 0.35)',
-                color: '#f87171',
-                background: 'rgba(239, 68, 68, 0.06)',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.8)';
-                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.14)';
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.35)';
-                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.06)';
-              }}
-            >
-              <Trash2 size={15} /> Clear All Data
-            </button>
-            <Link to="/transactions" className="btn-outline" style={{ padding: '9px 18px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Upload size={15} /> Upload More
-            </Link>
-          </div>
-        </motion.div>
-
-        {/* 3D Wealth Command Center Hero */}
-        <motion.div className="dashboard-hero-3d" {...an(1)}>
-          {/* Interactive 3D Obsidian Card */}
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <InteractiveCard3D
-              balance={txnStats.currentBalance}
-              userName={data.userName}
-              isStatementBalance={txnStats.isStatementBalance}
-            />
-          </div>
-
-          {/* 3D WebGL Financial Engine & Summary */}
-          <div
-            className="panel"
-            style={{
-              padding: '22px 26px',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 20,
-              position: 'relative',
-              overflow: 'hidden',
-              minHeight: 226,
-            }}
-          >
-            <div style={{ flex: 1, zIndex: 2 }}>
-              <div
+            </>
+          }
+          subtitle={
+            <>
+              Live balance standing at <strong className="tnum" style={{ color: '#FAF8F5' }}>{fmt(txnStats.currentBalance)}</strong> across {txnStats.categoryBreakdown.length} active spending categories.
+            </>
+          }
+          actions={
+            <>
+              <button
+                id="clear-all-data-btn"
+                onClick={() => setShowClearModal(true)}
+                className="btn-outline"
+                title="Clear all transactions, goals, and balance data"
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '4px 12px',
-                  borderRadius: 999,
-                  background: 'rgba(129, 140, 248, 0.12)',
-                  border: '1px solid rgba(129, 140, 248, 0.25)',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: 'var(--purple)',
-                  letterSpacing: 0.8,
-                  marginBottom: 12,
+                  padding: '8px 16px',
+                  fontSize: 13,
+                  borderColor: 'rgba(248, 113, 113, 0.45)',
+                  color: '#fca5a5',
+                  background: 'rgba(220, 38, 38, 0.14)',
+                  cursor: 'pointer',
                 }}
               >
-                <Activity size={13} /> 3D WEALTH INTELLIGENCE
-              </div>
-              <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8, letterSpacing: -0.6 }}>
-                Real-Time Financial Core
-              </h2>
-              <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.6, maxWidth: 380, marginBottom: 18 }}>
-                Synthesized across {txnStats.txnCount} transactions in {txnStats.categoryBreakdown.length} spending categories with {txnStats.savingsRate}% capital retention.
-              </p>
-              <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div>
-                  <span style={{ fontSize: 10, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: 700, display: 'block' }}>Daily Burn</span>
-                  <span style={{ fontSize: 16, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmt(txnStats.avgDailySpending)}/day</span>
-                </div>
-                <div style={{ width: 1, height: 26, background: 'var(--border)' }} />
-                <div>
-                  <span style={{ fontSize: 10, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: 700, display: 'block' }}>Net Cash Flow</span>
-                  <span style={{ fontSize: 16, fontWeight: 700, color: txnStats.netCashFlow >= 0 ? '#34d399' : '#f87171', fontVariantNumeric: 'tabular-nums' }}>
-                    {fmt(txnStats.netCashFlow)}
-                  </span>
-                </div>
-                <div style={{ width: 1, height: 26, background: 'var(--border)' }} />
-                <div>
-                  <span style={{ fontSize: 10, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: 700, display: 'block' }}>Capital Saved</span>
-                  <span style={{ fontSize: 16, fontWeight: 700, color: '#34d399', fontVariantNumeric: 'tabular-nums' }}>{txnStats.savingsRate}%</span>
-                </div>
-              </div>
+                <Trash2 size={15} /> Clear All Data
+              </button>
+              <Link to="/transactions" className="btn-primary" style={{ padding: '10px 20px', fontSize: 13 }}>
+                <Upload size={15} /> Upload More
+              </Link>
+            </>
+          }
+        >
+          {/* 3D Wealth Command Center Deck */}
+          <div className="dashboard-hero-3d" style={{ gap: 24 }}>
+            {/* Interactive 3D Obsidian Card */}
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <InteractiveCard3D
+                balance={txnStats.currentBalance}
+                userName={data.userName}
+                isStatementBalance={txnStats.isStatementBalance}
+              />
             </div>
 
-            {/* Interactive 3D WebGL Crystal Core */}
-            <div style={{ width: 180, height: 180, flexShrink: 0, position: 'relative' }}>
-              <FinancialCore3D healthScore={txnStats.healthScore} savingsRate={txnStats.savingsRate} />
+            {/* Layered Obsidian Glass Financial Engine & Telemetry */}
+            <div
+              className="glass-dark-elevated"
+              style={{
+                padding: '24px',
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 24,
+                position: 'relative',
+                overflow: 'hidden',
+                minHeight: 226,
+              }}
+            >
+              <div style={{ flex: 1, zIndex: 2 }}>
+                <div
+                  className="type-overline"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '4px 12px',
+                    borderRadius: 999,
+                    background: 'rgba(255, 107, 53, 0.16)',
+                    border: '1px solid rgba(255, 107, 53, 0.3)',
+                    color: '#ff966b',
+                    marginBottom: 12,
+                  }}
+                >
+                  <Activity size={12} /> 3D Wealth Intelligence
+                </div>
+                <h2 className="type-h2" style={{ color: '#FAF8F5', marginBottom: 8 }}>
+                  Real-Time Financial Core
+                </h2>
+                <p style={{ fontSize: 13.5, color: 'rgba(250, 248, 245, 0.72)', lineHeight: 1.55, maxWidth: 400, marginBottom: 16 }}>
+                  Synthesized across {txnStats.txnCount} transactions in {txnStats.categoryBreakdown.length} spending categories with {txnStats.savingsRate}% capital retention.
+                </p>
+                <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div>
+                    <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.56)', display: 'block', marginBottom: 2 }}>Daily Burn</span>
+                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: '#FAF8F5' }}>{fmt(txnStats.avgDailySpending)}/day</span>
+                  </div>
+                  <div style={{ width: 1, height: 24, background: 'rgba(255, 255, 255, 0.14)' }} />
+                  <div>
+                    <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.56)', display: 'block', marginBottom: 2 }}>Net Cash Flow</span>
+                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: txnStats.netCashFlow >= 0 ? '#6ee7b7' : '#fca5a5' }}>
+                      {fmt(txnStats.netCashFlow)}
+                    </span>
+                  </div>
+                  <div style={{ width: 1, height: 24, background: 'rgba(255, 255, 255, 0.14)' }} />
+                  <div>
+                    <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.56)', display: 'block', marginBottom: 2 }}>Capital Saved</span>
+                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: '#6ee7b7' }}>{txnStats.savingsRate}%</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive 3D WebGL Crystal Core */}
+              <div style={{ width: 176, height: 176, flexShrink: 0, position: 'relative' }}>
+                <FinancialCore3D healthScore={txnStats.healthScore} savingsRate={txnStats.savingsRate} />
+              </div>
             </div>
           </div>
-        </motion.div>
+        </PageHero>
 
-        {/* 3D Tilt Stat cards */}
-        <div className="responsive-grid-4">
+        {/* Level 2: 8pt KPI Cards with 3D Tilt & Tabular Numerals */}
+        <div className="responsive-grid-4" style={{ gap: 16 }}>
           {stats.map((s, i) => (
             <motion.div key={s.label} {...an(i + 2)}>
               <Tilt3DCard glowColor={s.clr} maxTilt={7} style={{ height: '100%' }}>
-                <div className="panel panel-glow" style={{ padding: 22, height: '100%', margin: 0 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.bg, color: s.clr }}>
+                <div className="panel panel-glow" style={{ padding: 24, height: '100%', margin: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                    <div style={{ width: 40, height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.bg, color: s.clr }}>
                       <s.icon size={20} />
                     </div>
                     {s.badge && (
@@ -614,8 +611,8 @@ export default function DashboardPage() {
                       </span>
                     )}
                   </div>
-                  <p style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500, marginBottom: 4 }}>{s.label}</p>
-                  <p style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.6, fontVariantNumeric: 'tabular-nums' }}>{s.value}</p>
+                  <p className="type-overline" style={{ marginBottom: 4 }}>{s.label}</p>
+                  <p className="type-h2 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
                 </div>
               </Tilt3DCard>
             </motion.div>
@@ -799,10 +796,10 @@ export default function DashboardPage() {
         {recurringGroups.length > 0 && (
           <motion.div className="panel" style={{ padding: 20, position: 'relative', overflow: 'hidden' }} {...an(10)}>
             {data.currentPlan === 'Basic' && (
-              <div style={{ position: 'absolute', inset: 0, background: 'rgba(13,17,23,0.85)', backdropFilter: 'blur(4px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 20, textAlign: 'center' }}>
-                <Lock size={24} color="var(--purple)" />
-                <h4 style={{ fontSize: 15, fontWeight: 700 }}>Smart Recurring Payment Detection</h4>
-                <p style={{ fontSize: 12, color: 'var(--text2)', maxWidth: 320, lineHeight: 1.5 }}>Available on Pro: track recurring subscriptions, get price change alerts, and estimate yearly recurring costs.</p>
+              <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+                <Lock size={24} color="var(--pop)" />
+                <h4 className="type-h3">Smart Recurring Payment Detection</h4>
+                <p className="type-body" style={{ maxWidth: 320 }}>Available on Pro: track recurring subscriptions, get price change alerts, and estimate yearly recurring costs.</p>
                 <Link to="/premium" className="btn-primary" style={{ padding: '8px 20px', fontSize: 13, marginTop: 4 }}>Upgrade to Pro</Link>
               </div>
             )}
@@ -978,124 +975,119 @@ export default function DashboardPage() {
   const usedPct = data.monthlyIncome > 0 ? Math.round((totalExpensesFallback / data.monthlyIncome) * 100) : 0;
 
   const fallbackStats = [
-    { label: 'Total Balance', value: fmt(data.totalBalance), icon: Wallet, clr: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.08)' },
-    { label: 'Monthly Income', value: fmt(data.monthlyIncome), icon: TrendingUp, clr: '#34d399', bg: 'rgba(52,211,153,0.1)', badge: 'Income', badgeBg: 'rgba(52,211,153,0.1)', badgeClr: '#34d399' },
-    { label: 'Total Expenses', value: fmt(totalExpensesFallback), icon: CreditCard, clr: '#f472b6', bg: 'rgba(244,114,182,0.1)', badge: `${usedPct}%`, badgeBg: 'rgba(244,114,182,0.1)', badgeClr: '#f472b6' },
-    { label: 'Savings Target', value: fmt(savingsAmountFallback), icon: TrendingUp, clr: '#34d399', bg: 'rgba(52,211,153,0.1)', badge: `${data.savingsPercent}%`, badgeBg: 'rgba(52,211,153,0.1)', badgeClr: '#34d399' },
+    { label: 'Total Balance', value: fmt(data.totalBalance), icon: Wallet, clr: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.1)' },
+    { label: 'Monthly Income', value: fmt(data.monthlyIncome), icon: TrendingUp, clr: 'var(--green)', bg: 'rgba(21,128,61,0.1)', badge: 'Income', badgeBg: 'rgba(21,128,61,0.1)', badgeClr: 'var(--green)' },
+    { label: 'Total Expenses', value: fmt(totalExpensesFallback), icon: CreditCard, clr: 'var(--pink)', bg: 'rgba(190,24,93,0.1)', badge: `${usedPct}%`, badgeBg: 'rgba(190,24,93,0.1)', badgeClr: 'var(--pink)' },
+    { label: 'Savings Target', value: fmt(savingsAmountFallback), icon: TrendingUp, clr: 'var(--green)', bg: 'rgba(21,128,61,0.1)', badge: `${data.savingsPercent}%`, badgeBg: 'rgba(21,128,61,0.1)', badgeClr: 'var(--green)' },
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Header */}
-      <motion.div {...an(0)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Full-Bleed Obsidian Command Hero (Onboarding / Empty State) */}
+      <PageHero
+        variant="obsidian"
+        eyebrow={
+          <>
+            <Activity size={12} />
+            <span>3D Wealth Command Center</span>
+          </>
+        }
+        title={
+          <>
             {greeting}, <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{data.userName || 'there'}</span>
-          </h1>
-          <p style={{ fontSize: 14, color: 'var(--text2)' }}>Upload a bank statement or connect your account to see your real financial data here.</p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            id="clear-all-data-fallback-btn"
-            onClick={() => setShowClearModal(true)}
-            className="btn-outline"
-            title="Reset financial data to zero"
-            style={{
-              padding: '9px 16px',
-              fontSize: 13,
-              borderColor: 'rgba(239, 68, 68, 0.35)',
-              color: '#f87171',
-              background: 'rgba(239, 68, 68, 0.06)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              transition: 'all 0.2s ease',
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.8)';
-              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.14)';
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.35)';
-              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.06)';
-            }}
-          >
-            <Trash2 size={15} /> Clear All Data
-          </button>
-          <Link to="/profile" className="btn-outline" style={{ padding: '9px 18px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Edit2 size={15} /> Edit Data
-          </Link>
-        </div>
-      </motion.div>
-
-      {/* 3D Command Center Banner */}
-      <motion.div className="dashboard-hero-3d" {...an(1)}>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <InteractiveCard3D
-            balance={data.totalBalance}
-            userName={data.userName}
-          />
-        </div>
-        <div
-          className="panel"
-          style={{
-            padding: '22px 26px',
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 20,
-            position: 'relative',
-            overflow: 'hidden',
-            minHeight: 226,
-          }}
-        >
-          <div style={{ flex: 1, zIndex: 2 }}>
-            <div
+          </>
+        }
+        subtitle="Upload a bank statement or connect your account to stream live financial twin telemetry and categorization."
+        actions={
+          <>
+            <button
+              id="clear-all-data-fallback-btn"
+              onClick={() => setShowClearModal(true)}
+              className="btn-outline"
+              title="Reset financial data to zero"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '4px 12px',
-                borderRadius: 999,
-                background: 'rgba(129, 140, 248, 0.12)',
-                border: '1px solid rgba(129, 140, 248, 0.25)',
-                fontSize: 11,
-                fontWeight: 700,
-                color: 'var(--purple)',
-                letterSpacing: 0.8,
-                marginBottom: 12,
+                padding: '8px 16px',
+                fontSize: 13,
+                borderColor: 'rgba(248, 113, 113, 0.45)',
+                color: '#fca5a5',
+                background: 'rgba(220, 38, 38, 0.14)',
+                cursor: 'pointer',
               }}
             >
-              <Activity size={13} /> 3D WEALTH INTELLIGENCE
-            </div>
-            <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8, letterSpacing: -0.6 }}>
-              Welcome to FinSight
-            </h2>
-            <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.6, maxWidth: 380, marginBottom: 18 }}>
-              Connect your bank or upload a statement PDF to unlock automated categorization, recurring bill detection, and live financial twin telemetry.
-            </p>
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <Link to="/transactions" className="btn-primary" style={{ padding: '8px 20px', fontSize: 13 }}>
-                <Upload size={14} /> Upload Statement
-              </Link>
-            </div>
+              <Trash2 size={15} /> Clear All Data
+            </button>
+            <Link to="/profile" className="btn-outline" style={{ padding: '8px 18px', fontSize: 13 }}>
+              <Edit2 size={15} /> Edit Data
+            </Link>
+          </>
+        }
+      >
+        {/* 3D Command Center Deck */}
+        <div className="dashboard-hero-3d" style={{ gap: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <InteractiveCard3D
+              balance={data.totalBalance}
+              userName={data.userName}
+            />
           </div>
-          <div style={{ width: 180, height: 180, flexShrink: 0, position: 'relative' }}>
-            <FinancialCore3D healthScore={data.monthlyIncome > 0 ? 65 : 45} savingsRate={data.savingsPercent || 20} />
+          <div
+            className="glass-dark-elevated"
+            style={{
+              padding: '24px',
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 24,
+              position: 'relative',
+              overflow: 'hidden',
+              minHeight: 226,
+            }}
+          >
+            <div style={{ flex: 1, zIndex: 2 }}>
+              <div
+                className="type-overline"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '4px 12px',
+                  borderRadius: 999,
+                  background: 'rgba(255, 107, 53, 0.16)',
+                  border: '1px solid rgba(255, 107, 53, 0.3)',
+                  color: '#ff966b',
+                  marginBottom: 12,
+                }}
+              >
+                <Activity size={12} /> 3D Wealth Intelligence
+              </div>
+              <h2 className="type-h2" style={{ color: '#FAF8F5', marginBottom: 8 }}>
+                Welcome to FinSight
+              </h2>
+              <p style={{ fontSize: 13.5, color: 'rgba(250, 248, 245, 0.72)', lineHeight: 1.55, maxWidth: 400, marginBottom: 16 }}>
+                Connect your bank or upload a statement PDF to unlock automated categorization, recurring bill detection, and live financial twin telemetry.
+              </p>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <Link to="/transactions" className="btn-primary" style={{ padding: '8px 20px', fontSize: 13 }}>
+                  <Upload size={14} /> Upload Statement
+                </Link>
+              </div>
+            </div>
+            <div style={{ width: 176, height: 176, flexShrink: 0, position: 'relative' }}>
+              <FinancialCore3D healthScore={data.monthlyIncome > 0 ? 65 : 45} savingsRate={data.savingsPercent || 20} />
+            </div>
           </div>
         </div>
-      </motion.div>
+      </PageHero>
 
-      {/* 3D Tilt Stat cards */}
-      <div className="responsive-grid-4">
+      {/* Level 2: 3D Tilt Stat cards */}
+      <div className="responsive-grid-4" style={{ gap: 16 }}>
         {fallbackStats.map((s, i) => (
           <motion.div key={s.label} {...an(i + 2)}>
             <Tilt3DCard glowColor={s.clr} maxTilt={7} style={{ height: '100%' }}>
-              <div className="panel panel-glow" style={{ padding: 22, height: '100%', margin: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                  <div style={{ width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.bg, color: s.clr }}>
+              <div className="panel panel-glow" style={{ padding: 24, height: '100%', margin: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.bg, color: s.clr }}>
                     <s.icon size={20} />
                   </div>
                   {s.badge && (
@@ -1104,8 +1096,8 @@ export default function DashboardPage() {
                     </span>
                   )}
                 </div>
-                <p style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500, marginBottom: 4 }}>{s.label}</p>
-                <p style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.6, fontVariantNumeric: 'tabular-nums' }}>{s.value}</p>
+                <p className="type-overline" style={{ marginBottom: 4 }}>{s.label}</p>
+                <p className="type-h2 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
               </div>
             </Tilt3DCard>
           </motion.div>

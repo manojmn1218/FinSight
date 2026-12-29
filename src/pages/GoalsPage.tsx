@@ -5,6 +5,7 @@ import { useFinance } from '../context/FinanceContext';
 import type { FinancialGoal } from '../utils/types';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../utils/format';
+import PageHero from '../components/PageHero';
 
 const COLORS = ['#818cf8', '#f472b6', '#34d399', '#f0b429', '#60a5fa', '#c084fc', '#fb7185', '#38bdf8'];
 
@@ -52,17 +53,19 @@ export default function GoalsPage() {
   const an = (i: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.06, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } });
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 4 }}>Financial Goals</h1>
-          <p style={{ color: 'var(--text2)', fontSize: 14 }}>Set targets and track your progress toward financial milestones.</p>
-        </div>
-        <button className="btn-primary" style={{ padding: '10px 20px', fontSize: 13 }} onClick={() => setShowModal(true)}>
-          <Plus size={16} /> New Goal
-        </button>
-      </div>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Full-Bleed Goals Hero */}
+      <PageHero
+        variant="editorial"
+        eyebrow={<><Target size={12} /><span>Milestone Target Engine</span></>}
+        title="Financial Goals"
+        subtitle="Calibrate dedicated savings targets, track monthly funding velocity, and visualize milestone readiness."
+        actions={
+          <button className="btn-primary" style={{ padding: '10px 20px', fontSize: 13 }} onClick={() => setShowModal(true)}>
+            <Plus size={16} /> New Goal
+          </button>
+        }
+      />
 
       {/* Goals grid */}
       {goals.length > 0 ? (

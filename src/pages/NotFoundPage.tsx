@@ -18,19 +18,23 @@ export default function NotFoundPage() {
       position: 'relative',
       overflow: 'hidden',
     }}>
-      {/* Background ambient glow */}
-      <div className="blob blob-1" style={{ top: '15%', left: '20%', width: 450, height: 450, opacity: 0.12 }} />
-      <div className="blob blob-2" style={{ bottom: '15%', right: '20%', width: 400, height: 400, opacity: 0.12 }} />
+      {/* Background studio ambient light + 8pt architectural grid */}
+      <div className="ambient-stage" aria-hidden="true">
+        <div className="ambient-orb ambient-orb--warm" />
+        <div className="ambient-orb ambient-orb--amber" />
+        <div className="ambient-orb ambient-orb--cool" />
+        <div className="ambient-grid-overlay" />
+      </div>
 
       <motion.div
-        className="panel panel-glow"
+        className="glass-layer-3 panel-glow"
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
         style={{
           maxWidth: 520,
           width: '100%',
-          padding: '48px 36px',
+          padding: '48px 32px',
           textAlign: 'center',
           position: 'relative',
           zIndex: 1,
