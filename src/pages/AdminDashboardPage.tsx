@@ -47,15 +47,15 @@ export default function AdminDashboardPage() {
         {/* Open Hairline KPI Strip inside Full-Bleed Obsidian Hero */}
         <div className="kpi-strip">
           {[
-            { label: 'Platform Users (Active)', value: String(activeUsers), trend: `${allUsers.length} registered`, clr: 'var(--blue)' },
-            { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, trend: appRevenue > 0 ? 'Growing' : 'Stable', clr: 'var(--green)' },
-            { label: 'Server Load', value: `${Math.min(100, activeUsers * 2)}%`, trend: 'Nominal', clr: 'var(--amber)' },
+            { label: 'Platform Users (Active)', value: String(activeUsers), trend: `${allUsers.length} registered`, clr: 'var(--text2)' },
+            { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, trend: appRevenue > 0 ? 'Growing' : 'Stable', clr: 'var(--pop)' },
+            { label: 'Server Load', value: `${Math.min(100, activeUsers * 2)}%`, trend: 'Nominal', clr: 'var(--text2)' },
             { label: 'Active Sessions', value: String(allUsers.length), trend: 'Current', clr: 'var(--pop)' },
-          ].map(k => (
-            <div key={k.label} className="kpi-cell">
+          ].map((k, idx) => (
+            <div key={k.label} className="kpi-cell stagger-reveal" style={{ '--stagger-i': idx } as React.CSSProperties}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                 <span className="type-overline">{k.label}</span>
-                <span style={{ fontSize: 11, fontWeight: 600, color: k.clr }}>{k.trend}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: k.clr }}>{k.trend}</span>
               </div>
               <h2 className="type-h1 tnum" style={{ color: 'var(--text)' }}>{k.value}</h2>
             </div>
@@ -64,10 +64,10 @@ export default function AdminDashboardPage() {
       </PageHero>
 
       <div style={{ maxWidth: 1320, margin: '0 auto', width: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Charts Section */}
-      <div className="responsive-grid-2-1" style={{ gap: 24 }}>
-        <motion.div className="panel" style={{ padding: 24 }} {...an(4)}>
-          <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 20 }}>Revenue Growth (MRR)</h3>
+      {/* Charts Section (12-Col Grid: 8 + 4) */}
+      <div className="grid-12">
+        <motion.div className="panel col-8" style={{ padding: 24 }} {...an(4)}>
+          <h3 className="type-h3" style={{ marginBottom: 20 }}>Revenue Growth (MRR)</h3>
           <div style={{ width: '100%', height: 300, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height={300} minWidth={0}>
               <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
@@ -88,8 +88,8 @@ export default function AdminDashboardPage() {
           </div>
         </motion.div>
 
-        <motion.div className="panel" style={{ padding: 24 }} {...an(5)}>
-          <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 20 }}>System Status</h3>
+        <motion.div className="panel col-4" style={{ padding: 24 }} {...an(5)}>
+          <h3 className="type-h3" style={{ marginBottom: 20 }}>System Status</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {[
               { name: 'Database Cluster', status: dbStatusText, color: 'var(--green)' },

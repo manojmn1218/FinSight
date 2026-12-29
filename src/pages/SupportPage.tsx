@@ -8,8 +8,8 @@ import AvatarFanOut from '../components/motion/AvatarFanOut';
 
 const SUPPORT_TEAM = [
   { id: 'eng1', name: 'Rohan Desai', role: 'Security Engineer', initials: 'RD', accent: '#f97316' },
-  { id: 'eng2', name: 'Ananya Verma', role: 'Statement OCR', initials: 'AV', accent: '#0284c7' },
-  { id: 'eng3', name: 'Kabir Shah', role: 'Account Aggregator', initials: 'KS', accent: '#059669' },
+  { id: 'eng2', name: 'Ananya Verma', role: 'Statement OCR', initials: 'AV', accent: '#334155' },
+  { id: 'eng3', name: 'Kabir Shah', role: 'Account Aggregator', initials: 'KS', accent: '#1e293b' },
 ];
 
 export default function SupportPage() {
@@ -25,9 +25,9 @@ export default function SupportPage() {
   };
 
   const contacts = [
-    { icon: Mail, title: 'Email Us', desc: 'support@finsight.com', clr: '#58a6ff', bg: 'rgba(88,166,255,0.1)', href: 'mailto:support@finsight.com' },
-    { icon: Phone, title: 'Phone Support', desc: '+1 (415) 890-5412', clr: '#38bdf8', bg: 'rgba(56,189,248,0.1)', href: 'tel:+14158905412' },
-    { icon: MessageCircle, title: 'Live Chat', desc: 'Available 9AM – 5PM IST', clr: '#34d399', bg: 'rgba(52,211,153,0.1)', link: '/dashboard' },
+    { icon: Mail, title: 'Email Us', desc: 'support@finsight.com', clr: 'var(--pop)', bg: 'rgba(249, 115, 22, 0.12)', href: 'mailto:support@finsight.com' },
+    { icon: Phone, title: 'Phone Support', desc: '+1 (415) 890-5412', clr: 'var(--text2)', bg: 'var(--surface)', href: 'tel:+14158905412' },
+    { icon: MessageCircle, title: 'Live Chat', desc: 'Available 9AM – 5PM IST', clr: 'var(--text2)', bg: 'var(--surface)', link: '/dashboard' },
     { icon: Scale, title: 'Legal & DMCA', desc: 'Terms, Privacy & Agent Notice', clr: 'var(--pop)', bg: 'rgba(249, 115, 22, 0.12)', link: '/legal' },
   ];
 

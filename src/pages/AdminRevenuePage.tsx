@@ -41,13 +41,13 @@ export default function AdminRevenuePage() {
         <p style={{ margin: 0, color: 'var(--text2)', fontSize: 14 }}>Detailed breakdown of platform financial health.</p>
       </div>
 
-      <div className="responsive-grid-3" style={{ gap: 20 }}>
+      <div className="grid-12">
         {[
-          { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, icon: DollarSign, trend: appRevenue > 0 ? '+Growth' : 'Stable', clr: '#34d399', bg: 'rgba(52,211,153,0.12)' },
-          { label: 'Average Revenue Per User', value: `₹${appRevenue > 0 ? Math.round(appRevenue / allUsers.length).toLocaleString('en-IN') : '0'}`, icon: TrendingUp, trend: 'Stable', clr: '#f97316', bg: 'rgba(249,115,22,0.12)' },
-          { label: 'Churn Rate', value: '0.0%', icon: CreditCard, trend: 'Optimal', clr: '#f472b6', bg: 'rgba(244,114,182,0.12)' },
+          { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, icon: DollarSign, trend: appRevenue > 0 ? '+Growth' : 'Stable', clr: 'var(--pop)', bg: 'rgba(249,115,22,0.12)' },
+          { label: 'Average Revenue Per User', value: `₹${appRevenue > 0 ? Math.round(appRevenue / allUsers.length).toLocaleString('en-IN') : '0'}`, icon: TrendingUp, trend: 'Stable', clr: 'var(--text2)', bg: 'var(--surface)' },
+          { label: 'Churn Rate', value: '0.0%', icon: CreditCard, trend: 'Optimal', clr: 'var(--text2)', bg: 'var(--surface)' },
         ].map((k, i) => (
-          <div key={k.label} className="panel panel-glow" style={{ padding: 24, animationDelay: `${i * 0.1}s` }}>
+          <div key={k.label} className="panel panel-glow col-4 stagger-reveal" style={{ padding: 24, '--stagger-i': i } as React.CSSProperties}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div style={{ width: 42, height: 42, borderRadius: 12, background: k.bg, color: k.clr, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <k.icon size={20} />
@@ -62,9 +62,9 @@ export default function AdminRevenuePage() {
         ))}
       </div>
 
-      <div className="responsive-grid-2-1" style={{ gap: 20 }}>
-        <div className="panel" style={{ padding: 24 }}>
-          <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 20 }}>Revenue vs Expenses</h3>
+      <div className="grid-12">
+        <div className="panel col-8" style={{ padding: 24 }}>
+          <h3 className="type-h3" style={{ marginBottom: 20 }}>Revenue vs Expenses</h3>
           <div style={{ width: '100%', height: 300, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height={300} minWidth={0}>
               <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
@@ -91,7 +91,7 @@ export default function AdminRevenuePage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="col-4" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div className="panel" style={{ padding: 24 }}>
             <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 20 }}>Recent Transactions</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

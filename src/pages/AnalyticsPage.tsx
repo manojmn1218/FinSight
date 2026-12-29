@@ -117,19 +117,19 @@ export default function AnalyticsPage() {
         subtitle={`Category breakdowns, monthly cash trends, and recurring burden across ${txns.length} recorded transactions.`}
       >
         <div className="kpi-strip kpi-strip--3">
-          <div className="kpi-cell">
+          <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 0 } as React.CSSProperties}>
             <span className="type-overline">Top Expense Driver</span>
             <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals[0]?.name || 'None'}</p>
             <p className="type-caption tnum" style={{ marginTop: 2 }}>{catTotals[0] ? fmt(catTotals[0].value) : 'No expenses'}</p>
           </div>
-          <div className="kpi-cell">
+          <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 1 } as React.CSSProperties}>
             <span className="type-overline">Active Categories</span>
             <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals.length}</p>
             <p className="type-caption" style={{ marginTop: 2 }}>Categorized ledger streams</p>
           </div>
-          <div className="kpi-cell">
+          <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 2 } as React.CSSProperties}>
             <span className="type-overline">Recurring Burden</span>
-            <p className="type-h2 tnum" style={{ marginTop: 4, color: highCostCount > 0 ? 'var(--amber)' : 'var(--text)' }}>
+            <p className="type-h2 tnum" style={{ marginTop: 4, color: highCostCount > 0 ? 'var(--pop)' : 'var(--text)' }}>
               ~{fmt(totalRecurringAnnual)}/yr
             </p>
             <p className="type-caption" style={{ marginTop: 2 }}>{recurringGroups.length} detected subscriptions</p>
@@ -137,29 +137,29 @@ export default function AnalyticsPage() {
         </div>
       </PageHero>
 
-      {/* Monthly income vs expenses */}
-      <div className="responsive-grid-3-2" style={{ gap: 16 }}>
-        <motion.div className="panel" style={{ padding: 24 }} {...an(0)}>
-          <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <TrendingUp size={18} color="var(--purple)" /> Monthly Income vs Expenses
+      {/* Monthly income vs expenses (12-Col Grid: 7 + 5) */}
+      <div className="grid-12">
+        <motion.div className="panel col-7" style={{ padding: 24 }} {...an(0)}>
+          <h3 className="type-h3" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <TrendingUp size={18} color="var(--pop)" /> Monthly Income vs Expenses
           </h3>
           <div style={{ width: '100%', height: 280, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height={280} minWidth={0}>
               <BarChart data={summaries} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="label" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
+                <XAxis dataKey="label" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v || 0)), '']} />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-                <Bar dataKey="totalIncome" name="Income" fill="#34d399" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="totalExpenses" name="Expenses" fill="#f472b6" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="totalIncome" name="Income" fill="#CBD5E1" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="totalExpenses" name="Expenses" fill="#f97316" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </motion.div>
 
         {/* Category pie */}
-        <motion.div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column' }} {...an(1)}>
+        <motion.div className="panel col-5" style={{ padding: 24, display: 'flex', flexDirection: 'column' }} {...an(1)}>
           <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 12 }}>Category Breakdown</h3>
           {catTotals.length > 0 ? (
             <>
@@ -206,25 +206,26 @@ export default function AnalyticsPage() {
               <AreaChart data={savingsTimeline} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="savGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#34d399" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#f97316" stopOpacity={0.28} />
+                    <stop offset="45%" stopColor="#f97316" stopOpacity={0.1} />
+                    <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
+                <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), 'Net Savings']} />
-                <Area type="monotone" dataKey="savings" stroke="#34d399" strokeWidth={2.5} fill="url(#savGrad)" />
+                <Area type="monotone" dataKey="savings" stroke="#f97316" strokeWidth={2.5} fill="url(#savGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </motion.div>
       )}
 
-      {/* Budget Recommendations + Recurring Payments (enhanced) */}
-      <div className="responsive-grid-2" style={{ gap: 24 }}>
+      {/* Budget Recommendations + Recurring Payments (12-Col Grid: 6 + 6) */}
+      <div className="grid-12">
         {/* Recommendations */}
-        <motion.div style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'relative', overflow: 'hidden' }} {...an(3)}>
+        <motion.div className="col-6" style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'relative', overflow: 'hidden' }} {...an(3)}>
           {data.currentPlan === 'Basic' && (
             <div style={{ position: 'absolute', inset: 0, background: 'rgba(9, 11, 16, 0.88)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center', borderRadius: 'var(--radius)' }}>
               <Lock size={20} color="var(--pop)" />
@@ -245,7 +246,7 @@ export default function AnalyticsPage() {
         </motion.div>
 
         {/* Enhanced Recurring Payments */}
-        <motion.div className="panel" style={{ padding: 24, position: 'relative', overflow: 'hidden' }} {...an(4)}>
+        <motion.div className="panel col-6" style={{ padding: 24, position: 'relative', overflow: 'hidden' }} {...an(4)}>
           {data.currentPlan === 'Basic' && (
             <div style={{ position: 'absolute', inset: 0, background: 'rgba(9, 11, 16, 0.88)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
               <Lock size={20} color="var(--pop)" />

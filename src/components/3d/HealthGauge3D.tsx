@@ -10,8 +10,8 @@ export default function HealthGauge3D({ score, label, size = 150 }: HealthGauge3
   const r = (size - 28) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ - (score / 100) * circ;
-  const color = score >= 75 ? '#34d399' : score >= 50 ? '#f0b429' : '#f87171';
-  const glow = score >= 75 ? 'rgba(52, 211, 153, 0.4)' : score >= 50 ? 'rgba(240, 180, 41, 0.4)' : 'rgba(248, 113, 113, 0.4)';
+  const color = score >= 75 ? '#f97316' : score >= 50 ? '#CBD5E1' : '#94a3b8';
+  const glow = score >= 75 ? 'rgba(249, 115, 22, 0.42)' : 'rgba(218, 228, 248, 0.25)';
 
   return (
     <div

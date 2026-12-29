@@ -524,10 +524,10 @@ export default function DashboardPage() {
           </div>
         </PageHero>
 
-        {/* Level 2: Open Hairline KPI Strip (Breaks repetitive boxed card layout) */}
+        {/* Level 2: Open Hairline KPI Strip (12-Column Track, Staggered Reveal) */}
         <div className="kpi-strip">
-          {stats.map(s => (
-            <div key={s.label} className="kpi-cell">
+          {stats.map((s, idx) => (
+            <div key={s.label} className="kpi-cell stagger-reveal" style={{ '--stagger-i': idx } as React.CSSProperties}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <span className="type-overline">{s.label}</span>
                 {s.badge && (
@@ -543,10 +543,10 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        {/* Income vs Expenses Bar + Budget Health Score */}
-        <div className="responsive-grid-2-1">
+        {/* Income vs Expenses Bar + Budget Health Score (12-Col Grid: 8 + 4) */}
+        <div className="grid-12">
           {/* Spending Progress */}
-          <div className="panel" style={{ padding: 22 }}>
+          <div className="panel col-8" style={{ padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600 }}>
                 <BarChart3 size={16} color="var(--purple)" /> Income vs Expenses
@@ -581,7 +581,7 @@ export default function DashboardPage() {
           </div>
 
           {/* 3D Health Score Gauge */}
-          <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minWidth: 200, position: 'relative', overflow: 'hidden' }}>
+          <div className="panel col-4" style={{ padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
             {data.currentPlan === 'Basic' ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 10, textAlign: 'center', padding: '10px 0' }}>
                 <Lock size={20} color="var(--purple)" />
@@ -600,28 +600,28 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Charts Row */}
-        <div className="responsive-grid-3-2">
+        {/* Charts Row (12-Col Grid: 7 + 5, Monochrome Slate + Single Signal Orange) */}
+        <div className="grid-12">
           {/* Monthly Bar Chart */}
-          <div className="panel" style={{ padding: 20 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Monthly Trend</h3>
+          <div className="panel col-7" style={{ padding: 24 }}>
+            <h3 className="type-h3" style={{ marginBottom: 16 }}>Monthly Trend</h3>
             <div style={{ width: '100%', height: 280, minWidth: 0 }}>
               <ResponsiveContainer width="100%" height={280} minWidth={0}>
                 <BarChart data={txnStats.monthlyData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
+                  <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown, n: unknown) => [fmt(Number(v)), String(n).charAt(0).toUpperCase() + String(n).slice(1)]} />
-                  <Bar dataKey="income" fill="#34d399" radius={[4, 4, 0, 0]} barSize={20} name="Income" />
-                  <Bar dataKey="expenses" fill="#f472b6" radius={[4, 4, 0, 0]} barSize={20} name="Expenses" />
+                  <Bar dataKey="income" fill="#CBD5E1" radius={[4, 4, 0, 0]} barSize={20} name="Income" />
+                  <Bar dataKey="expenses" fill="#f97316" radius={[4, 4, 0, 0]} barSize={20} name="Expenses" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           {/* Category Pie Chart */}
-          <div className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column' }}>
-            <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Expense Breakdown</h3>
+          <div className="panel col-5" style={{ padding: 24, display: 'flex', flexDirection: 'column' }}>
+            <h3 className="type-h3" style={{ marginBottom: 16 }}>Expense Breakdown</h3>
             {txnStats.categoryBreakdown.length > 0 ? (
               <>
                 <div style={{ width: '100%', height: 190, minWidth: 0 }}>
@@ -775,11 +775,11 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Top Expenses + Recent Transactions */}
-        <div className="responsive-grid-2">
-          <div className="panel" style={{ padding: 24 }}>
-            <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, marginBottom: 16 }}>
-              <TrendingDown size={16} color="var(--pink)" /> Top Expenses
+        {/* Top Expenses + Recent Transactions (12-Col Grid: 6 + 6) */}
+        <div className="grid-12">
+          <div className="panel col-6" style={{ padding: 24 }}>
+            <h3 className="type-h3" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+              <TrendingDown size={16} color="var(--pop)" /> Top Expenses
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
               {txnStats.topExpenses.map((tx, i) => {
@@ -804,9 +804,9 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="panel" style={{ padding: 24 }}>
+          <div className="panel col-6" style={{ padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 600 }}>Recent Transactions</h3>
+              <h3 className="type-h3">Recent Transactions</h3>
               <Link to="/transactions" className="btn-ghost" style={{ fontSize: 12, padding: '4px 10px' }}>View All</Link>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
@@ -966,8 +966,8 @@ export default function DashboardPage() {
 
       {/* Level 2: Open Hairline KPI Strip */}
       <div className="kpi-strip">
-        {fallbackStats.map(s => (
-          <div key={s.label} className="kpi-cell">
+        {fallbackStats.map((s, idx) => (
+          <div key={s.label} className="kpi-cell stagger-reveal" style={{ '--stagger-i': idx } as React.CSSProperties}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <span className="type-overline">{s.label}</span>
               {s.badge && (
@@ -976,23 +976,23 @@ export default function DashboardPage() {
                 </span>
               )}
             </div>
-            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
+            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}><OdometerNumber value={s.value} /></p>
           </div>
         ))}
       </div>
 
       {/* Upload CTA */}
       <div className="panel" style={{ padding: '36px 32px', textAlign: 'center', background: 'var(--grad-subtle)' }}>
-        <Upload size={44} color="var(--purple)" style={{ marginBottom: 16, opacity: 0.8 }} />
-        <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Set Up Your Financial Dashboard</h2>
-        <p style={{ fontSize: 14, color: 'var(--text2)', maxWidth: 480, margin: '0 auto 20px', lineHeight: 1.6 }}>
+        <Upload size={44} color="var(--pop)" style={{ marginBottom: 16, opacity: 0.9 }} />
+        <h2 className="type-h2" style={{ marginBottom: 8 }}>Set Up Your Financial Dashboard</h2>
+        <p className="type-body" style={{ maxWidth: 480, margin: '0 auto 20px', lineHeight: 1.6 }}>
           Upload your bank statement PDF or connect your bank account directly to get automatic expense categorization, monthly summaries, budget health scoring, and recurring payment alerts.
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link to="/transactions" className="btn-primary" style={{ padding: '12px 28px' }}>
             <Upload size={16} /> Upload Bank Statement
           </Link>
-          <Link to="/transactions?connect=true" className="btn-outline" style={{ padding: '12px 28px', borderColor: 'rgba(96,165,250,0.3)', color: '#60a5fa' }}>
+          <Link to="/transactions?connect=true" className="btn-outline" style={{ padding: '12px 28px' }}>
             <Landmark size={16} /> Connect Bank Account
           </Link>
           <Link to="/manual-entry" className="btn-outline" style={{ padding: '12px 28px' }}>

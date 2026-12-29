@@ -8,7 +8,7 @@ import { formatCurrency } from '../utils/format';
 import PageHero from '../components/PageHero';
 import { pushToast } from '../utils/toast';
 
-const COLORS = ['#818cf8', '#f472b6', '#34d399', '#f0b429', '#60a5fa', '#c084fc', '#fb7185', '#38bdf8'];
+const COLORS = ['#f97316', '#cbd5e1', '#fb923c', '#94a3b8', '#ea580c', '#e2e8f0'];
 
 export default function GoalsPage() {
   const { data, addGoal, updateGoal, deleteGoal } = useFinance();

@@ -21,8 +21,8 @@ import { pushToast } from '../utils/toast';
 
 const ADVISORY_DESK = [
   { id: 'cfp1', name: 'Aarav Kulkarni', role: 'Lead CFP', initials: 'AK', accent: '#f97316' },
-  { id: 'cfp2', name: 'Meera Nair', role: 'Tax Strategist', initials: 'MN', accent: '#0284c7' },
-  { id: 'cfp3', name: 'Vikram Sethi', role: 'Equity Research', initials: 'VS', accent: '#059669' },
+  { id: 'cfp2', name: 'Meera Nair', role: 'Tax Strategist', initials: 'MN', accent: '#cbd5e1' },
+  { id: 'cfp3', name: 'Vikram Sethi', role: 'Equity Research', initials: 'VS', accent: '#64748b' },
 ];
 
 interface Asset {
@@ -43,12 +43,12 @@ const HISTORICAL_NET_WORTH_FALLBACK = [
 ];
 
 const CATEGORY_COLORS = {
-  'Mutual Funds': '#818cf8',
-  'Equity': '#60a5fa',
-  'Crypto': '#f472b6',
-  'Gold': '#f0b429',
-  'Real Estate': '#34d399',
-  'Cash & Bank': '#a78bfa',
+  'Mutual Funds': '#f97316',
+  'Equity': '#e2e8f0',
+  'Crypto': '#cbd5e1',
+  'Gold': '#94a3b8',
+  'Real Estate': '#64748b',
+  'Cash & Bank': '#475569',
 };
 
 // ─── AI Stock Prediction Engine (Client-side, personalized) ───
@@ -76,27 +76,27 @@ interface SIPRecommendation {
 
 const STOCK_UNIVERSE: StockPick[] = [
   // Indian ADRs (US-listed, Alpha Vantage reliable)
-  { ticker: 'INFY', bseSymbol: 'INFY', name: 'Infosys Ltd (ADR)', sector: 'IT Services', confidence: 'Buy', returnRange: '+6% to +12%', returnMin: 6, returnMax: 12, risk: 'Low', color: '#38bdf8' },
-  { ticker: 'WIT', bseSymbol: 'WIT', name: 'Wipro Ltd (ADR)', sector: 'IT Services', confidence: 'Buy', returnRange: '+5% to +11%', returnMin: 5, returnMax: 11, risk: 'Low', color: '#60a5fa' },
-  { ticker: 'HDB', bseSymbol: 'HDB', name: 'HDFC Bank (ADR)', sector: 'Banking', confidence: 'Strong Buy', returnRange: '+9% to +16%', returnMin: 9, returnMax: 16, risk: 'Low', color: '#34d399' },
-  { ticker: 'IBN', bseSymbol: 'IBN', name: 'ICICI Bank (ADR)', sector: 'Banking', confidence: 'Buy', returnRange: '+8% to +14%', returnMin: 8, returnMax: 14, risk: 'Low', color: '#4ade80' },
-  { ticker: 'TTM', bseSymbol: 'TTM', name: 'Tata Motors (ADR)', sector: 'Automobile', confidence: 'Strong Buy', returnRange: '+11% to +19%', returnMin: 11, returnMax: 19, risk: 'Medium', color: '#a78bfa' },
+  { ticker: 'INFY', bseSymbol: 'INFY', name: 'Infosys Ltd (ADR)', sector: 'IT Services', confidence: 'Buy', returnRange: '+6% to +12%', returnMin: 6, returnMax: 12, risk: 'Low', color: '#cbd5e1' },
+  { ticker: 'WIT', bseSymbol: 'WIT', name: 'Wipro Ltd (ADR)', sector: 'IT Services', confidence: 'Buy', returnRange: '+5% to +11%', returnMin: 5, returnMax: 11, risk: 'Low', color: '#94a3b8' },
+  { ticker: 'HDB', bseSymbol: 'HDB', name: 'HDFC Bank (ADR)', sector: 'Banking', confidence: 'Strong Buy', returnRange: '+9% to +16%', returnMin: 9, returnMax: 16, risk: 'Low', color: '#f97316' },
+  { ticker: 'IBN', bseSymbol: 'IBN', name: 'ICICI Bank (ADR)', sector: 'Banking', confidence: 'Buy', returnRange: '+8% to +14%', returnMin: 8, returnMax: 14, risk: 'Low', color: '#cbd5e1' },
+  { ticker: 'TTM', bseSymbol: 'TTM', name: 'Tata Motors (ADR)', sector: 'Automobile', confidence: 'Strong Buy', returnRange: '+11% to +19%', returnMin: 11, returnMax: 19, risk: 'Medium', color: '#f97316' },
   // Top Global Stocks (Alpha Vantage reliable)
-  { ticker: 'AAPL', bseSymbol: 'AAPL', name: 'Apple Inc.', sector: 'Technology', confidence: 'Strong Buy', returnRange: '+8% to +15%', returnMin: 8, returnMax: 15, risk: 'Low', color: '#818cf8' },
-  { ticker: 'MSFT', bseSymbol: 'MSFT', name: 'Microsoft Corp.', sector: 'Technology', confidence: 'Strong Buy', returnRange: '+10% to +18%', returnMin: 10, returnMax: 18, risk: 'Low', color: '#60a5fa' },
-  { ticker: 'GOOGL', bseSymbol: 'GOOGL', name: 'Alphabet Inc.', sector: 'Technology', confidence: 'Buy', returnRange: '+7% to +14%', returnMin: 7, returnMax: 14, risk: 'Medium', color: '#34d399' },
-  { ticker: 'AMZN', bseSymbol: 'AMZN', name: 'Amazon.com Inc.', sector: 'E-Commerce', confidence: 'Buy', returnRange: '+9% to +16%', returnMin: 9, returnMax: 16, risk: 'Medium', color: '#f472b6' },
-  { ticker: 'NVDA', bseSymbol: 'NVDA', name: 'NVIDIA Corp.', sector: 'Semiconductors', confidence: 'Strong Buy', returnRange: '+12% to +22%', returnMin: 12, returnMax: 22, risk: 'High', color: '#fbbf24' },
-  { ticker: 'TSLA', bseSymbol: 'TSLA', name: 'Tesla Inc.', sector: 'EV / Auto', confidence: 'Hold', returnRange: '+4% to +20%', returnMin: 4, returnMax: 20, risk: 'High', color: '#fb923c' },
-  { ticker: 'META', bseSymbol: 'META', name: 'Meta Platforms', sector: 'Social Media', confidence: 'Buy', returnRange: '+8% to +15%', returnMin: 8, returnMax: 15, risk: 'Medium', color: '#c084fc' },
+  { ticker: 'AAPL', bseSymbol: 'AAPL', name: 'Apple Inc.', sector: 'Technology', confidence: 'Strong Buy', returnRange: '+8% to +15%', returnMin: 8, returnMax: 15, risk: 'Low', color: '#f97316' },
+  { ticker: 'MSFT', bseSymbol: 'MSFT', name: 'Microsoft Corp.', sector: 'Technology', confidence: 'Strong Buy', returnRange: '+10% to +18%', returnMin: 10, returnMax: 18, risk: 'Low', color: '#f97316' },
+  { ticker: 'GOOGL', bseSymbol: 'GOOGL', name: 'Alphabet Inc.', sector: 'Technology', confidence: 'Buy', returnRange: '+7% to +14%', returnMin: 7, returnMax: 14, risk: 'Medium', color: '#cbd5e1' },
+  { ticker: 'AMZN', bseSymbol: 'AMZN', name: 'Amazon.com Inc.', sector: 'E-Commerce', confidence: 'Buy', returnRange: '+9% to +16%', returnMin: 9, returnMax: 16, risk: 'Medium', color: '#94a3b8' },
+  { ticker: 'NVDA', bseSymbol: 'NVDA', name: 'NVIDIA Corp.', sector: 'Semiconductors', confidence: 'Strong Buy', returnRange: '+12% to +22%', returnMin: 12, returnMax: 22, risk: 'High', color: '#f97316' },
+  { ticker: 'TSLA', bseSymbol: 'TSLA', name: 'Tesla Inc.', sector: 'EV / Auto', confidence: 'Hold', returnRange: '+4% to +20%', returnMin: 4, returnMax: 20, risk: 'High', color: '#64748b' },
+  { ticker: 'META', bseSymbol: 'META', name: 'Meta Platforms', sector: 'Social Media', confidence: 'Buy', returnRange: '+8% to +15%', returnMin: 8, returnMax: 15, risk: 'Medium', color: '#cbd5e1' },
 ];
 
 const SIP_FUNDS: Omit<SIPRecommendation, 'sipAmount'>[] = [
-  { fund: 'Nifty 50 Index Fund', category: 'Index Fund', expectedCAGR: '12–14%', color: '#818cf8' },
-  { fund: 'Mirae Asset Large Cap', category: 'Large Cap', expectedCAGR: '13–16%', color: '#34d399' },
-  { fund: 'Axis Midcap Fund', category: 'Mid Cap', expectedCAGR: '14–18%', color: '#f472b6' },
-  { fund: 'Quant Small Cap Fund', category: 'Small Cap', expectedCAGR: '16–22%', color: '#fbbf24' },
-  { fund: 'Parag Parikh Flexi Cap', category: 'Flexi Cap', expectedCAGR: '13–17%', color: '#c084fc' },
+  { fund: 'Nifty 50 Index Fund', category: 'Index Fund', expectedCAGR: '12–14%', color: '#f97316' },
+  { fund: 'Mirae Asset Large Cap', category: 'Large Cap', expectedCAGR: '13–16%', color: '#e2e8f0' },
+  { fund: 'Axis Midcap Fund', category: 'Mid Cap', expectedCAGR: '14–18%', color: '#cbd5e1' },
+  { fund: 'Quant Small Cap Fund', category: 'Small Cap', expectedCAGR: '16–22%', color: '#94a3b8' },
+  { fund: 'Parag Parikh Flexi Cap', category: 'Flexi Cap', expectedCAGR: '13–17%', color: '#64748b' },
 ];
 
 function generateStockPicks(surplus: number, savingsRate: number, hasEquity: boolean): StockPick[] {
@@ -483,21 +483,21 @@ export default function PortfolioPage() {
       >
         {/* Open Hairline Metric Strip inside Hero (Breaks 3-icon-card pattern) */}
         <div className="kpi-strip kpi-strip--3">
-          <div className="kpi-cell">
+          <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 0 } as React.CSSProperties}>
             <span className="type-overline">Total Assets Valuation</span>
             <p className="type-display tnum" style={{ color: 'var(--text)', marginTop: 4 }}>
               <OdometerNumber value={fmt(totalPortfolioValue)} />
             </p>
           </div>
 
-          <div className="kpi-cell">
+          <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 1 } as React.CSSProperties}>
             <span className="type-overline">Asset Classes</span>
             <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{categoryTotals.length} categories</p>
           </div>
 
-          <div className="kpi-cell">
+          <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 2 } as React.CSSProperties}>
             <span className="type-overline">Advisor Consultations</span>
-            <p className="type-h3" style={{ color: advisorBooked ? 'var(--green)' : 'var(--amber)', marginTop: 4 }}>
+            <p className="type-h3" style={{ color: advisorBooked ? 'var(--green)' : 'var(--pop)', marginTop: 4 }}>
               {advisorBooked ? `Booked for ${new Date(advisorDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : '1 Monthly Session Available'}
             </p>
           </div>
@@ -505,34 +505,34 @@ export default function PortfolioPage() {
       </PageHero>
 
       {/* Main Charts & Allocation split */}
-      <div className="responsive-grid-2-1" style={{ gap: 24 }}>
+      <div className="grid-12">
         {/* Net Worth Growth */}
-        <motion.div className="panel" style={{ padding: 24 }} {...an(4)}>
-          <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <LineChart size={18} color="var(--purple)" /> Net Worth growth (statement balance)
+        <motion.div className="col-8 panel" style={{ padding: 24 }} {...an(4)}>
+          <h3 className="type-h3" style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <LineChart size={18} color="var(--pop)" /> Net Worth growth (statement balance)
           </h3>
           <div style={{ width: '100%', height: 260, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height={260} minWidth={0}>
               <AreaChart data={netWorthTimeline} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="netWorthGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ea580c" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#ea580c" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#f97316" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="month" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), 'Net Worth']} />
-                <Area type="monotone" dataKey="worth" stroke="#ea580c" strokeWidth={2.5} fill="url(#netWorthGrad)" />
+                <Area type="monotone" dataKey="worth" stroke="#f97316" strokeWidth={2.5} fill="url(#netWorthGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </motion.div>
 
         {/* Asset Class Pie Chart */}
-        <motion.div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column' }} {...an(5)}>
-          <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 12 }}>Asset Allocation</h3>
+        <motion.div className="col-4 panel" style={{ padding: 24, display: 'flex', flexDirection: 'column' }} {...an(5)}>
+          <h3 className="type-h3" style={{ marginBottom: 12 }}>Asset Allocation</h3>
           {categoryTotals.length > 0 ? (
             <>
               <div style={{ width: '100%', height: 160, minWidth: 0 }}>
@@ -566,14 +566,14 @@ export default function PortfolioPage() {
       </div>
 
       {/* Assets List Table + Advisor Booking */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
+      <div className="grid-12">
         {/* Assets List */}
-        <motion.div className="panel" style={{ padding: 0, overflow: 'hidden' }} {...an(6)}>
+        <motion.div className="col-8 panel" style={{ padding: 0, overflow: 'hidden' }} {...an(6)}>
           <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Briefcase size={16} color="var(--purple)" /> Consolidated Asset Portfolio
+            <h3 className="type-h3" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Briefcase size={16} color="var(--pop)" /> Consolidated Asset Portfolio
             </h3>
-            <span className="badge" style={{ background: 'rgba(129,140,248,0.1)', color: 'var(--purple)' }}>{consolidatedAssets.length} items</span>
+            <span className="badge" style={{ background: 'rgba(249, 115, 22, 0.12)', color: 'var(--pop)' }}>{consolidatedAssets.length} items</span>
           </div>
           <div style={{ overflowX: 'auto' }}>
             <table className="summary-table">
@@ -620,10 +620,10 @@ export default function PortfolioPage() {
         </motion.div>
 
         {/* 1-on-1 Advisor Session Booking */}
-        <motion.div className="panel" style={{ padding: 24 }} {...an(7)}>
+        <motion.div className="col-4 panel" style={{ padding: 24 }} {...an(7)}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 12 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
-              <Calendar size={16} color="var(--amber)" /> Book Personal Advisor
+            <h3 className="type-h3" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+              <Calendar size={16} color="var(--pop)" /> Book Personal Advisor
             </h3>
             <AvatarFanOut avatars={ADVISORY_DESK} label="CFP Advisory Desk" />
           </div>
@@ -729,18 +729,18 @@ export default function PortfolioPage() {
       )}
 
       {/* Stock Picks Table + Market Outlook */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
+      <div className="grid-12">
 
         {/* Personalized Stock Picks */}
-        <motion.div className="panel" style={{ padding: 0, overflow: 'hidden' }} {...an(9)}>
+        <motion.div className="col-8 panel" style={{ padding: 0, overflow: 'hidden' }} {...an(9)}>
           <div style={{
             padding: '18px 24px', borderBottom: '1px solid var(--border)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
-            <h3 style={{ fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <TrendingUp size={16} color="#34d399" /> Recommended Stocks
+            <h3 className="type-h3" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <TrendingUp size={16} color="var(--pop)" /> Recommended Stocks
             </h3>
-            <span className="badge" style={{ background: 'rgba(52,211,153,0.1)', color: '#34d399', fontSize: 10 }}>
+            <span className="badge" style={{ background: 'rgba(249, 115, 22, 0.12)', color: 'var(--pop)', fontSize: 10 }}>
               {stockPicks.length} picks (6-month horizon)
             </span>
           </div>
@@ -871,7 +871,7 @@ export default function PortfolioPage() {
 
         {/* AI Market Outlook Card */}
         <motion.div
-          className="panel"
+          className="col-4 panel"
           style={{
             padding: 24, display: 'flex', flexDirection: 'column', gap: 20,
             border: `1px solid ${marketOutlook.color}22`,
@@ -921,9 +921,9 @@ export default function PortfolioPage() {
             <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text2)', marginBottom: 10 }}>Recommended Allocation</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
-                { label: 'Equity', pct: marketOutlook.equityPct, color: '#818cf8' },
-                { label: 'Debt', pct: marketOutlook.debtPct, color: '#60a5fa' },
-                { label: 'Gold', pct: marketOutlook.goldPct, color: '#fbbf24' },
+                { label: 'Equity', pct: marketOutlook.equityPct, color: '#f97316' },
+                { label: 'Debt', pct: marketOutlook.debtPct, color: '#CBD5E1' },
+                { label: 'Gold', pct: marketOutlook.goldPct, color: '#94A3B8' },
               ].map(a => (
                 <div key={a.label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span style={{ fontSize: 11, fontWeight: 600, width: 42, color: 'var(--text2)' }}>{a.label}</span>

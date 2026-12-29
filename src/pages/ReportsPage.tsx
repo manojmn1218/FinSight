@@ -178,10 +178,10 @@ export default function ReportsPage() {
             </blockquote>
           </div>
 
-          {/* Key Financial Ledger & Ratios */}
-          <div className="responsive-grid-3-2" style={{ gap: 24 }}>
+          {/* Key Financial Ledger & Ratios (12-Col Grid: 7 + 5) */}
+          <div className="grid-12">
             {/* Balance Ledger */}
-            <motion.div className="panel" style={{ padding: 24 }} {...an(1)}>
+            <motion.div className="panel col-7" style={{ padding: 24 }} {...an(1)}>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text3)', marginBottom: 16, textTransform: 'uppercase', letterSpacing: 0.8, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Landmark size={15} /> Current Ledger Summary
               </h3>
@@ -200,7 +200,7 @@ export default function ReportsPage() {
             </motion.div>
 
             {/* Assessment Ratios */}
-            <motion.div className="panel" style={{ padding: 24 }} {...an(2)}>
+            <motion.div className="panel col-5" style={{ padding: 24 }} {...an(2)}>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text3)', marginBottom: 16, textTransform: 'uppercase', letterSpacing: 0.8, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Scale size={15} /> Liquidity & Ratios Audit
               </h3>

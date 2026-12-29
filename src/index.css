@@ -350,7 +350,7 @@ textarea:focus-visible {
   box-shadow: var(--shadow-pop-hover);
 }
 .btn-primary:active {
-  transform: translateY(0px);
+  transform: translateY(1px) scale(0.985);
 }
 .btn-primary:disabled {
   opacity: 0.4;
@@ -376,11 +376,14 @@ textarea:focus-visible {
   cursor: pointer;
   font-family: inherit;
   box-shadow: 0 2px 6px rgba(2, 5, 16, 0.45), inset 0 1px 0 rgba(218, 228, 248, 0.1);
-  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+  transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
 }
 .btn-outline:hover {
   border-color: var(--border-hover);
   background: var(--surface-hover);
+}
+.btn-outline:active {
+  transform: translateY(1px) scale(0.985);
 }
 
 .btn-ghost {
@@ -1628,6 +1631,48 @@ textarea:focus-visible {
   transform: translateY(-2px);
 }
 
+.dock-item:active {
+  transform: scale(0.92);
+}
+
+.kpi-cell {
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.kpi-cell:hover {
+  background: rgba(218, 228, 248, 0.03);
+}
+
+.hero-scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--pop);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 6;
+  will-change: transform;
+}
+
+@keyframes architectural-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.stagger-reveal {
+  animation: architectural-enter 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--stagger-i, 0) * 32ms);
+}
+
 /* ═══════════════════════════════════════════════
    SKELETON SHIMMER HANDOFF & RUBBERBAND OVERSCROLL
    ═══════════════════════════════════════════════ */
@@ -1886,8 +1931,42 @@ textarea:focus-visible {
 }
 
 /* ═══════════════════════════════════════════════
-   RESPONSIVE GRID UTILITIES
+   ARCHITECTURAL 12-COLUMN SWISS GRID & UTILITIES
    ═══════════════════════════════════════════════ */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-6);
+  width: 100%;
+}
+
+.col-12 { grid-column: span 12; min-width: 0; }
+.col-8 { grid-column: span 8; min-width: 0; }
+.col-7 { grid-column: span 7; min-width: 0; }
+.col-6 { grid-column: span 6; min-width: 0; }
+.col-5 { grid-column: span 5; min-width: 0; }
+.col-4 { grid-column: span 4; min-width: 0; }
+.col-3 { grid-column: span 3; min-width: 0; }
+
+@media (max-width: 960px) {
+  .col-8,
+  .col-7,
+  .col-6,
+  .col-5,
+  .col-4 {
+    grid-column: span 12;
+  }
+  .col-3 {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 580px) {
+  .col-3 {
+    grid-column: span 12;
+  }
+}
+
 .responsive-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

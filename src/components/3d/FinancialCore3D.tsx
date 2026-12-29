@@ -36,15 +36,16 @@ export default function FinancialCore3D({
         powerPreference: 'high-performance',
       });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
       container.appendChild(renderer.domElement);
     } catch {
       return;
     }
 
-    // Precision architectural palette aligned to health state
-    const frameColor = healthScore >= 75 ? 0x34d399 : healthScore >= 50 ? 0x38bdf8 : 0xf87171;
+    // Strict Single Accent Color (#f97316 Signal Orange) + Monochrome Slate/Titanium Metal
+    const slateWire = 0x94a3b8;
     const machinedColor = 0xe2e8f0;
+    const signalOrange = 0xf97316;
 
     // 2. Geometric Assembly
     const group = new THREE.Group();
@@ -53,12 +54,12 @@ export default function FinancialCore3D({
     // Outer architectural wireframe cage
     const coreGeo = new THREE.IcosahedronGeometry(1.24, 1);
     const coreMat = new THREE.MeshStandardMaterial({
-      color: frameColor,
+      color: slateWire,
       wireframe: true,
       roughness: 0.25,
       metalness: 0.85,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.72,
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     group.add(coreMesh);
@@ -73,41 +74,41 @@ export default function FinancialCore3D({
     const innerMesh = new THREE.Mesh(innerGeo, innerMat);
     group.add(innerMesh);
 
-    // Precision meridian ring + subtle architectural balance nodes
-    const ringGeo = new THREE.TorusGeometry(1.58, 0.012, 16, 96);
+    // Precision Signal Orange meridian ring + architectural nodes
+    const ringGeo = new THREE.TorusGeometry(1.58, 0.015, 16, 96);
     const ringMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
+      color: signalOrange,
       roughness: 0.2,
-      metalness: 0.9,
+      metalness: 0.85,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.88,
     });
     const meridianRing = new THREE.Mesh(ringGeo, ringMat);
     meridianRing.rotation.x = Math.PI * 0.36;
     meridianRing.rotation.y = -Math.PI * 0.12;
     group.add(meridianRing);
 
-    const nodeCount = 36;
+    const nodeCount = 32;
     const nodeGeo = new THREE.BufferGeometry();
     const nodePositions = new Float32Array(nodeCount * 3);
     for (let i = 0; i < nodeCount; i++) {
       const angle = (i / nodeCount) * Math.PI * 2;
-      const radius = 1.58 + (i % 3 === 0 ? 0.12 : 0);
+      const radius = 1.58 + (i % 4 === 0 ? 0.1 : 0);
       nodePositions[i * 3] = Math.cos(angle) * radius;
-      nodePositions[i * 3 + 1] = ((i % 5) - 2) * 0.04;
+      nodePositions[i * 3 + 1] = ((i % 5) - 2) * 0.035;
       nodePositions[i * 3 + 2] = Math.sin(angle) * radius;
     }
     nodeGeo.setAttribute('position', new THREE.BufferAttribute(nodePositions, 3));
     const nodeMat = new THREE.PointsMaterial({
-      color: frameColor,
-      size: 0.045,
+      color: signalOrange,
+      size: 0.05,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.9,
     });
     const nodeSystem = new THREE.Points(nodeGeo, nodeMat);
     group.add(nodeSystem);
 
-    // 3. Directional Overhead Studio Lighting (No hazy purple additive lights)
+    // 3. Directional Overhead Studio Lighting (Neutral White Key + Signal Orange Rim)
     const ambientFill = new THREE.AmbientLight(0xdbeafe, 0.55);
     scene.add(ambientFill);
 
@@ -119,13 +120,23 @@ export default function FinancialCore3D({
     coolFill.position.set(-5, -1, 3);
     scene.add(coolFill);
 
-    const warmRim = new THREE.DirectionalLight(0xf97316, 0.85);
+    const warmRim = new THREE.DirectionalLight(signalOrange, 1.15);
     warmRim.position.set(1, -4, -4);
     scene.add(warmRim);
 
-    // 4. Cursor Parallax
+    // 4. Cursor Parallax + Scroll-Linked 3D Response
     let targetRotX = 0.14;
     let targetRotY = -0.22;
+    let scrollRotY = 0;
+    let scrollRotX = 0;
+
+    const scroller = document.getElementById('main-scroll-viewport');
+    const onScroll = () => {
+      if (!scroller) return;
+      const ratio = Math.min(1, scroller.scrollTop / 600);
+      scrollRotY = ratio * 1.45;
+      scrollRotX = ratio * 0.48;
+    };
 
     const onMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
@@ -135,6 +146,9 @@ export default function FinancialCore3D({
       targetRotX = mouseY * 0.45 + 0.1;
     };
 
+    if (scroller && !reducedMotion) {
+      scroller.addEventListener('scroll', onScroll, { passive: true });
+    }
     if (interactive && !reducedMotion) {
       container.addEventListener('mousemove', onMouseMove);
     }
@@ -169,8 +183,8 @@ export default function FinancialCore3D({
       nodeSystem.rotation.y += delta * 0.28;
       nodeSystem.rotation.x = Math.sin(time * 0.45) * 0.14;
 
-      group.rotation.y += (targetRotY - group.rotation.y) * 0.06;
-      group.rotation.x += (targetRotX - group.rotation.x) * 0.06;
+      group.rotation.y += (targetRotY + scrollRotY - group.rotation.y) * 0.07;
+      group.rotation.x += (targetRotX + scrollRotX - group.rotation.x) * 0.07;
 
       renderFrame();
     };
@@ -195,6 +209,9 @@ export default function FinancialCore3D({
     return () => {
       if (!reducedMotion) cancelAnimationFrame(animId);
       window.removeEventListener('resize', onResize);
+      if (scroller && !reducedMotion) {
+        scroller.removeEventListener('scroll', onScroll);
+      }
       if (interactive && !reducedMotion) {
         container.removeEventListener('mousemove', onMouseMove);
       }

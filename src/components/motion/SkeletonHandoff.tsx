@@ -73,9 +73,9 @@ export default function SkeletonHandoff({
             </div>
           ))}
         </div>
-        <div className="responsive-grid-2-1">
-          <div className="skeleton-shimmer" style={{ height: 260, borderRadius: 16 }} />
-          <div className="skeleton-shimmer" style={{ height: 260, borderRadius: 16 }} />
+        <div className="grid-12">
+          <div className="skeleton-shimmer col-8" style={{ height: 260, borderRadius: 16 }} />
+          <div className="skeleton-shimmer col-4" style={{ height: 260, borderRadius: 16 }} />
         </div>
       </div>
     </div>

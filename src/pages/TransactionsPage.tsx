@@ -684,10 +684,10 @@ export default function TransactionsPage() {
           </>
         }
       >
-        {/* 4-COLUMN OPEN HAIRLINE KPI STRIP (8pt Grid) */}
+        {/* 4-COLUMN OPEN HAIRLINE KPI STRIP (12-Column Track, Staggered Reveal) */}
         {txns.length > 0 && (
           <div className="kpi-strip">
-            <div className="kpi-cell">
+            <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 0 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Total Records</p>
               <p className="type-h2 tnum" style={{ margin: '2px 0 0' }}>{txns.length}</p>
               <p className="type-caption" style={{ margin: '2px 0 0' }}>
@@ -695,7 +695,7 @@ export default function TransactionsPage() {
               </p>
             </div>
 
-            <div className="kpi-cell">
+            <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 1 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Total Inflow</p>
               <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: '2px 0 0' }}>+{fmt(totalIncome)}</p>
               <p className="type-caption" style={{ margin: '2px 0 0' }}>
@@ -703,7 +703,7 @@ export default function TransactionsPage() {
               </p>
             </div>
 
-            <div className="kpi-cell">
+            <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 2 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Total Outflow</p>
               <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>-{fmt(totalExpense)}</p>
               <p className="type-caption" style={{ margin: '2px 0 0' }}>
@@ -711,7 +711,7 @@ export default function TransactionsPage() {
               </p>
             </div>
 
-            <div className="kpi-cell">
+            <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 3 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Active Categories</p>
               <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>
                 {new Set(txns.map(t => t.category)).size} / 12

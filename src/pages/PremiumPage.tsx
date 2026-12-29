@@ -921,7 +921,7 @@ export default function PremiumPage() {
       </motion.div>
 
       {/* ═══ Plan Cards ═══ */}
-      <div className="responsive-grid-3" style={{ gap: 24 }}>
+      <div className="grid-12">
         {PLANS.map((plan, i) => {
           const isCurrentPlan = currentPlan.toLowerCase() === plan.id;
           const PlanIcon = plan.icon;
@@ -933,7 +933,7 @@ export default function PremiumPage() {
           return (
             <motion.div
               key={plan.id}
-              className={`panel ${plan.popular ? 'gradient-border' : ''}`}
+              className={`col-4 panel ${plan.popular ? 'gradient-border' : ''}`}
               style={{
                 padding: 0, display: 'flex', flexDirection: 'column',
                 position: 'relative', overflow: 'visible',
@@ -947,7 +947,7 @@ export default function PremiumPage() {
                   position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)',
                   background: 'var(--grad)', padding: '5px 18px', borderRadius: 999,
                   fontSize: 11, fontWeight: 700, color: '#fff', letterSpacing: 0.8,
-                  boxShadow: '0 4px 16px rgba(129,140,248,0.3)',
+                  boxShadow: '0 8px 24px rgba(249, 115, 22, 0.25)',
                   whiteSpace: 'nowrap',
                 }}>
                   ⚡ MOST POPULAR
@@ -1071,17 +1071,17 @@ export default function PremiumPage() {
         </div>
         <div className="kpi-strip">
           {[
-            { icon: Cpu, title: 'AI Smart Insights', desc: 'Get personalized financial advice based on your spending patterns', color: '#818cf8' },
-            { icon: Bell, title: 'Recurring Alerts', desc: 'Detect subscription renewals and manage recurring commitments automatically', color: '#f472b6' },
-            { icon: Shield, title: 'Budget Health Score', desc: 'A 0–100 score that tracks your financial wellness continuously', color: '#34d399' },
-            { icon: Download, title: 'Rich Exports', desc: 'Export detailed reports in CSV, PDF, and Excel formats', color: '#f0b429' },
-          ].map(feat => {
+            { icon: Cpu, title: 'AI Smart Insights', desc: 'Get personalized financial advice based on your spending patterns', color: 'var(--pop)' },
+            { icon: Bell, title: 'Recurring Alerts', desc: 'Detect subscription renewals and manage recurring commitments automatically', color: 'var(--pop)' },
+            { icon: Shield, title: 'Budget Health Score', desc: 'A 0–100 score that tracks your financial wellness continuously', color: 'var(--pop)' },
+            { icon: Download, title: 'Rich Exports', desc: 'Export detailed reports in CSV, PDF, and Excel formats', color: 'var(--pop)' },
+          ].map((feat, idx) => {
             const Icon = feat.icon;
             return (
-              <div key={feat.title} className="kpi-cell" style={{ gap: 8 }}>
+              <div key={feat.title} className="kpi-cell stagger-reveal" style={{ gap: 8, '--stagger-i': idx } as React.CSSProperties}>
                 <Icon size={20} color={feat.color} />
-                <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{feat.title}</h4>
-                <p style={{ fontSize: 12.5, color: 'var(--text2)', lineHeight: 1.55 }}>{feat.desc}</p>
+                <h4 className="type-h3" style={{ fontSize: 14.5, color: 'var(--text)' }}>{feat.title}</h4>
+                <p className="type-body" style={{ fontSize: 13, lineHeight: 1.55 }}>{feat.desc}</p>
               </div>
             );
           })}
