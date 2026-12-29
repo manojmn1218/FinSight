@@ -73,15 +73,16 @@ export default function AdminDashboardPage() {
               <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#818cf8" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#818cf8" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#f97316" stopOpacity={0.32} />
+                    <stop offset="45%" stopColor="#f97316" stopOpacity={0.12} />
+                    <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v}`} />
-                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'var(--purple)' }} cursor={{ stroke: 'var(--border)' }} />
-                <Area type="monotone" dataKey="revenue" stroke="#818cf8" strokeWidth={2.5} fill="url(#goldGrad)" />
+                <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v}`} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'var(--pop)' }} cursor={{ stroke: 'var(--border)' }} />
+                <Area type="monotone" dataKey="revenue" stroke="#f97316" strokeWidth={2.5} fill="url(#goldGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

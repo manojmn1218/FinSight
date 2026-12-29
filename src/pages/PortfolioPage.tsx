@@ -664,17 +664,17 @@ export default function PortfolioPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{
             width: 40, height: 40, borderRadius: 12,
-            background: 'linear-gradient(135deg, rgba(255,107,53,0.15), rgba(245,237,226,0.06))',
+            background: 'rgba(249, 115, 22, 0.14)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <Brain size={20} color="#ff6b35" />
+            <Brain size={20} color="var(--pop)" />
           </div>
           <div>
             <h2 style={{ fontSize: 20, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
               Algorithmic Market Intelligence
               <span style={{
-                fontSize: 9, fontWeight: 700, padding: '3px 8px', borderRadius: 999,
-                background: 'linear-gradient(135deg, #ff6b35, #ea580c)', color: '#fff',
+                fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999,
+                background: 'var(--grad)', color: '#fff',
                 letterSpacing: 0.6, textTransform: 'uppercase',
               }}>Live Feed</span>
             </h2>
@@ -792,7 +792,7 @@ export default function PortfolioPage() {
                     </td>
                     <td>
                       <span style={{
-                        padding: '3px 10px', borderRadius: 999, fontSize: 10, fontWeight: 700,
+                        padding: '3px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700,
                         background: CONFIDENCE_STYLES[stock.confidence].bg,
                         color: CONFIDENCE_STYLES[stock.confidence].color,
                       }}>
@@ -807,11 +807,11 @@ export default function PortfolioPage() {
                     </td>
                     <td>
                       <span style={{
-                        padding: '3px 10px', borderRadius: 999, fontSize: 10, fontWeight: 600,
+                        padding: '3px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 600,
                         background: RISK_STYLES[stock.risk].bg,
                         color: RISK_STYLES[stock.risk].color,
                       }}>
-                        <Shield size={9} style={{ marginRight: 3, verticalAlign: 'middle' }} />
+                        <Shield size={10} style={{ marginRight: 3, verticalAlign: 'middle' }} />
                         {stock.risk}
                       </span>
                     </td>
@@ -828,7 +828,7 @@ export default function PortfolioPage() {
                             transition={{ delay: 0.6 + i * 0.04, duration: 0.6, ease: 'easeOut' }}
                           />
                         </div>
-                        <span style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600, minWidth: 24, textAlign: 'right' }}>
+                        <span className="tnum" style={{ fontSize: 11.5, color: 'var(--text2)', fontWeight: 600, minWidth: 28, textAlign: 'right' }}>
                           {stock.returnMax}%
                         </span>
                       </div>

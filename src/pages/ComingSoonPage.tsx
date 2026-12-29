@@ -9,19 +9,19 @@ export default function ComingSoonPage() {
   const { data } = useFinance();
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '72vh', padding: '32px 0', maxWidth: 1120, margin: '0 auto', width: '100%' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '72svh', padding: '32px 0', maxWidth: 1120, margin: '0 auto', width: '100%' }}>
       <div className="swiss-hero-stage" style={{ width: '100%' }}>
         <div className="swiss-hero-type-layer">
           <h1 className="type-editorial-display" style={{ color: 'var(--text)' }}>
-            Module in active{' '}
-            <span style={{ color: 'var(--text3)' }}>engineering review.</span>
+            Release pipeline{' '}
+            <span style={{ color: 'var(--text3)' }}>active now.</span>
           </h1>
           <p className="type-lead" style={{ maxWidth: 440 }}>
-            This workspace module is undergoing final validation and will open in an upcoming FinSight release.
+            Engineering final verification is underway. This module unlocks in the upcoming FinSight release.
           </p>
           <div style={{ paddingTop: 8 }}>
             <button onClick={() => nav(-1)} className="btn-primary" style={{ padding: '12px 26px', fontSize: 14 }}>
-              <ArrowLeft size={16} /> Go Back
+              <ArrowLeft size={16} /> Return Previous View
             </button>
           </div>
         </div>

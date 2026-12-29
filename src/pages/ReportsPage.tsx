@@ -173,9 +173,9 @@ export default function ReportsPage() {
               </span>
             </div>
             <h2 className="type-h3" style={{ marginBottom: 8 }}>Auditor's Financial Opinion</h2>
-            <p className="type-body" style={{ margin: 0 }}>
-              {auditOpinion.text}
-            </p>
+            <blockquote className="type-body quote-hang" style={{ margin: 0, color: 'var(--text)' }}>
+              &ldquo;{auditOpinion.text}&rdquo;
+            </blockquote>
           </div>
 
           {/* Key Financial Ledger & Ratios */}

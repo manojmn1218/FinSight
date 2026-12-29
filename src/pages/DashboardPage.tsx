@@ -927,7 +927,7 @@ export default function DashboardPage() {
             {greeting}, <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{data.userName || 'there'}</span>
           </>
         }
-        subtitle="Upload a bank statement or connect your account to stream live financial twin telemetry and categorization."
+        subtitle="Import a bank statement now to expose recurring burn, cash flow gaps, and live ledger liquidity."
         actions={
           <>
             <button
@@ -960,11 +960,11 @@ export default function DashboardPage() {
               {fmt(data.totalBalance)}
             </div>
             <p className="type-body" style={{ maxWidth: 440 }}>
-              Upload a bank statement PDF or sync your account to populate cash flow analytics and health metrics.
+              Drop a bank statement PDF or sync your account now to uncover cash burn and runway splits.
             </p>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 4 }}>
               <Link to="/transactions" className="btn-primary" style={{ padding: '10px 22px', fontSize: 13 }}>
-                <Upload size={14} /> Upload Statement
+                <Upload size={14} /> Import Statement Now
               </Link>
             </div>
           </div>

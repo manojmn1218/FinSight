@@ -184,11 +184,11 @@ export default function LoginPage() {
       <div
         style={{
           display: 'flex',
-          minHeight: '100vh',
+          minHeight: '100svh',
           alignItems: 'center',
           justifyContent: 'center',
           background: 'var(--bg)',
-          color: 'var(--purple)',
+          color: 'var(--pop)',
           fontWeight: 600,
           fontSize: 16,
         }}
@@ -203,8 +203,8 @@ export default function LoginPage() {
       <div
         style={{
           display: 'flex',
-          height: '100dvh',
-          maxHeight: '100vh',
+          height: '100svh',
+          maxHeight: '100svh',
           alignItems: 'center',
           justifyContent: 'center',
           padding: 24,
@@ -271,79 +271,85 @@ export default function LoginPage() {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100dvh',
-        maxHeight: '100vh',
+        height: '100svh',
+        maxHeight: '100svh',
         width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 'clamp(8px, 1.5vh, 16px) 16px',
+        padding: 'clamp(8px, 1.5svh, 16px) 16px',
         position: 'relative',
         overflow: 'hidden',
         background: 'var(--bg)',
         boxSizing: 'border-box',
       }}
     >
-      {/* Architectural grid backdrop (Zero blurry glow blobs) */}
+      {/* Architectural grid backdrop */}
       <div className="ambient-stage" aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>
 
-      {/* Floating Top Header Bar (8pt aligned) */}
-      <motion.header
-        initial={{ opacity: 0, y: -12 }}
+      {/* Group Fade Wrapper: header + layered Z-axis deck fade together without alpha bleed */}
+      <motion.div
+        className="group-fade"
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
         style={{
           width: '100%',
           maxWidth: 1024,
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 'clamp(8px, 1.4vh, 16px)',
-          zIndex: 10,
-          flexShrink: 0,
+          zIndex: 5,
         }}
       >
-        <Link
-          to="/dashboard"
+        {/* Floating Top Header Bar (8pt aligned) */}
+        <header
           style={{
-            display: 'inline-flex',
+            width: '100%',
+            display: 'flex',
             alignItems: 'center',
-            gap: 12,
-            textDecoration: 'none',
-            color: 'inherit',
+            justifyContent: 'space-between',
+            marginBottom: 'clamp(8px, 1.4svh, 16px)',
+            zIndex: 10,
+            flexShrink: 0,
           }}
         >
-          <FinSightLogo size={32} className="app-logo auth-blend" />
-          <div>
-            <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: -0.4 }}>FinSight</div>
-            <div className="type-overline" style={{ fontSize: 10 }}>
-              Wealth Engine
+          <Link
+            to="/dashboard"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 12,
+              textDecoration: 'none',
+              color: 'inherit',
+            }}
+          >
+            <FinSightLogo size={32} className="app-logo auth-blend" />
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: -0.4 }}>FinSight</div>
+              <div className="type-overline" style={{ fontSize: 11.5 }}>
+                Wealth Engine
+              </div>
             </div>
-          </div>
-        </Link>
-      </motion.header>
+          </Link>
+        </header>
 
-      {/* ═══════════════════════════════════════════════ */}
-      {/* FLOATING LAYERED GLASS COMMAND DECK             */}
-      {/* ═══════════════════════════════════════════════ */}
-      <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-layer-3"
-        style={{
-          width: '100%',
-          maxWidth: 1024,
-          maxHeight: 'calc(100dvh - clamp(64px, 9vh, 88px))',
-          display: 'flex',
-          flexDirection: 'row',
-          overflow: 'hidden',
-          zIndex: 5,
-          position: 'relative',
-          flexShrink: 1,
-        }}
-      >
+        {/* ═══════════════════════════════════════════════ */}
+        {/* FLOATING LAYERED GLASS COMMAND DECK             */}
+        {/* ═══════════════════════════════════════════════ */}
+        <div
+          className="glass-layer-3"
+          style={{
+            width: '100%',
+            maxHeight: 'calc(100svh - clamp(64px, 9svh, 88px))',
+            display: 'flex',
+            flexDirection: 'row',
+            overflow: 'hidden',
+            position: 'relative',
+            flexShrink: 1,
+          }}
+        >
         {/* ───────────────────────────────────────────── */}
         {/* LEFT WING: SWISS Z-AXIS LEDGER SHOWCASE      */}
         {/* ───────────────────────────────────────────── */}
@@ -392,18 +398,18 @@ export default function LoginPage() {
           {/* Open Architectural Capabilities Strip */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid var(--border)', paddingTop: 14, position: 'relative', zIndex: 1 }}>
             <div style={{ paddingRight: 12, borderRight: '1px solid var(--border)' }}>
-              <div className="type-overline" style={{ fontSize: 9.5 }}>Statement Input</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>PDF, CSV, Excel</div>
+              <div className="type-overline" style={{ fontSize: 11.5 }}>Input</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>PDF, CSV, Excel</div>
             </div>
 
             <div style={{ padding: '0 12px', borderRight: '1px solid var(--border)' }}>
-              <div className="type-overline" style={{ fontSize: 9.5 }}>Classification</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>12 Categories</div>
+              <div className="type-overline" style={{ fontSize: 11.5 }}>Split</div>
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>12 Categories</div>
             </div>
 
             <div style={{ paddingLeft: 12 }}>
-              <div className="type-overline" style={{ fontSize: 9.5 }}>Transport</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>AES-256 + TLS</div>
+              <div className="type-overline" style={{ fontSize: 11.5 }}>Security</div>
+              <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>AES-256 + TLS</div>
             </div>
           </div>
         </div>
@@ -423,11 +429,11 @@ export default function LoginPage() {
           }}
         >
           <div style={{ maxWidth: 360, width: '100%', margin: '0 auto' }}>
-            <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5vh, 26px)', marginBottom: 4 }}>
+            <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5svh, 26px)', marginBottom: 4 }}>
               Sign in to FinSight
             </h1>
             <p className="type-body" style={{ fontSize: 13, marginBottom: 16 }}>
-              Access your personal balance sheet, parsed statements, and savings simulations.
+              Audit cash flow, verify statement entries, and forecast runway immediately.
             </p>
 
             {/* Google Authentication — Single One-Click Action */}
@@ -503,9 +509,9 @@ export default function LoginPage() {
                 gap: 10,
                 margin: '8px 0 10px 0',
                 color: 'var(--text3)',
-                fontSize: 10.5,
+                fontSize: 11.5,
                 fontWeight: 600,
-                letterSpacing: 0.5,
+                letterSpacing: 0.4,
                 textTransform: 'uppercase',
               }}
             >
@@ -700,9 +706,9 @@ export default function LoginPage() {
                 </div>
                 <span
                   style={{
-                    fontSize: 9.5,
+                    fontSize: 11.5,
                     fontWeight: 700,
-                    letterSpacing: 0.4,
+                    letterSpacing: 0.3,
                     color: rememberMe ? 'var(--pop)' : 'var(--text3)',
                     textTransform: 'uppercase',
                   }}
@@ -719,8 +725,8 @@ export default function LoginPage() {
                   width: '100%',
                   marginTop: 2,
                   padding: '10px 18px',
-                  fontSize: 13,
-                  fontWeight: 600,
+                  fontSize: 13.5,
+                  fontWeight: 650,
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -734,12 +740,12 @@ export default function LoginPage() {
                     <span>Authenticating...</span>
                   </>
                 ) : (
-                  <span>Continue to Workspace</span>
+                  <span>Enter Workspace</span>
                 )}
               </button>
 
               {/* Sign up prompt */}
-              <p style={{ fontSize: 12, color: 'var(--text2)', textAlign: 'center', marginTop: 1 }}>
+              <p style={{ fontSize: 12.5, color: 'var(--text2)', textAlign: 'center', marginTop: 2 }}>
                 Don't have an account?{' '}
                 <Link
                   to="/signup"
@@ -763,7 +769,7 @@ export default function LoginPage() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 16,
-                  fontSize: 10.5,
+                  fontSize: 11.5,
                   color: 'var(--text3)',
                 }}
               >
@@ -779,6 +785,7 @@ export default function LoginPage() {
               </div>
             </form>
           </div>
+        </div>
         </div>
       </motion.div>
 

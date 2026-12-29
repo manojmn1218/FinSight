@@ -883,7 +883,7 @@ export default function PremiumPage() {
               fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
               background: billing === 'monthly' ? 'var(--surface-solid)' : 'transparent',
               color: billing === 'monthly' ? 'var(--text)' : 'var(--text3)',
-              boxShadow: billing === 'monthly' ? '0 2px 8px rgba(28, 25, 23, 0.08)' : 'none',
+              boxShadow: billing === 'monthly' ? 'var(--shadow)' : 'none',
               transition: 'all 0.2s ease',
             }}
           >
@@ -896,15 +896,15 @@ export default function PremiumPage() {
               fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
               background: billing === 'yearly' ? 'var(--surface-solid)' : 'transparent',
               color: billing === 'yearly' ? 'var(--text)' : 'var(--text3)',
-              boxShadow: billing === 'yearly' ? '0 2px 8px rgba(28, 25, 23, 0.08)' : 'none',
+              boxShadow: billing === 'yearly' ? 'var(--shadow)' : 'none',
               transition: 'all 0.2s ease',
               display: 'flex', alignItems: 'center', gap: 8,
             }}
           >
             Yearly
             <span style={{
-              background: 'rgba(21,128,61,0.12)', color: 'var(--green)',
-              padding: '2px 8px', borderRadius: 999, fontSize: 10, fontWeight: 700,
+              background: 'rgba(52, 211, 153, 0.14)', color: 'var(--green)',
+              padding: '2px 8px', borderRadius: 999, fontSize: 11.5, fontWeight: 700,
             }}>
               -{yearlyDiscount}%
             </span>
@@ -957,7 +957,7 @@ export default function PremiumPage() {
                   <div>
                     <h3 style={{ fontSize: 20, fontWeight: 700 }}>{plan.name}</h3>
                     {isCurrentPlan && (
-                      <span className="badge" style={{ background: 'rgba(52,211,153,0.1)', color: '#34d399', fontSize: 10 }}>
+                      <span className="badge" style={{ background: 'rgba(52,211,153,0.14)', color: '#34d399', fontSize: 11.5 }}>
                         Current Plan
                       </span>
                     )}
@@ -979,7 +979,7 @@ export default function PremiumPage() {
                       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--green)' }}>
                         {fmt(totalPrice)}/yr
                       </span>
-                      <span className="badge" style={{ background: 'rgba(52,211,153,0.1)', color: '#34d399', fontSize: 9 }}>
+                      <span className="badge" style={{ background: 'rgba(52,211,153,0.14)', color: '#34d399', fontSize: 11.5 }}>
                         Save {fmt(plan.price * 12 - totalPrice)}
                       </span>
                     </div>

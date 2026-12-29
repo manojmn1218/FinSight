@@ -41,11 +41,11 @@ export default function AdminRevenuePage() {
         <p style={{ margin: 0, color: 'var(--text2)', fontSize: 14 }}>Detailed breakdown of platform financial health.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+      <div className="responsive-grid-3" style={{ gap: 20 }}>
         {[
-          { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, icon: DollarSign, trend: appRevenue > 0 ? '+Growth' : 'Stable', clr: '#34d399', bg: 'rgba(52,211,153,0.1)' },
-          { label: 'Average Revenue Per User', value: `₹${appRevenue > 0 ? Math.round(appRevenue / allUsers.length).toLocaleString('en-IN') : '0'}`, icon: TrendingUp, trend: 'Stable', clr: '#818cf8', bg: 'rgba(129,140,248,0.1)' },
-          { label: 'Churn Rate', value: '0.0%', icon: CreditCard, trend: 'Perfect', clr: '#f472b6', bg: 'rgba(244,114,182,0.1)' },
+          { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, icon: DollarSign, trend: appRevenue > 0 ? '+Growth' : 'Stable', clr: '#34d399', bg: 'rgba(52,211,153,0.12)' },
+          { label: 'Average Revenue Per User', value: `₹${appRevenue > 0 ? Math.round(appRevenue / allUsers.length).toLocaleString('en-IN') : '0'}`, icon: TrendingUp, trend: 'Stable', clr: '#f97316', bg: 'rgba(249,115,22,0.12)' },
+          { label: 'Churn Rate', value: '0.0%', icon: CreditCard, trend: 'Optimal', clr: '#f472b6', bg: 'rgba(244,114,182,0.12)' },
         ].map((k, i) => (
           <div key={k.label} className="panel panel-glow" style={{ padding: 24, animationDelay: `${i * 0.1}s` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
@@ -57,12 +57,12 @@ export default function AdminRevenuePage() {
               </span>
             </div>
             <p style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500, marginBottom: 4 }}>{k.label}</p>
-            <h2 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>{k.value}</h2>
+            <h2 className="tnum" style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>{k.value}</h2>
           </div>
         ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 }}>
+      <div className="responsive-grid-2-1" style={{ gap: 20 }}>
         <div className="panel" style={{ padding: 24 }}>
           <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 20 }}>Revenue vs Expenses</h3>
           <div style={{ width: '100%', height: 300, minWidth: 0 }}>
@@ -70,19 +70,21 @@ export default function AdminRevenuePage() {
               <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#818cf8" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#818cf8" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#f97316" stopOpacity={0.32} />
+                    <stop offset="45%" stopColor="#f97316" stopOpacity={0.12} />
+                    <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f87171" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#f87171" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#f87171" stopOpacity={0.3} />
+                    <stop offset="45%" stopColor="#f87171" stopOpacity={0.11} />
+                    <stop offset="100%" stopColor="#f87171" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v}`} />
+                <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v}`} />
                 <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'var(--text)' }} cursor={{ stroke: 'var(--border)' }} />
-                <Area type="monotone" dataKey="revenue" stroke="#818cf8" strokeWidth={2.5} fill="url(#revGrad)" name="Revenue" />
+                <Area type="monotone" dataKey="revenue" stroke="#f97316" strokeWidth={2.5} fill="url(#revGrad)" name="Revenue" />
                 <Area type="monotone" dataKey="expenses" stroke="#f87171" strokeWidth={2.5} fill="url(#expGrad)" name="Expenses" />
               </AreaChart>
             </ResponsiveContainer>

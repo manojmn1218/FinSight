@@ -148,7 +148,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: '24px 16px' }}>
+    <div style={{ display: 'flex', minHeight: '100svh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: '24px 16px' }}>
       <div className="ambient-stage" aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>

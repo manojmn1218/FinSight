@@ -139,7 +139,7 @@ export default function FinSightChatbot() {
         const bulletText = parsed.replace(/^[\s•*-]+/, '');
         return (
           <div key={idx} style={{ display: 'flex', gap: 6, marginBottom: 3, alignItems: 'flex-start' }}>
-            <span style={{ color: 'var(--primary, #818cf8)', fontWeight: 'bold' }}>•</span>
+            <span style={{ color: 'var(--pop)', fontWeight: 'bold' }}>•</span>
             <span dangerouslySetInnerHTML={{ __html: bulletText }} />
           </div>
         );
@@ -175,12 +175,12 @@ export default function FinSightChatbot() {
               aria-label="FinSight AI Chatbot"
               style={{
                 width: 'min(400px, calc(100vw - 32px))',
-                height: 'min(580px, calc(100vh - 130px))',
+                height: 'min(580px, calc(100svh - 130px))',
                 borderRadius: 20,
                 background: 'var(--glass-floating)',
                 backdropFilter: 'blur(28px) saturate(160%)',
                 WebkitBackdropFilter: 'blur(28px) saturate(160%)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
+                border: '1px solid var(--border)',
                 boxShadow: 'var(--shadow-studio), var(--studio-specular-rim)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -226,9 +226,9 @@ export default function FinSightChatbot() {
                       </h3>
                       <span
                         style={{
-                          fontSize: 9,
+                          fontSize: 11.5,
                           fontWeight: 700,
-                          padding: '2px 6px',
+                          padding: '2px 7px',
                           borderRadius: 6,
                           background: 'rgba(16, 185, 129, 0.15)',
                           color: 'var(--green)',
@@ -238,7 +238,7 @@ export default function FinSightChatbot() {
                         Python Active
                       </span>
                     </div>
-                    <p style={{ fontSize: 11, color: 'var(--text3)', margin: '1px 0 0 0' }}>
+                    <p style={{ fontSize: 12, color: 'var(--text2)', margin: '2px 0 0 0' }}>
                       Account and platform assistant
                     </p>
                   </div>
@@ -269,10 +269,10 @@ export default function FinSightChatbot() {
               {/* Guardrail Scope Notice Badge */}
               <div
                 style={{
-                  padding: '6px 14px',
-                  background: 'rgba(99, 102, 241, 0.08)',
+                  padding: '8px 14px',
+                  background: 'rgba(218, 228, 248, 0.05)',
                   borderBottom: '1px solid var(--border)',
-                  fontSize: 10.5,
+                  fontSize: 12,
                   color: 'var(--text2)',
                   display: 'flex',
                   alignItems: 'center',
@@ -334,7 +334,7 @@ export default function FinSightChatbot() {
                             alignItems: 'center',
                             gap: 4,
                             color: '#f87171',
-                            fontSize: 10,
+                            fontSize: 11.5,
                             fontWeight: 700,
                             marginBottom: 4,
                             textTransform: 'uppercase',
@@ -348,7 +348,7 @@ export default function FinSightChatbot() {
                     </div>
                     <span
                       style={{
-                        fontSize: 9.5,
+                        fontSize: 11.5,
                         color: 'var(--text3)',
                         marginTop: 3,
                         padding: '0 4px',
@@ -401,12 +401,12 @@ export default function FinSightChatbot() {
                     disabled={loading}
                     className="btn-ghost"
                     style={{
-                      fontSize: 10.5,
-                      padding: '4px 10px',
+                      fontSize: 12,
+                      padding: '5px 12px',
                       borderRadius: 99,
                       whiteSpace: 'nowrap',
-                      background: 'rgba(129, 140, 248, 0.08)',
-                      border: '1px solid rgba(129, 140, 248, 0.2)',
+                      background: 'var(--surface)',
+                      border: '1px solid var(--border)',
                       color: 'var(--text2)',
                     }}
                   >
@@ -447,9 +447,10 @@ export default function FinSightChatbot() {
                       flex: 1,
                       background: 'transparent',
                       border: 'none',
-                      outline: 'none',
+                      borderRadius: 6,
+                      padding: '2px 4px',
                       color: 'var(--text)',
-                      fontSize: 12.5,
+                      fontSize: 13,
                     }}
                   />
                   <button

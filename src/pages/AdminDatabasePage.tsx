@@ -190,7 +190,7 @@ export default function AdminDatabasePage() {
               placeholder={`Filter documents in ${selectedCol}...`}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              style={{ background: 'transparent', border: 'none', color: 'var(--text)', outline: 'none', width: '100%', fontSize: 13, fontFamily: 'inherit' }}
+              style={{ background: 'transparent', border: 'none', borderRadius: 4, color: 'var(--text)', width: '100%', fontSize: 13, fontFamily: 'inherit' }}
             />
           </div>
 
@@ -271,7 +271,7 @@ export default function AdminDatabasePage() {
 
                   return (
                     <tr key={docId} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.2s' }}>
-                      <td style={{ padding: '14px 20px', fontFamily: 'monospace', color: 'var(--text2)', fontSize: 12 }}>
+                      <td className="mono" style={{ padding: '14px 20px', color: 'var(--text2)', fontSize: 12 }}>
                         {docId}
                       </td>
                       <td style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--text)' }}>
@@ -328,7 +328,7 @@ export default function AdminDatabasePage() {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
-                    <span style={{ fontFamily: 'monospace', fontSize: 13, color: 'var(--purple)', fontWeight: 600 }}>
+                    <span className="mono" style={{ fontSize: 13, color: 'var(--pop)', fontWeight: 600 }}>
                       _id: {docId}
                     </span>
                     <button
@@ -351,9 +351,9 @@ export default function AdminDatabasePage() {
                     </button>
                   </div>
                   <pre
+                    className="mono"
                     style={{
                       margin: 0,
-                      fontFamily: 'Consolas, monospace',
                       fontSize: 12.5,
                       color: 'var(--text)',
                       overflowX: 'auto',

@@ -844,7 +844,7 @@ export default function TransactionsPage() {
         >
           <div style={{
             width: 48, height: 48, borderRadius: 14, marginBottom: 10,
-            background: 'rgba(28, 25, 23, 0.04)', border: '1px solid var(--border)',
+            background: 'var(--surface)', border: '1px solid var(--border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <Landmark size={20} color="var(--text)" />
@@ -1415,10 +1415,10 @@ export default function TransactionsPage() {
               exit={{ scale: 0.95, opacity: 0, y: 16 }}
               className="panel"
               style={{
-                maxWidth: 960, width: '100%', maxHeight: '90vh',
+                maxWidth: 960, width: '100%', maxHeight: '90svh',
                 display: 'flex', flexDirection: 'column', padding: 0,
                 border: '1px solid var(--border)',
-                boxShadow: '0 25px 60px -15px rgba(28, 25, 23, 0.18)',
+                boxShadow: 'var(--shadow-studio)',
                 overflow: 'hidden',
                 background: 'var(--surface)',
               }}
@@ -1864,7 +1864,7 @@ export default function TransactionsPage() {
               style={{
                 width: 520, maxWidth: '95vw', padding: 28,
                 background: 'var(--surface)', border: '1px solid var(--border)',
-                boxShadow: '0 20px 50px rgba(28, 25, 23, 0.16)',
+                boxShadow: 'var(--shadow-studio)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
@@ -1941,13 +1941,14 @@ export default function TransactionsPage() {
                 </label>
                 <input
                   type="password"
+                  className="mono"
                   placeholder="AIzaSy..."
                   value={inputApiKey}
                   onChange={e => setInputApiKey(e.target.value)}
                   style={{
                     width: '100%', padding: '12px 16px', fontSize: 13, borderRadius: 8,
                     background: 'var(--bg3)', border: '1px solid var(--border)',
-                    color: 'var(--text)', outline: 'none', fontFamily: 'monospace',
+                    color: 'var(--text)',
                   }}
                 />
               </div>

@@ -24,7 +24,7 @@ export default function AdminLayout() {
   const sessionLow = sessionTimeLeft > 0 && sessionTimeLeft < 5 * 60 * 1000;
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Inter', sans-serif", position: 'relative' }}>
+    <div style={{ display: 'flex', minHeight: '100svh', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Inter', sans-serif", position: 'relative' }}>
       {/* Executive Console Architectural Grid Backdrop */}
       <div className="ambient-stage" style={{ position: 'fixed', inset: 0, zIndex: 0 }} aria-hidden="true">
         <div className="ambient-grid-overlay" />
@@ -57,12 +57,12 @@ export default function AdminLayout() {
       {/* Sidebar (Layered Obsidian Glass Rail on 8pt Grid) */}
       <aside className={`sidebar-collapsible${mobileOpen ? ' open' : ''}`} style={{
         width: 248,
-        height: '100vh',
-        maxHeight: '100vh',
+        height: '100svh',
+        maxHeight: '100svh',
         overflowY: 'hidden',
         overflowX: 'hidden',
         padding: '16px 12px 8px',
-        background: 'rgba(15, 19, 28, 0.88)',
+        background: 'rgba(14, 18, 28, 0.9)',
         backdropFilter: 'blur(24px) saturate(150%)',
         WebkitBackdropFilter: 'blur(24px) saturate(150%)',
         borderRight: '1px solid var(--border)',
@@ -86,9 +86,9 @@ export default function AdminLayout() {
           <div>
             <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: 0.2 }}>Executive</div>
             <div style={{
-              fontSize: 10, fontWeight: 700,
+              fontSize: 11.5, fontWeight: 700,
               background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-              textTransform: 'uppercase', letterSpacing: 1.2,
+              textTransform: 'uppercase', letterSpacing: 1.0,
             }}>
               Central Control
             </div>
@@ -163,8 +163,8 @@ export default function AdminLayout() {
           flex: 1,
           padding: 'var(--main-pad-y) var(--main-pad-x)',
           overflowY: 'auto',
-          overflowX: 'hidden',
-          maxHeight: '100vh',
+          overflowX: 'clip',
+          maxHeight: '100svh',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',

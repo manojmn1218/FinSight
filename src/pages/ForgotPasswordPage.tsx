@@ -162,7 +162,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: 24 }}>
+    <div style={{ display: 'flex', minHeight: '100svh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: 24 }}>
       <div className="ambient-stage" aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>
@@ -365,6 +365,7 @@ export default function ForgotPasswordPage() {
                         onChange={e => handleDigitChange(i, e.target.value)}
                         onKeyDown={e => handleKeyDown(i, e)}
                         onPaste={i === 0 ? handlePaste : undefined}
+                        className="mono"
                         style={{
                           width: 44,
                           height: 52,
@@ -375,9 +376,8 @@ export default function ForgotPasswordPage() {
                           border: digit
                             ? '2px solid var(--pop)'
                             : '1.5px solid var(--border)',
-                          background: digit ? 'rgba(234, 88, 12, 0.08)' : 'var(--glass-base)',
+                          background: digit ? 'rgba(249, 115, 22, 0.1)' : 'var(--bg3)',
                           color: 'var(--text)',
-                          outline: 'none',
                         }}
                       />
                     ))}

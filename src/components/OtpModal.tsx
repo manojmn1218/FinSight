@@ -285,6 +285,7 @@ export default function OtpModal({
                   onChange={e => handleChange(i, e.target.value)}
                   onKeyDown={e => handleKeyDown(i, e)}
                   onPaste={i === 0 ? handlePaste : undefined}
+                  className="mono"
                   style={{
                     width: 48,
                     height: 56,
@@ -293,12 +294,11 @@ export default function OtpModal({
                     fontWeight: 700,
                     borderRadius: 10,
                     border: digit
-                      ? '2px solid var(--purple)'
-                      : '1.5px solid rgba(255, 255, 255, 0.12)',
-                    background: digit ? 'rgba(139, 92, 246, 0.08)' : 'var(--panel)',
+                      ? '2px solid var(--pop)'
+                      : '1.5px solid var(--border)',
+                    background: digit ? 'rgba(249, 115, 22, 0.1)' : 'var(--bg3)',
                     color: 'var(--text)',
-                    outline: 'none',
-                    transition: 'all 0.15s ease',
+                    transition: 'border-color 0.15s ease, background 0.15s ease',
                   }}
                 />
               ))}

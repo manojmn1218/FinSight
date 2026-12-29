@@ -20,7 +20,7 @@ export default function SupportPage() {
     { icon: Mail, title: 'Email Us', desc: 'support@finsight.com', clr: '#58a6ff', bg: 'rgba(88,166,255,0.1)', href: 'mailto:support@finsight.com' },
     { icon: Phone, title: 'Phone Support', desc: '+1 (415) 890-5412', clr: '#38bdf8', bg: 'rgba(56,189,248,0.1)', href: 'tel:+14158905412' },
     { icon: MessageCircle, title: 'Live Chat', desc: 'Available 9AM – 5PM IST', clr: '#34d399', bg: 'rgba(52,211,153,0.1)', link: '/dashboard' },
-    { icon: Scale, title: 'Legal & DMCA', desc: 'Terms, Privacy & Agent Notice', clr: '#818cf8', bg: 'rgba(129,140,248,0.1)', link: '/legal' },
+    { icon: Scale, title: 'Legal & DMCA', desc: 'Terms, Privacy & Agent Notice', clr: 'var(--pop)', bg: 'rgba(249, 115, 22, 0.12)', link: '/legal' },
   ];
 
   return (

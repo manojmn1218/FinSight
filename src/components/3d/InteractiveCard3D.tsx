@@ -155,11 +155,11 @@ export default function InteractiveCard3D({
                   width: 26,
                   height: 26,
                   borderRadius: 8,
-                  background: 'linear-gradient(135deg, #818cf8, #c084fc)',
+                  background: 'var(--grad)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 0 12px rgba(129, 140, 248, 0.5)',
+                  boxShadow: '0 4px 12px rgba(194, 65, 12, 0.45)',
                 }}
               >
                 <ShieldCheck size={14} color="#fff" />
@@ -182,12 +182,12 @@ export default function InteractiveCard3D({
               {isStatementBalance && (
                 <span
                   style={{
-                    fontSize: 9,
+                    fontSize: 11.5,
                     fontWeight: 700,
                     letterSpacing: 0.6,
-                    padding: '3px 8px',
+                    padding: '3px 9px',
                     borderRadius: 999,
-                    background: 'rgba(52, 211, 153, 0.18)',
+                    background: 'rgba(52, 211, 153, 0.16)',
                     color: '#34d399',
                     border: '1px solid rgba(52, 211, 153, 0.35)',
                     textTransform: 'uppercase',
@@ -260,9 +260,9 @@ export default function InteractiveCard3D({
             <div style={{ textAlign: 'right' }}>
               <span
                 style={{
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: 600,
-                  color: 'rgba(255, 255, 255, 0.6)',
+                  color: 'var(--text2)',
                   letterSpacing: 0.8,
                   textTransform: 'uppercase',
                   display: 'block',
@@ -272,15 +272,15 @@ export default function InteractiveCard3D({
                 Liquid Balance
               </span>
               <span
+                className="mono"
                 style={{
                   fontSize: 22,
                   fontWeight: 800,
                   color: balance >= 0 ? '#34d399' : '#f87171',
                   letterSpacing: -0.5,
-                  fontVariantNumeric: 'tabular-nums',
                   textShadow: balance >= 0
-                    ? '0 0 16px rgba(52, 211, 153, 0.4)'
-                    : '0 0 16px rgba(248, 113, 113, 0.4)',
+                    ? '0 2px 14px rgba(16, 185, 129, 0.38)'
+                    : '0 2px 14px rgba(220, 38, 38, 0.38)',
                 }}
               >
                 {formattedBalance}
@@ -301,13 +301,13 @@ export default function InteractiveCard3D({
           >
             <div>
               <div
+                className="mono"
                 style={{
-                  fontFamily: 'monospace',
-                  fontSize: 13,
+                  fontSize: 13.5,
                   fontWeight: 600,
-                  letterSpacing: 2.2,
-                  color: 'rgba(255, 255, 255, 0.85)',
-                  textShadow: '0 1px 2px rgba(0,0,0,0.9)',
+                  letterSpacing: 2,
+                  color: 'rgba(242, 245, 250, 0.9)',
+                  textShadow: '0 1px 2px rgba(2, 5, 16, 0.9)',
                   marginBottom: 6,
                 }}
               >
@@ -315,7 +315,7 @@ export default function InteractiveCard3D({
               </div>
               <div
                 style={{
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 700,
                   letterSpacing: 1.2,
                   color: '#fff',
@@ -360,7 +360,7 @@ export default function InteractiveCard3D({
                   }}
                 />
               </div>
-              <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.5, color: 'rgba(255,255,255,0.5)' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: 0.6, color: 'var(--text2)' }}>
                 PREMIUM
               </span>
             </div>
@@ -376,8 +376,8 @@ export default function InteractiveCard3D({
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
-            background: 'linear-gradient(135deg, #0e111d 0%, #07090f 100%)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            background: 'linear-gradient(142deg, #111624 0%, #080A10 100%)',
+            border: '1px solid rgba(218, 228, 248, 0.16)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -402,34 +402,34 @@ export default function InteractiveCard3D({
                 style={{
                   flex: 1,
                   height: 28,
-                  background: 'rgba(255, 255, 255, 0.85)',
+                  background: 'rgba(242, 245, 250, 0.88)',
                   borderRadius: 4,
                   display: 'flex',
                   alignItems: 'center',
                   paddingLeft: 10,
-                  fontSize: 10,
+                  fontSize: 12,
                   fontFamily: 'cursive',
                   color: '#1e293b',
-                  letterSpacing: 1,
+                  letterSpacing: 0.8,
                 }}
               >
                 {displayName.toLowerCase()}
               </div>
               <div
+                className="mono"
                 style={{
                   background: '#fff',
                   borderRadius: 4,
                   padding: '5px 10px',
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 800,
-                  fontFamily: 'monospace',
                   color: '#0f172a',
                 }}
               >
                 729
               </div>
             </div>
-            <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', marginTop: 8, lineHeight: 1.4 }}>
+            <p style={{ fontSize: 11.5, color: 'var(--text2)', marginTop: 8, lineHeight: 1.4 }}>
               Encrypted end-to-end via AES-256. For authorized financial aggregation on FinSight.
             </p>
           </div>
@@ -445,12 +445,12 @@ export default function InteractiveCard3D({
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <ShieldCheck size={14} color="#34d399" />
-              <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', fontWeight: 600 }}>
+              <span style={{ fontSize: 12, color: 'var(--text2)', fontWeight: 600 }}>
                 Setu AA Framework
               </span>
             </div>
-            <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <RefreshCw size={9} /> Click to flip
+            <span style={{ fontSize: 11.5, color: 'var(--text3)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <RefreshCw size={11} /> Click to flip
             </span>
           </div>
         </div>

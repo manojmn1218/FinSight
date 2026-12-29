@@ -34,7 +34,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useFinance();
   if (isLoading) {
     return (
-      <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--purple)', fontWeight: 600, fontSize: 16 }}>
+      <div style={{ display: 'flex', height: '100svh', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--pop)', fontWeight: 600, fontSize: 16 }}>
         Loading FinSight...
       </div>
     );
@@ -47,7 +47,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, data, isLoading } = useFinance();
   if (isLoading) {
     return (
-      <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--purple)', fontWeight: 600, fontSize: 16 }}>
+      <div style={{ display: 'flex', height: '100svh', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--pop)', fontWeight: 600, fontSize: 16 }}>
         Loading FinSight...
       </div>
     );

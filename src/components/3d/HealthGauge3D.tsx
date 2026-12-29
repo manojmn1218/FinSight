@@ -94,9 +94,9 @@ export default function HealthGauge3D({ score, label, size = 150 }: HealthGauge3
         </span>
         <span
           style={{
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 700,
-            color: 'var(--text3)',
+            color: 'var(--text2)',
             textTransform: 'uppercase',
             letterSpacing: 0.8,
             marginTop: 4,

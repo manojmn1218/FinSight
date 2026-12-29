@@ -37,7 +37,7 @@ export default function LegalPage() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', paddingBottom: 80 }}>
+    <div style={{ minHeight: '100svh', background: 'var(--bg)', color: 'var(--text)', paddingBottom: 80 }}>
       {/* Top Header */}
       <header style={{
         borderBottom: '1px solid var(--border)',

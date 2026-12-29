@@ -95,13 +95,23 @@ export default function DocumentMeta() {
 
     document.title = meta.title;
 
-    let descTag = document.querySelector('meta[name="description"]');
-    if (!descTag) {
-      descTag = document.createElement('meta');
-      descTag.setAttribute('name', 'description');
-      document.head.appendChild(descTag);
-    }
-    descTag.setAttribute('content', meta.desc);
+    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
+      let tag = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', content);
+    };
+
+    setMeta('name', 'description', meta.desc);
+    setMeta('property', 'og:title', meta.title);
+    setMeta('property', 'og:description', meta.desc);
+    setMeta('property', 'og:image', '/og-preview.png');
+    setMeta('name', 'twitter:title', meta.title);
+    setMeta('name', 'twitter:description', meta.desc);
+    setMeta('name', 'twitter:image', '/og-preview.png');
   }, [location.pathname]);
 
   return null;

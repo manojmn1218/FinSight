@@ -83,8 +83,8 @@ export default function DashboardLayout() {
   });
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', position: 'relative' }}>
-      {/* Workspace Architectural Grid Backdrop (Zero Blurry Orbs) */}
+    <div style={{ display: 'flex', minHeight: '100svh', position: 'relative' }}>
+      {/* Workspace Subtle Architectural Horizon Stage */}
       <div className="ambient-stage" style={{ position: 'fixed', inset: 0, zIndex: 0 }} aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>
@@ -116,12 +116,12 @@ export default function DashboardLayout() {
       {/* Sidebar (Layered Obsidian Glass Rail on 8pt Grid) */}
       <aside className={`sidebar-collapsible${mobileOpen ? ' open' : ''}`} style={{
         width: 248,
-        height: '100vh',
-        maxHeight: '100vh',
+        height: '100svh',
+        maxHeight: '100svh',
         overflowY: 'hidden',
         overflowX: 'hidden',
         padding: '16px 12px 8px',
-        background: 'rgba(15, 19, 28, 0.88)',
+        background: 'rgba(14, 18, 28, 0.9)',
         backdropFilter: 'blur(24px) saturate(150%)',
         WebkitBackdropFilter: 'blur(24px) saturate(150%)',
         borderRight: '1px solid var(--border)',
@@ -141,7 +141,7 @@ export default function DashboardLayout() {
 
         {/* User Card & Quick Stealth Mode Toggle */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-          <Link to="/profile" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 9, padding: '5px 8px', background: 'var(--surface)', borderRadius: 9, border: '1px solid var(--border)', textDecoration: 'none', color: 'inherit', boxShadow: '0 1px 3px rgba(28,25,23,0.04)', minWidth: 0 }}>
+          <Link to="/profile" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 9, padding: '6px 8px', background: 'var(--surface)', borderRadius: 9, border: '1px solid var(--border)', textDecoration: 'none', color: 'inherit', boxShadow: '0 2px 6px rgba(2, 5, 16, 0.45)', minWidth: 0 }}>
             <div style={{
               width: 40, height: 40, borderRadius: 10,
               background: 'var(--grad)',
@@ -152,10 +152,10 @@ export default function DashboardLayout() {
               {initials}
             </div>
             <div className="sidebar-user-info" style={{ overflow: 'hidden', lineHeight: 1.25 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {data.userName || 'User'}
               </div>
-              <div style={{ fontSize: 10.5, color: 'var(--text3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: 12, color: 'var(--text3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {data.userEmail || 'user@finsight.ai'}
               </div>
             </div>
@@ -189,14 +189,14 @@ export default function DashboardLayout() {
         {/* Navigation Tabs Container — Fills sidebar with regular space without scrolling */}
         <div className="sidebar-nav-container">
           <div className="sidebar-nav-section">
-            <div className="section-label" style={{ fontSize: 10, padding: '0 8px', marginBottom: 3, fontWeight: 700, letterSpacing: 0.8 }}>Main</div>
+            <div className="section-label" style={{ fontSize: 11.5, padding: '0 8px', marginBottom: 4, fontWeight: 700, letterSpacing: 0.8 }}>Main</div>
             <nav className="sidebar-nav-group">
               {renderNav(MAIN_NAV)}
             </nav>
           </div>
 
           <div className="sidebar-nav-section">
-            <div className="section-label" style={{ fontSize: 10, padding: '0 8px', marginBottom: 3, fontWeight: 700, letterSpacing: 0.8 }}>Tools &amp; Account</div>
+            <div className="section-label" style={{ fontSize: 11.5, padding: '0 8px', marginBottom: 4, fontWeight: 700, letterSpacing: 0.8 }}>Tools &amp; Account</div>
             <nav className="sidebar-nav-group">
               {renderNav(accountNavItems)}
             </nav>
@@ -208,19 +208,19 @@ export default function DashboardLayout() {
           display: 'flex', alignItems: 'center', gap: 6,
           padding: '6px 10px', margin: '0 2px',
           borderRadius: 8,
-          background: sessionLow ? 'rgba(248,113,113,0.1)' : 'var(--surface)',
-          border: `1px solid ${sessionLow ? 'rgba(248,113,113,0.25)' : 'var(--border)'}`,
-          fontSize: 10.5, fontWeight: 600,
-          color: sessionLow ? 'var(--red)' : 'var(--text3)',
+          background: sessionLow ? 'rgba(248,113,113,0.12)' : 'var(--surface)',
+          border: `1px solid ${sessionLow ? 'rgba(248,113,113,0.28)' : 'var(--border)'}`,
+          fontSize: 12, fontWeight: 600,
+          color: sessionLow ? 'var(--red)' : 'var(--text2)',
         }}>
-          <Timer size={11} />
+          <Timer size={12} />
           <span className="sidebar-session-text">
             {formatSessionDuration(sessionTimeLeft, true)}
           </span>
         </div>
 
         {/* Footer info & copyright */}
-        <div className="sidebar-session-text" style={{ padding: '8px 8px 2px', fontSize: 10, color: 'var(--text3)', borderTop: '1px solid var(--border)', marginTop: 6, lineHeight: 1.4, textAlign: 'center' }}>
+        <div className="sidebar-session-text" style={{ padding: '8px 8px 2px', fontSize: 11.5, color: 'var(--text3)', borderTop: '1px solid var(--border)', marginTop: 6, lineHeight: 1.4, textAlign: 'center' }}>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 4 }}>
             <Link to="/legal" style={{ color: 'var(--text3)', textDecoration: 'none' }}>Legal Hub</Link>
             <Link to="/support" style={{ color: 'var(--text3)', textDecoration: 'none' }}>Help Desk</Link>
@@ -237,8 +237,8 @@ export default function DashboardLayout() {
           padding: 'var(--main-pad-y) var(--main-pad-x)',
           background: 'transparent',
           overflowY: 'auto',
-          overflowX: 'hidden',
-          maxHeight: '100vh',
+          overflowX: 'clip',
+          maxHeight: '100svh',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',

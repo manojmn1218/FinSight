@@ -24,7 +24,7 @@ const DEFAULT_EXP = [
 const SAVE_OPTS = [10, 15, 20, 25, 30];
 
 const card: React.CSSProperties = { padding: '16px', borderRadius: 12, background: 'var(--glass-elevated)', backdropFilter: 'blur(16px)', border: '1px solid var(--border)', boxShadow: 'var(--shadow)' };
-const inp: React.CSSProperties = { width: '100%', padding: '12px 16px', borderRadius: 8, border: '1.5px solid var(--border)', background: 'var(--glass-floating)', color: 'var(--text)', fontSize: 14, outline: 'none', fontFamily: 'inherit' };
+const inp: React.CSSProperties = { width: '100%', padding: '12px 16px', borderRadius: 8, border: '1.5px solid var(--border)', background: 'var(--glass-floating)', color: 'var(--text)', fontSize: 14, fontFamily: 'inherit' };
 const inpPre: React.CSSProperties = { ...inp, paddingLeft: 30 };
 const prefix: React.CSSProperties = { position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)', fontSize: 14, fontWeight: 500, pointerEvents: 'none' };
 
@@ -70,14 +70,14 @@ export default function OnboardingPage() {
   const anim = { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: { duration: 0.25 } };
 
   return (
-    <div className="onboarding-container" style={{ display: 'flex', minHeight: '100vh', position: 'relative' }}>
+    <div className="onboarding-container" style={{ display: 'flex', minHeight: '100svh', position: 'relative' }}>
       {/* Ambient Light Stage */}
       <div className="ambient-stage" aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>
 
       {/* Sidebar progress */}
-      <div className="onboarding-sidebar" style={{ width: 248, padding: '32px 24px', background: 'rgba(15, 19, 28, 0.88)', backdropFilter: 'blur(24px)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
+      <div className="onboarding-sidebar" style={{ width: 248, padding: '32px 24px', background: 'rgba(14, 18, 28, 0.9)', backdropFilter: 'blur(24px)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
         <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 48, textDecoration: 'none', color: 'inherit' }}>
           <FinSightLogo size={34} className="app-logo" />
           <span style={{ fontSize: 18, fontWeight: 700 }}>FinSight</span>

@@ -7,7 +7,7 @@ import FinSightLogo from '../components/FinSightLogo';
 export default function NotFoundPage() {
   return (
     <div style={{
-      minHeight: '100vh',
+      minHeight: '100svh',
       background: 'var(--bg)',
       color: 'var(--text)',
       display: 'flex',

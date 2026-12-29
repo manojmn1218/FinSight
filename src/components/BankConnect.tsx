@@ -333,15 +333,15 @@ export default function BankConnect({ isOpen, onClose, onSuccess }: BankConnectP
                 >
                   <div style={{
                     width: 72, height: 72, borderRadius: '50%', margin: '0 auto 20px',
-                    background: 'linear-gradient(135deg, rgba(96,165,250,0.12), rgba(167,139,250,0.12))',
+                    background: 'rgba(249, 115, 22, 0.12)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     position: 'relative',
                   }}>
-                    <Landmark size={28} color="#818cf8" />
+                    <Landmark size={28} color="var(--pop)" />
                     {/* Animated ring */}
                     <div style={{
                       position: 'absolute', inset: -4,
-                      border: '2px solid transparent', borderTopColor: '#818cf8',
+                      border: '2px solid transparent', borderTopColor: 'var(--pop)',
                       borderRadius: '50%', animation: 'spin 1.5s linear infinite',
                     }} />
                   </div>
@@ -355,7 +355,7 @@ export default function BankConnect({ isOpen, onClose, onSuccess }: BankConnectP
                       <div key={i} style={{
                         height: 12, borderRadius: 6,
                         width: `${w}%`, margin: '0 auto',
-                        background: 'linear-gradient(90deg, rgba(129,140,248,0.08), rgba(129,140,248,0.16), rgba(129,140,248,0.08))',
+                        background: 'linear-gradient(90deg, rgba(218,228,248,0.06), rgba(218,228,248,0.14), rgba(218,228,248,0.06))',
                         backgroundSize: '200% 100%',
                         animation: `shimmer 1.5s ease-in-out infinite ${i * 0.15}s`,
                       }} />
@@ -385,33 +385,33 @@ export default function BankConnect({ isOpen, onClose, onSuccess }: BankConnectP
                   {fetchResult.accountInfo && (
                     <div style={{
                       padding: '14px 16px', borderRadius: 12,
-                      background: 'rgba(129,140,248,0.04)',
-                      border: '1px solid rgba(129,140,248,0.1)',
+                      background: 'var(--surface)',
+                      border: '1px solid var(--border)',
                       marginBottom: 16,
                     }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <div style={{
                             width: 36, height: 36, borderRadius: 10,
-                            background: 'rgba(129,140,248,0.1)',
+                            background: 'rgba(249, 115, 22, 0.12)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                           }}>
-                            <Building2 size={18} color="#818cf8" />
+                            <Building2 size={18} color="var(--pop)" />
                           </div>
                           <div>
-                            <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
+                            <p className="mono" style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
                               {fetchResult.accountInfo.maskedAccNumber}
                             </p>
-                            <p style={{ fontSize: 11, color: 'var(--text3)' }}>
+                            <p style={{ fontSize: 12, color: 'var(--text3)' }}>
                               {fetchResult.accountInfo.accountType} ({fetchResult.accountInfo.branch || 'Bank Account'})
                             </p>
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <p style={{ fontSize: 14, fontWeight: 700, color: '#34d399' }}>
+                          <p className="tnum" style={{ fontSize: 14, fontWeight: 700, color: 'var(--green)' }}>
                             {data.stealthMode ? '₹••••••' : `₹${fetchResult.accountInfo.balance.toLocaleString('en-IN')}`}
                           </p>
-                          <p style={{ fontSize: 10, color: 'var(--text3)', textTransform: 'uppercase' }}>Balance</p>
+                          <p style={{ fontSize: 11.5, color: 'var(--text3)', textTransform: 'uppercase' }}>Balance</p>
                         </div>
                       </div>
                     </div>

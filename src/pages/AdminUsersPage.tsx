@@ -39,20 +39,20 @@ export default function AdminUsersPage() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', background: 'var(--bg2)', border: '1.5px solid var(--border)', borderRadius: 12, padding: '10px 16px', gap: 10, width: 320, transition: 'var(--transition)' }}>
           <Search size={18} color="var(--text3)" />
-          <input 
-            type="text" 
-            placeholder="Search users..." 
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={{ background: 'transparent', border: 'none', color: 'var(--text)', outline: 'none', width: '100%', fontSize: 14, fontFamily: 'inherit' }}
-          />
+            <input 
+              type="text" 
+              placeholder="Search users..." 
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{ background: 'transparent', border: 'none', borderRadius: 4, color: 'var(--text)', width: '100%', fontSize: 14, fontFamily: 'inherit' }}
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="panel" style={{ padding: 0, overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead>
-            <tr style={{ borderBottom: '1px solid var(--border)', background: 'rgba(129,140,248,0.05)' }}>
+        <div className="panel" style={{ padding: 0, overflow: 'hidden' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid var(--border)', background: 'rgba(218, 228, 248, 0.045)' }}>
               <th style={{ padding: '16px 24px', fontSize: 13, fontWeight: 600, color: 'var(--text2)' }}>User</th>
               <th style={{ padding: '16px 24px', fontSize: 13, fontWeight: 600, color: 'var(--text2)' }}>Plan</th>
               <th style={{ padding: '16px 24px', fontSize: 13, fontWeight: 600, color: 'var(--text2)' }}>Status</th>
