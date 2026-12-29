@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ShieldAlert, LayoutDashboard, Users, CreditCard, Settings, Timer, Database, ArrowLeft, Menu, X } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
+import { useRubberbandOverscroll } from '../utils/useRubberband';
 
 const NAV_ITEMS = [
   { path: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -17,6 +19,7 @@ export default function AdminLayout() {
   const nav = useNavigate();
   const loc = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { scrollRef, contentRef } = useRubberbandOverscroll<HTMLElement, HTMLDivElement>();
 
   void logoutUser;
   void nav;
@@ -132,6 +135,13 @@ export default function AdminLayout() {
                 className={`nav-item${active ? ' active' : ''}`}
                 onClick={() => setMobileOpen(false)}
               >
+                {active && (
+                  <motion.span
+                    layoutId="admin-active-pill"
+                    className="tap-glide-pill"
+                    transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                  />
+                )}
                 <n.icon size={16} />
                 <span>{n.label}</span>
               </NavLink>
@@ -158,6 +168,8 @@ export default function AdminLayout() {
 
       {/* Main Content Area */}
       <main
+        id="main-scroll-viewport"
+        ref={scrollRef}
         className="main-content-area"
         style={{
           flex: 1,
@@ -172,7 +184,7 @@ export default function AdminLayout() {
           zIndex: 1,
         }}
       >
-        <div style={{ flex: 1, position: 'relative', zIndex: 2 }}>
+        <div ref={contentRef} style={{ flex: 1, position: 'relative', zIndex: 2, willChange: 'transform' }}>
           <Outlet />
         </div>
 

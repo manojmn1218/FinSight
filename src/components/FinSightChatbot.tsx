@@ -185,6 +185,7 @@ export default function FinSightChatbot() {
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
+                transformOrigin: 'bottom right',
                 zIndex: 10000,
               }}
               initial={{ opacity: 0, y: 24, scale: 0.94 }}
@@ -395,8 +396,11 @@ export default function FinSightChatbot() {
                 }}
               >
                 {SUGGESTED_PROMPTS.map((prompt, i) => (
-                  <button
+                  <motion.button
                     key={i}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.025, duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                     onClick={() => handleSend(prompt)}
                     disabled={loading}
                     className="btn-ghost"
@@ -411,7 +415,7 @@ export default function FinSightChatbot() {
                     }}
                   >
                     {prompt}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
 

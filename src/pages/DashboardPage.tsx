@@ -14,6 +14,7 @@ import PageHero from '../components/PageHero';
 import { formatCurrency } from '../utils/format';
 import OdometerNumber from '../components/motion/OdometerNumber';
 import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
+import ProgressButton from '../components/motion/ProgressButton';
 import { pushToast } from '../utils/toast';
 
 export default function DashboardPage() {
@@ -230,40 +231,21 @@ export default function DashboardPage() {
               >
                 Cancel
               </button>
-              <button
+              <ProgressButton
                 type="button"
-                id="confirm-clear-data-btn"
-                disabled={isClearing}
+                loading={isClearing}
                 onClick={handleClearAllData}
+                idleLabel={<><Trash2 size={15} /> Yes, Clear Everything</>}
+                loadingLabel="Clearing Data…"
+                className="btn-primary"
                 style={{
                   padding: '9px 20px',
                   fontSize: 13,
-                  fontWeight: 600,
-                  borderRadius: 8,
-                  border: 'none',
-                  background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                  background: '#dc2626',
+                  borderColor: 'rgba(248, 113, 113, 0.35)',
                   color: '#fff',
-                  cursor: isClearing ? 'not-allowed' : 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  boxShadow: '0 4px 14px rgba(239, 68, 68, 0.4)',
-                  opacity: isClearing ? 0.7 : 1,
-                  transition: 'all 0.2s ease',
                 }}
-              >
-                {isClearing ? (
-                  <>
-                    <RefreshCw size={15} style={{ animation: 'spin 1s linear infinite' }} />
-                    Clearing Data...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 size={15} />
-                    Yes, Clear Everything
-                  </>
-                )}
-              </button>
+              />
             </div>
           </motion.div>
         </div>

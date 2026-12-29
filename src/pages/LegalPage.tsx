@@ -13,8 +13,10 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import FinSightLogo from '../components/FinSightLogo';
+import DirectionalTabPanel from '../components/motion/DirectionalTabPanel';
 
 type SectionId = 'dmca' | 'privacy' | 'terms' | 'coppa' | 'gdpr' | 'canspam';
+const LEGAL_TAB_ORDER: SectionId[] = ['dmca', 'privacy', 'terms', 'coppa', 'gdpr', 'canspam'];
 
 export default function LegalPage() {
   const location = useLocation();
@@ -93,28 +95,37 @@ export default function LegalPage() {
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
                     style={{
+                      position: 'relative',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       width: '100%',
                       padding: '12px 16px',
                       borderRadius: 'var(--radius-sm)',
-                      background: active ? 'rgba(234, 88, 12, 0.12)' : 'transparent',
-                      border: `1px solid ${active ? 'rgba(234, 88, 12, 0.35)' : 'transparent'}`,
+                      background: 'transparent',
+                      border: '1px solid transparent',
                       color: active ? 'var(--text)' : 'var(--text2)',
                       fontWeight: active ? 700 : 500,
                       fontSize: 14,
                       cursor: 'pointer',
                       textAlign: 'left',
-                      transition: 'all 0.15s ease',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    {active && (
+                      <motion.span
+                        layoutId="legal-nav-pill"
+                        className="tap-glide-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      />
+                    )}
+                    <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 12 }}>
                       <Icon size={18} color={active ? 'var(--pop)' : 'var(--text3)'} />
                       <span>{item.label}</span>
                     </div>
                     {item.badge && (
                       <span style={{
+                        position: 'relative',
+                        zIndex: 1,
                         fontSize: 11,
                         padding: '3px 8px',
                         borderRadius: 10,
@@ -139,11 +150,8 @@ export default function LegalPage() {
 
         {/* Right Content Area */}
         <main>
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
+          <DirectionalTabPanel activeKey={activeTab} activeIndex={LEGAL_TAB_ORDER.indexOf(activeTab)}>
+          <div
             style={{
               background: 'var(--surface)',
               border: '1px solid var(--border)',
@@ -412,7 +420,8 @@ export default function LegalPage() {
                 </p>
               </div>
             )}
-          </motion.div>
+          </div>
+          </DirectionalTabPanel>
         </main>
       </div>
     </div>

@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { LayoutDashboard, FileText, Lightbulb, Crown, HelpCircle, User, Timer, Upload, BarChart3, Target, Download, Menu, X, FileSpreadsheet, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { detectRecurringGrouped } from '../utils/transactionParser';
+import { useRubberbandOverscroll } from '../utils/useRubberband';
 import FinSightChatbot from './FinSightChatbot';
 import LiquidGlassDock from './LiquidGlassDock';
 import FinSightLogo from './FinSightLogo';
@@ -31,6 +33,7 @@ export default function DashboardLayout() {
   const nav = useNavigate();
   const { data, setData, logoutUser, sessionTimeLeft } = useFinance();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { scrollRef, contentRef } = useRubberbandOverscroll<HTMLElement, HTMLDivElement>();
 
   // Count recurring alerts for badge
   const recurringAlertCount = useMemo(() => {
@@ -69,6 +72,13 @@ export default function DashboardLayout() {
         className={`nav-item${active ? ' active' : ''}`}
         onClick={() => setMobileOpen(false)}
       >
+        {active && (
+          <motion.span
+            layoutId="sidebar-active-pill"
+            className="tap-glide-pill"
+            transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+          />
+        )}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
           <Icon size={18} className="nav-icon" />
           {showBadge && (
@@ -231,6 +241,8 @@ export default function DashboardLayout() {
 
       {/* Main Content */}
       <main
+        id="main-scroll-viewport"
+        ref={scrollRef}
         className="main-content-area"
         style={{
           flex: 1,
@@ -246,7 +258,7 @@ export default function DashboardLayout() {
           zIndex: 1,
         }}
       >
-        <div key={loc.pathname} style={{ flex: 1, position: 'relative', zIndex: 2 }}>
+        <div ref={contentRef} key={loc.pathname} style={{ flex: 1, position: 'relative', zIndex: 2, willChange: 'transform' }}>
           <Outlet />
         </div>
 

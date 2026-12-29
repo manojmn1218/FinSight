@@ -16,6 +16,7 @@ import TextDecode from '../components/motion/TextDecode';
 import AvatarFanOut from '../components/motion/AvatarFanOut';
 import CarouselDepth from '../components/motion/CarouselDepth';
 import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
+import SkeletonHandoff from '../components/motion/SkeletonHandoff';
 import { pushToast } from '../utils/toast';
 
 const ADVISORY_DESK = [
@@ -744,7 +745,13 @@ export default function PortfolioPage() {
             </span>
           </div>
           <div style={{ overflowX: 'auto' }}>
-            <table className="summary-table">
+            <AnimatePresence mode="wait">
+              {quotesLoading && liveQuotes.size === 0 ? (
+                <motion.div key="quotes-skeleton" initial={{ opacity: 0.5 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <SkeletonHandoff variant="table-rows" rows={5} />
+                </motion.div>
+              ) : (
+            <motion.table key="quotes-table" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.24 }} className="summary-table">
               <thead>
                 <tr>
                   <th>Stock</th>
@@ -763,7 +770,7 @@ export default function PortfolioPage() {
                     key={stock.ticker}
                     initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.5 + i * 0.04, duration: 0.3 }}
+                    transition={{ delay: 0.08 + i * 0.03, duration: 0.28 }}
                   >
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -856,7 +863,9 @@ export default function PortfolioPage() {
                   </motion.tr>
                 ))}
               </tbody>
-            </table>
+            </motion.table>
+              )}
+            </AnimatePresence>
           </div>
         </motion.div>
 

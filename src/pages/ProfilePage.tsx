@@ -30,6 +30,9 @@ import { useFinance } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { api } from '../services/api';
 import PageHero from '../components/PageHero';
+import DirectionalTabPanel from '../components/motion/DirectionalTabPanel';
+
+const PROFILE_TABS = ['identity', 'risk', 'security', 'preferences', 'subscription', 'legal', 'session'] as const;
 
 // Occupations
 const OCCUPATIONS = [
@@ -367,6 +370,13 @@ export default function ProfilePage() {
               className={`tab-btn${isActive ? ' active' : ''}`}
               style={tab.danger && isActive ? { borderColor: 'rgba(248, 113, 113, 0.4)', color: '#fca5a5' } : undefined}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="profile-tab-pill"
+                  className="tap-glide-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                />
+              )}
               <Icon size={18} className="tab-icon" color={tab.danger && isActive ? 'var(--red)' : undefined} />
               <span>{tab.label}</span>
             </button>
@@ -374,7 +384,8 @@ export default function ProfilePage() {
         })}
       </div>
 
-      {/* TAB CONTENT */}
+      {/* TAB CONTENT (Directional Tab Slide) */}
+      <DirectionalTabPanel activeKey={activeTab} activeIndex={PROFILE_TABS.indexOf(activeTab as typeof PROFILE_TABS[number])}>
 
       {/* 1. PERSONAL & IDENTITY TAB */}
       {activeTab === 'identity' && (
@@ -575,21 +586,37 @@ export default function ProfilePage() {
                     key={card.id}
                     onClick={() => setRiskTolerance(card.id as 'conservative' | 'moderate' | 'aggressive')}
                     style={{
+                      position: 'relative',
                       padding: 22,
                       borderRadius: 16,
-                      border: isSelected ? '2px solid var(--purple)' : '1px solid var(--border)',
-                      background: isSelected ? 'rgba(129, 140, 248, 0.08)' : 'var(--bg2)',
+                      border: '1px solid var(--border)',
+                      background: 'var(--bg2)',
                       cursor: 'pointer',
-                      transition: 'all 0.2s',
                     }}
                   >
-                    <div style={{ fontSize: 28, marginBottom: 10 }}>{card.icon}</div>
-                    <h4 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px 0', color: isSelected ? 'var(--purple)' : 'var(--text)' }}>
-                      {card.title}
-                    </h4>
-                    <p style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5, margin: '0 0 12px 0' }}>{card.desc}</p>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text3)', background: 'var(--bg3)', padding: '6px 10px', borderRadius: 8 }}>
-                      {card.alloc}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="risk-card-highlight"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        style={{
+                          position: 'absolute',
+                          inset: -1,
+                          borderRadius: 16,
+                          border: '2px solid var(--pop)',
+                          background: 'rgba(249, 115, 22, 0.08)',
+                          pointerEvents: 'none',
+                        }}
+                      />
+                    )}
+                    <div style={{ position: 'relative', zIndex: 1 }}>
+                      <div style={{ fontSize: 28, marginBottom: 10 }}>{card.icon}</div>
+                      <h4 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px 0', color: isSelected ? 'var(--pop)' : 'var(--text)' }}>
+                        {card.title}
+                      </h4>
+                      <p style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5, margin: '0 0 12px 0' }}>{card.desc}</p>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text3)', background: 'var(--bg3)', padding: '6px 10px', borderRadius: 8 }}>
+                        {card.alloc}
+                      </div>
                     </div>
                   </div>
                 );
@@ -1203,6 +1230,7 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
+      </DirectionalTabPanel>
       </div>
     </div>
   );

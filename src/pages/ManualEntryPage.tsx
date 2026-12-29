@@ -18,7 +18,11 @@ import { api } from '../services/api';
 import { formatCurrency } from '../utils/format';
 import PageHero from '../components/PageHero';
 import SwipeableRow from '../components/motion/SwipeableRow';
+import DirectionalTabPanel from '../components/motion/DirectionalTabPanel';
+import ProgressButton from '../components/motion/ProgressButton';
 import { pushToast } from '../utils/toast';
+
+const MANUAL_TABS = ['transactions', 'assets', 'liabilities', 'budgets', 'presets'] as const;
 
 // Payment mode options
 const PAYMENT_MODES = ['UPI', 'Credit Card', 'Debit Card', 'Net Banking', 'Cash', 'Cheque'] as const;
@@ -515,6 +519,13 @@ export default function ManualEntryPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`tab-btn${isActive ? ' active' : ''}`}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="manual-tab-pill"
+                  className="tap-glide-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                />
+              )}
               <Icon size={18} className="tab-icon" />
               <span>{tab.label}</span>
               {typeof tab.count === 'number' && (
@@ -527,7 +538,8 @@ export default function ManualEntryPage() {
         })}
       </div>
 
-      {/* TAB CONTENT */}
+      {/* TAB CONTENT (Directional Tab Slide) */}
+      <DirectionalTabPanel activeKey={activeTab} activeIndex={MANUAL_TABS.indexOf(activeTab)}>
 
       {/* 1. TRANSACTIONS TAB */}
       {activeTab === 'transactions' && (
@@ -1343,14 +1355,14 @@ export default function ManualEntryPage() {
                 Calibrate monthly spending caps per category to enforce savings targets and receive early notifications.
               </p>
             </div>
-            <button
+            <ProgressButton
               onClick={handleSaveBudgets}
-              disabled={savingBudgets}
+              loading={savingBudgets}
+              idleLabel="Save Category Budgets"
+              loadingLabel="Saving Targets…"
               className="btn-primary"
               style={{ padding: '12px 24px' }}
-            >
-              {savingBudgets ? 'Saving Targets...' : 'Save Category Budgets'}
-            </button>
+            />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
@@ -1472,6 +1484,7 @@ export default function ManualEntryPage() {
           </div>
         </div>
       )}
+      </DirectionalTabPanel>
     </div>
   );
 }

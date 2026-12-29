@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Search, UserX, UserCheck, Edit2, Eye, X } from 'lucide-react';
+import { UserX, UserCheck, Edit2, Eye, X } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
+import ExpandingSearch from '../components/motion/ExpandingSearch';
 
 interface AdminUserRow {
   id: string;
@@ -37,17 +38,15 @@ export default function AdminUsersPage() {
           <h1 style={{ fontSize: 26, fontWeight: 700, margin: '0 0 8px' }}>User Management</h1>
           <p style={{ margin: 0, color: 'var(--text2)', fontSize: 14 }}>View and manage all registered users on the platform.</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', background: 'var(--bg2)', border: '1.5px solid var(--border)', borderRadius: 12, padding: '10px 16px', gap: 10, width: 320, transition: 'var(--transition)' }}>
-          <Search size={18} color="var(--text3)" />
-            <input 
-              type="text" 
-              placeholder="Search users..." 
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              style={{ background: 'transparent', border: 'none', borderRadius: 4, color: 'var(--text)', width: '100%', fontSize: 14, fontFamily: 'inherit' }}
-            />
-          </div>
-        </div>
+        <ExpandingSearch
+          value={search}
+          onChange={setSearch}
+          placeholder="Search users..."
+          ariaLabel="Search registered users"
+          collapsedWidth={220}
+          expandedWidth={340}
+        />
+      </div>
 
         <div className="panel" style={{ padding: 0, overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>

@@ -30,15 +30,12 @@ import NotFoundPage from './pages/NotFoundPage';
 import PrivacyConsentBanner from './components/PrivacyConsentBanner';
 import DocumentMeta from './components/DocumentMeta';
 import ToastStack from './components/motion/ToastStack';
+import SkeletonHandoff from './components/motion/SkeletonHandoff';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useFinance();
   if (isLoading) {
-    return (
-      <div style={{ display: 'flex', height: '100svh', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--pop)', fontWeight: 600, fontSize: 16 }}>
-        Loading FinSight...
-      </div>
-    );
+    return <SkeletonHandoff variant="workspace" />;
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <>{children}</>;
@@ -47,11 +44,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, data, isLoading } = useFinance();
   if (isLoading) {
-    return (
-      <div style={{ display: 'flex', height: '100svh', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--pop)', fontWeight: 600, fontSize: 16 }}>
-        Loading FinSight...
-      </div>
-    );
+    return <SkeletonHandoff variant="workspace" />;
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'finsight27@gmail.com').toLowerCase();

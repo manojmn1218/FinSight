@@ -871,34 +871,50 @@ export default function PremiumPage() {
           <button
             onClick={() => setBilling('monthly')}
             style={{
+              position: 'relative',
               padding: '8px 24px', borderRadius: 999, border: 'none', cursor: 'pointer',
               fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
-              background: billing === 'monthly' ? 'var(--surface-solid)' : 'transparent',
+              background: 'transparent',
               color: billing === 'monthly' ? 'var(--text)' : 'var(--text3)',
-              boxShadow: billing === 'monthly' ? 'var(--shadow)' : 'none',
-              transition: 'all 0.2s ease',
+              transition: 'color 0.2s ease',
             }}
           >
-            Monthly
+            {billing === 'monthly' && (
+              <motion.span
+                layoutId="billing-cycle-pill"
+                className="tap-glide-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+              />
+            )}
+            <span style={{ position: 'relative', zIndex: 1 }}>Monthly</span>
           </button>
           <button
             onClick={() => setBilling('yearly')}
             style={{
+              position: 'relative',
               padding: '8px 24px', borderRadius: 999, border: 'none', cursor: 'pointer',
               fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
-              background: billing === 'yearly' ? 'var(--surface-solid)' : 'transparent',
+              background: 'transparent',
               color: billing === 'yearly' ? 'var(--text)' : 'var(--text3)',
-              boxShadow: billing === 'yearly' ? 'var(--shadow)' : 'none',
-              transition: 'all 0.2s ease',
+              transition: 'color 0.2s ease',
               display: 'flex', alignItems: 'center', gap: 8,
             }}
           >
-            Yearly
-            <span style={{
-              background: 'rgba(52, 211, 153, 0.14)', color: 'var(--green)',
-              padding: '2px 8px', borderRadius: 999, fontSize: 11.5, fontWeight: 700,
-            }}>
-              -{yearlyDiscount}%
+            {billing === 'yearly' && (
+              <motion.span
+                layoutId="billing-cycle-pill"
+                className="tap-glide-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+              />
+            )}
+            <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              Yearly
+              <span style={{
+                background: 'rgba(52, 211, 153, 0.14)', color: 'var(--green)',
+                padding: '2px 8px', borderRadius: 999, fontSize: 11.5, fontWeight: 700,
+              }}>
+                -{yearlyDiscount}%
+              </span>
             </span>
           </button>
         </div>

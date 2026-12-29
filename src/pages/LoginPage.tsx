@@ -8,7 +8,6 @@ import {
   EyeOff,
   Lock,
   Mail,
-  RefreshCw,
   AlertCircle,
   Info,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import OtpModal from '../components/OtpModal';
 import FinSightLogo from '../components/FinSightLogo';
 import InteractiveCard3D from '../components/3d/InteractiveCard3D';
 import TextDecode from '../components/motion/TextDecode';
+import ProgressButton from '../components/motion/ProgressButton';
 
 function GoogleIcon() {
   return (
@@ -718,32 +718,20 @@ export default function LoginPage() {
                 </span>
               </label>
 
-              {/* Primary Submit CTA Button */}
-              <button
+              {/* Primary Submit CTA Button (Button -> Progress) */}
+              <ProgressButton
                 type="submit"
-                className="btn-primary"
+                loading={loading}
+                idleLabel="Enter Workspace"
+                loadingLabel="Authenticating…"
                 style={{
                   width: '100%',
                   marginTop: 2,
                   padding: '10px 18px',
                   fontSize: 13.5,
                   fontWeight: 650,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
                 }}
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <RefreshCw size={15} className="spin" style={{ animation: 'spin 1s linear infinite' }} />
-                    <span>Authenticating...</span>
-                  </>
-                ) : (
-                  <span>Enter Workspace</span>
-                )}
-              </button>
+              />
 
               {/* Sign up prompt */}
               <p style={{ fontSize: 12.5, color: 'var(--text2)', textAlign: 'center', marginTop: 2 }}>

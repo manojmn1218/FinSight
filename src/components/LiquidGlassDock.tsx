@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   LayoutDashboard,
   Upload,
@@ -99,6 +100,13 @@ export default function LiquidGlassDock() {
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
           >
+            {active && (
+              <motion.span
+                layoutId="dock-active-pill"
+                className="tap-glide-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+              />
+            )}
             <Icon size={18} strokeWidth={active ? 2.2 : 1.85} />
             <span className="dock-tooltip">{item.label}</span>
           </Link>

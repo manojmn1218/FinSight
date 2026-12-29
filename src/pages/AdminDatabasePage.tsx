@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Database, RefreshCw, Search, Layers, CheckCircle2, Copy, Check, Table, Code } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Database, RefreshCw, Layers, CheckCircle2, Copy, Check, Table, Code } from 'lucide-react';
 import { api, type DatabaseStatus } from '../services/api';
+import ExpandingSearch from '../components/motion/ExpandingSearch';
+import SkeletonHandoff from '../components/motion/SkeletonHandoff';
+import DirectionalTabPanel from '../components/motion/DirectionalTabPanel';
 
 interface CollectionStat {
   name: string;
@@ -183,58 +187,62 @@ export default function AdminDatabasePage() {
       <div className="panel" style={{ padding: 0, overflow: 'hidden' }}>
         {/* Search and view toggle */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid var(--border)', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg2)', padding: '8px 14px', borderRadius: 8, border: '1px solid var(--border)', width: 320 }}>
-            <Search size={16} color="var(--text3)" />
-            <input
-              type="text"
-              placeholder={`Filter documents in ${selectedCol}...`}
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              style={{ background: 'transparent', border: 'none', borderRadius: 4, color: 'var(--text)', width: '100%', fontSize: 13, fontFamily: 'inherit' }}
-            />
-          </div>
+          <ExpandingSearch
+            value={search}
+            onChange={setSearch}
+            placeholder={`Filter documents in ${selectedCol}...`}
+            ariaLabel="Filter collection documents"
+            collapsedWidth={220}
+            expandedWidth={340}
+          />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ display: 'flex', background: 'var(--bg2)', borderRadius: 10, padding: 4, border: '1px solid var(--border)' }}>
               <button
                 onClick={() => setViewMode('table')}
                 style={{
+                  position: 'relative',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 7,
                   padding: '8px 16px',
                   borderRadius: 8,
                   border: 'none',
-                  background: viewMode === 'table' ? 'var(--surface)' : 'transparent',
+                  background: 'transparent',
                   color: viewMode === 'table' ? 'var(--text)' : 'var(--text3)',
                   cursor: 'pointer',
                   fontSize: 13.5,
                   fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                  boxShadow: viewMode === 'table' ? '0 2px 8px rgba(0,0,0,0.2)' : 'none',
                 }}
               >
-                <Table size={16} /> Table
+                {viewMode === 'table' && (
+                  <motion.span layoutId="db-view-pill" className="tap-glide-pill" transition={{ type: 'spring', stiffness: 460, damping: 36 }} />
+                )}
+                <Table size={16} style={{ position: 'relative', zIndex: 1 }} />
+                <span style={{ position: 'relative', zIndex: 1 }}>Table</span>
               </button>
               <button
                 onClick={() => setViewMode('json')}
                 style={{
+                  position: 'relative',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 7,
                   padding: '8px 16px',
                   borderRadius: 8,
                   border: 'none',
-                  background: viewMode === 'json' ? 'var(--surface)' : 'transparent',
+                  background: 'transparent',
                   color: viewMode === 'json' ? 'var(--text)' : 'var(--text3)',
                   cursor: 'pointer',
                   fontSize: 13.5,
                   fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                  boxShadow: viewMode === 'json' ? '0 2px 8px rgba(0,0,0,0.2)' : 'none',
                 }}
               >
-                <Code size={16} /> JSON Documents
+                {viewMode === 'json' && (
+                  <motion.span layoutId="db-view-pill" className="tap-glide-pill" transition={{ type: 'spring', stiffness: 460, damping: 36 }} />
+                )}
+                <Code size={16} style={{ position: 'relative', zIndex: 1 }} />
+                <span style={{ position: 'relative', zIndex: 1 }}>JSON Documents</span>
               </button>
             </div>
           </div>
@@ -242,15 +250,14 @@ export default function AdminDatabasePage() {
 
         {/* Content */}
         {docsLoading ? (
-          <div style={{ padding: 48, textAlign: 'center', color: 'var(--text2)' }}>
-            <RefreshCw size={24} className="spin" style={{ margin: '0 auto 12px', display: 'block', color: 'var(--purple)' }} />
-            Loading documents from MongoDB...
-          </div>
+          <SkeletonHandoff variant="table-rows" rows={5} />
         ) : filteredDocs.length === 0 ? (
           <div style={{ padding: 48, textAlign: 'center', color: 'var(--text3)' }}>
             No documents found in collection <code>{selectedCol}</code>
           </div>
-        ) : viewMode === 'table' ? (
+        ) : (
+          <DirectionalTabPanel activeKey={viewMode} activeIndex={viewMode === 'table' ? 0 : 1}>
+            {viewMode === 'table' ? (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
@@ -366,6 +373,8 @@ export default function AdminDatabasePage() {
               );
             })}
           </div>
+            )}
+          </DirectionalTabPanel>
         )}
       </div>
     </div>

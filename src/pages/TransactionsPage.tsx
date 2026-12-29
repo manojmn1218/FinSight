@@ -18,6 +18,8 @@ import { api, type AiParseResponse, type AiStatusResponse } from '../services/ap
 import { formatCurrency, getErrorMessage } from '../utils/format';
 import PageHero from '../components/PageHero';
 import SwipeableRow from '../components/motion/SwipeableRow';
+import ExpandingSearch from '../components/motion/ExpandingSearch';
+import ProgressButton from '../components/motion/ProgressButton';
 import { pushToast } from '../utils/toast';
 
 interface AiStagedTransaction {
@@ -202,6 +204,7 @@ export default function TransactionsPage() {
   const [sortBy, setSortBy] = useState<'date' | 'amount'>('date');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [editingCat, setEditingCat] = useState<string | null>(null);
+  const [inspectedTx, setInspectedTx] = useState<Transaction | null>(null);
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState<number>(25);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -661,16 +664,14 @@ export default function TransactionsPage() {
             </button>
 
             {txns.length > 0 && (
-              <button
+              <ProgressButton
                 className="btn-outline"
-                disabled={reclassifying}
+                loading={reclassifying}
                 onClick={handleReclassifyAll}
-                title="Have Gemini AI re-evaluate and accurately classify all ledger transactions"
+                idleLabel={<><RefreshCw size={14} /> Re-classify with AI</>}
+                loadingLabel="AI Classifying…"
                 style={{ padding: '8px 16px', fontSize: 13 }}
-              >
-                {reclassifying ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <RefreshCw size={14} />}
-                {reclassifying ? 'AI Classifying…' : 'Re-classify with AI'}
-              </button>
+              />
             )}
 
             <button
@@ -978,47 +979,15 @@ export default function TransactionsPage() {
             alignItems: 'center',
             background: 'rgba(255, 255, 255, 0.015)',
           }}>
-            {/* Search Input with count */}
-            <div style={{ position: 'relative', width: '100%', maxWidth: 400 }}>
-              <Search
-                size={16}
-                style={{
-                  position: 'absolute',
-                  left: 14,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--text3)',
-                }}
-              />
-              <input
-                type="text"
-                className="input"
-                placeholder="Search merchant, notes, category…"
-                value={search}
-                onChange={e => { setSearch(e.target.value); setPage(0); }}
-                style={{ paddingLeft: 40, paddingRight: search ? 36 : 14, fontSize: 13.5 }}
-              />
-              {search && (
-                <button
-                  onClick={() => { setSearch(''); setPage(0); }}
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--text3)',
-                    cursor: 'pointer',
-                    padding: 2,
-                    display: 'flex',
-                  }}
-                  title="Clear search"
-                >
-                  <X size={15} />
-                </button>
-              )}
-            </div>
+            {/* Search Expand */}
+            <ExpandingSearch
+              value={search}
+              onChange={v => { setSearch(v); setPage(0); }}
+              placeholder="Search merchant, notes, category…"
+              ariaLabel="Search transactions"
+              collapsedWidth={230}
+              expandedWidth={390}
+            />
 
             {/* Right Controls: Sort & Items per page */}
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -1208,8 +1177,22 @@ export default function TransactionsPage() {
                       </span>
                     </div>
 
-                    {/* Column 2: Merchant & Description */}
-                    <div className="tx-grid-col-merchant">
+                    {/* Column 2: Merchant & Description (Click to Shared-Element Morph Inspect) */}
+                    <motion.div
+                      layoutId={`tx-morph-${tx.id}`}
+                      className="tx-grid-col-merchant"
+                      onClick={() => setInspectedTx(tx)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setInspectedTx(tx);
+                        }
+                      }}
+                      title="Inspect transaction record"
+                      style={{ cursor: 'pointer', borderRadius: 10 }}
+                    >
                       <div
                         className="tx-grid-merchant-icon"
                         style={{
@@ -1246,7 +1229,7 @@ export default function TransactionsPage() {
                           </div>
                         )}
                       </div>
-                    </div>
+                    </motion.div>
 
                     {/* Column 3: Amount */}
                     <div className="tx-grid-col-amount">
@@ -1285,26 +1268,38 @@ export default function TransactionsPage() {
                         <span>{cfg.icon}</span> {tx.category} <ChevronDown size={12} />
                       </span>
 
-                      {editingCat === tx.id && (
-                        <div className="cat-dropdown" style={{ zIndex: 30 }}>
-                          {CATEGORIES.map(cat => (
-                            <button
-                              key={cat}
-                              onClick={() => {
-                                updateTransaction(tx.id, { category: cat });
-                                setEditingCat(null);
-                              }}
-                              style={{
-                                fontWeight: tx.category === cat ? 700 : 500,
-                                color: tx.category === cat ? 'var(--purple)' : 'var(--text)',
-                              }}
-                            >
-                              <span>{CATEGORY_CONFIG[cat].icon}</span> {cat}
-                              {tx.category === cat && <Check size={14} style={{ marginLeft: 'auto' }} />}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                      <AnimatePresence>
+                        {editingCat === tx.id && (
+                          <motion.div
+                            className="cat-dropdown"
+                            initial={{ opacity: 0, scale: 0.9, y: -4 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: -4 }}
+                            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                            style={{ zIndex: 30, transformOrigin: 'top left' }}
+                          >
+                            {CATEGORIES.map((cat, idx) => (
+                              <motion.button
+                                key={cat}
+                                initial={{ opacity: 0, x: -4 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: Math.min(idx * 0.014, 0.14), duration: 0.14 }}
+                                onClick={() => {
+                                  updateTransaction(tx.id, { category: cat });
+                                  setEditingCat(null);
+                                }}
+                                style={{
+                                  fontWeight: tx.category === cat ? 700 : 500,
+                                  color: tx.category === cat ? 'var(--pop)' : 'var(--text)',
+                                }}
+                              >
+                                <span>{CATEGORY_CONFIG[cat].icon}</span> {cat}
+                                {tx.category === cat && <Check size={14} style={{ marginLeft: 'auto' }} />}
+                              </motion.button>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     {/* Column 5: Action */}
@@ -1691,21 +1686,33 @@ export default function TransactionsPage() {
                               {cfg.icon} {t.category} <ChevronDown size={11} />
                             </span>
 
-                            {editingStagedCat === t.id && (
-                              <div className="cat-dropdown" style={{ zIndex: 20, position: 'absolute', top: 32, left: 0 }}>
-                                {CATEGORIES.map(cat => (
-                                  <button
-                                    key={cat}
-                                    onClick={() => {
-                                      setStagedTransactions(st => st.map(item => item.id === t.id ? { ...item, category: cat } : item));
-                                      setEditingStagedCat(null);
-                                    }}
-                                  >
-                                    <span>{CATEGORY_CONFIG[cat].icon}</span> {cat}
-                                  </button>
-                                ))}
-                              </div>
-                            )}
+                            <AnimatePresence>
+                              {editingStagedCat === t.id && (
+                                <motion.div
+                                  className="cat-dropdown"
+                                  initial={{ opacity: 0, scale: 0.9, y: -4 }}
+                                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                                  exit={{ opacity: 0, scale: 0.9, y: -4 }}
+                                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                                  style={{ zIndex: 20, position: 'absolute', top: 32, left: 0, transformOrigin: 'top left' }}
+                                >
+                                  {CATEGORIES.map((cat, idx) => (
+                                    <motion.button
+                                      key={cat}
+                                      initial={{ opacity: 0, x: -4 }}
+                                      animate={{ opacity: 1, x: 0 }}
+                                      transition={{ delay: Math.min(idx * 0.014, 0.14), duration: 0.14 }}
+                                      onClick={() => {
+                                        setStagedTransactions(st => st.map(item => item.id === t.id ? { ...item, category: cat } : item));
+                                        setEditingStagedCat(null);
+                                      }}
+                                    >
+                                      <span>{CATEGORY_CONFIG[cat].icon}</span> {cat}
+                                    </motion.button>
+                                  ))}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
                           </td>
                           <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>
                             <span style={{
@@ -1973,20 +1980,124 @@ export default function TransactionsPage() {
                 >
                   Cancel
                 </button>
-                <button
+                <ProgressButton
                   type="button"
-                  className="btn-primary"
+                  loading={testingKey}
                   onClick={handleSaveGeminiKey}
-                  disabled={testingKey || !inputApiKey.trim()}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 20px', fontSize: 13 }}
-                >
-                  {testingKey ? <Loader2 size={15} style={{ animation: 'spin 1s linear infinite' }} /> : <CheckCircle2 size={15} />}
-                  {testingKey ? 'Validating API Key…' : 'Save & Validate Key'}
-                </button>
+                  disabled={!inputApiKey.trim()}
+                  idleLabel={<><CheckCircle2 size={15} /> Save & Validate Key</>}
+                  loadingLabel="Validating API Key…"
+                  className="btn-primary"
+                  style={{ padding: '8px 20px', fontSize: 13 }}
+                />
               </div>
             </motion.div>
           </motion.div>
         )}
+      </AnimatePresence>
+
+      {/* Shared-Element Morph Forensic Transaction Inspector */}
+      <AnimatePresence>
+        {inspectedTx && (() => {
+          const cfg = CATEGORY_CONFIG[inspectedTx.category] || CATEGORY_CONFIG['Other'];
+          const { title, subtitle } = formatTransactionDisplay(inspectedTx);
+          const isCredit = inspectedTx.amount > 0;
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setInspectedTx(null)}
+              style={{
+                position: 'fixed',
+                inset: 0,
+                background: 'rgba(2, 5, 16, 0.72)',
+                backdropFilter: 'blur(8px)',
+                zIndex: 10020,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 20,
+              }}
+            >
+              <motion.div
+                layoutId={`tx-morph-${inspectedTx.id}`}
+                onClick={e => e.stopPropagation()}
+                className="glass-layer-3"
+                style={{
+                  width: 'min(480px, 100%)',
+                  padding: 28,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 18,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div
+                      style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: 14,
+                        background: cfg.bg,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: `1px solid ${cfg.color}40`,
+                      }}
+                    >
+                      <CategoryIcon category={inspectedTx.category} size={22} color={cfg.color} />
+                    </div>
+                    <div>
+                      <h3 className="type-h3">{title}</h3>
+                      <p className="type-caption" style={{ marginTop: 2 }}>{inspectedTx.date}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    aria-label="Close forensic inspector"
+                    onClick={() => setInspectedTx(null)}
+                    style={{ padding: 6 }}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div style={{ padding: '14px 16px', borderRadius: 12, background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+                  <div className="type-overline" style={{ marginBottom: 4 }}>Transaction Amount</div>
+                  <div className="type-h1 tnum" style={{ color: isCredit ? 'var(--green)' : 'var(--text)' }}>
+                    {isCredit ? '+' : ''}{fmt(inspectedTx.amount)}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span className="type-overline">Raw Bank Narration</span>
+                  <code className="mono" style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', fontSize: 12, color: 'var(--text2)', wordBreak: 'break-word' }}>
+                    {inspectedTx.description}
+                  </code>
+                  {subtitle && <span className="type-caption">{subtitle}</span>}
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid var(--border)' }}>
+                  <span className="badge" style={{ background: cfg.bg, color: cfg.color }}>{inspectedTx.category}</span>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    style={{ borderColor: 'rgba(248, 113, 113, 0.4)', color: 'var(--red)', padding: '8px 16px', fontSize: 12.5 }}
+                    onClick={() => {
+                      deleteTransaction(inspectedTx.id);
+                      pushToast('Entry Removed', `${title} folded from ledger.`, 'info');
+                      setInspectedTx(null);
+                    }}
+                  >
+                    <Trash2 size={14} /> Delete Record
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
       </div>
     </div>
