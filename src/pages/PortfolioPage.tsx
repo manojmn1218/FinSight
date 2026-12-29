@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { Plus, Trash2, Calendar, UserCheck, LineChart, Briefcase, X, Brain, TrendingUp, BarChart3, Zap, Shield, ArrowUpRight, Info, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Calendar, LineChart, Briefcase, X, Brain, TrendingUp, BarChart3, Zap, Shield, ArrowUpRight, Info, RefreshCw, Loader2 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
@@ -11,6 +11,18 @@ import InteractiveCard3D from '../components/3d/InteractiveCard3D';
 import WealthSimulations from '../components/WealthSimulations';
 import PageHero from '../components/PageHero';
 import { formatCurrency } from '../utils/format';
+import OdometerNumber from '../components/motion/OdometerNumber';
+import TextDecode from '../components/motion/TextDecode';
+import AvatarFanOut from '../components/motion/AvatarFanOut';
+import CarouselDepth from '../components/motion/CarouselDepth';
+import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
+import { pushToast } from '../utils/toast';
+
+const ADVISORY_DESK = [
+  { id: 'cfp1', name: 'Aarav Kulkarni', role: 'Lead CFP', initials: 'AK', accent: '#f97316' },
+  { id: 'cfp2', name: 'Meera Nair', role: 'Tax Strategist', initials: 'MN', accent: '#0284c7' },
+  { id: 'cfp3', name: 'Vikram Sethi', role: 'Equity Research', initials: 'VS', accent: '#059669' },
+];
 
 interface Asset {
   id: string;
@@ -420,7 +432,7 @@ export default function PortfolioPage() {
           <div className="swiss-hero-stage">
             <div className="swiss-hero-type-layer">
               <div className="type-editorial-display" style={{ color: 'var(--text)' }}>
-                Wealth <span style={{ color: 'var(--text3)' }}>Vault.</span>
+                Wealth <TextDecode text="Vault." style={{ color: 'var(--text3)' }} />
               </div>
               <p className="type-body" style={{ maxWidth: 460 }}>
                 Track total asset allocation, monitor net worth growth timelines, compute live asset valuations, and schedule monthly advisory calls.
@@ -472,7 +484,9 @@ export default function PortfolioPage() {
         <div className="kpi-strip kpi-strip--3">
           <div className="kpi-cell">
             <span className="type-overline">Total Assets Valuation</span>
-            <p className="type-display tnum" style={{ color: 'var(--text)', marginTop: 4 }}>{fmt(totalPortfolioValue)}</p>
+            <p className="type-display tnum" style={{ color: 'var(--text)', marginTop: 4 }}>
+              <OdometerNumber value={fmt(totalPortfolioValue)} />
+            </p>
           </div>
 
           <div className="kpi-cell">
@@ -606,23 +620,29 @@ export default function PortfolioPage() {
 
         {/* 1-on-1 Advisor Session Booking */}
         <motion.div className="panel" style={{ padding: 24 }} {...an(7)}>
-          <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Calendar size={16} color="var(--amber)" /> Book Personal Advisor
-          </h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 12 }}>
+            <h3 style={{ fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+              <Calendar size={16} color="var(--amber)" /> Book Personal Advisor
+            </h3>
+            <AvatarFanOut avatars={ADVISORY_DESK} label="CFP Advisory Desk" />
+          </div>
           {advisorBooked ? (
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <div style={{
-                width: 48, height: 48, borderRadius: '50%', background: 'rgba(52,211,153,0.15)',
-                color: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                margin: '0 auto 16px',
-              }}>
-                <UserCheck size={24} />
+              <div style={{ margin: '0 auto 14px' }}>
+                <AnimatedCheckmark size={48} />
               </div>
               <h4 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Advisor Session Scheduled!</h4>
               <p style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5, marginBottom: 20 }}>
                 Your call is booked on <strong>{new Date(advisorDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</strong>. The Google Meet link has been sent to your email.
               </p>
-              <button className="btn-outline" onClick={() => setAdvisorBooked(false)} style={{ width: '100%', fontSize: 12 }}>
+              <button
+                className="btn-outline"
+                onClick={() => {
+                  setAdvisorBooked(false);
+                  pushToast('Session Reset', 'You can pick a new advisory time slot.', 'info');
+                }}
+                style={{ width: '100%', fontSize: 12 }}
+              >
                 Reschedule Booking
               </button>
             </div>
@@ -914,42 +934,45 @@ export default function PortfolioPage() {
         </motion.div>
       </div>
 
-      {/* SIP Recommendations */}
+      {/* SIP Recommendations — Carousel Depth */}
       <motion.div {...an(11)}>
         <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
           <TrendingUp size={16} color="var(--pop)" /> Suggested Systematic Investment Allocation
-          <span style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 400 }}>— derived from your monthly savings</span>
+          <span style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 400 }}>— focus strategy selector</span>
         </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sipRecs.length}, 1fr)`, gap: 14 }}>
-          {sipRecs.map((sip, i) => (
-            <motion.div
+        <CarouselDepth
+          items={sipRecs}
+          ariaLabel="Systematic investment strategy depth carousel"
+          renderItem={(sip, isActive) => (
+            <div
               key={sip.fund}
-              className="panel panel-glow"
-              style={{ padding: 20, borderTop: `3px solid ${sip.color}` }}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 + i * 0.06, duration: 0.4 }}
+              className="panel"
+              style={{
+                padding: 22,
+                borderTop: `3px solid ${sip.color}`,
+                borderColor: isActive ? 'var(--border-hover)' : 'var(--border)',
+              }}
             >
               <div style={{
-                fontSize: 10, fontWeight: 700, color: sip.color, textTransform: 'uppercase',
+                fontSize: 11.5, fontWeight: 700, color: sip.color, textTransform: 'uppercase',
                 letterSpacing: 0.6, marginBottom: 8,
               }}>
                 {sip.category}
               </div>
-              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, lineHeight: 1.3 }}>{sip.fund}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 14, lineHeight: 1.3 }}>{sip.fund}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                 <div>
-                  <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 2 }}>Monthly SIP</div>
-                  <div style={{ fontSize: 20, fontWeight: 800, color: sip.color }}>{fmt(sip.sipAmount)}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 2 }}>Monthly SIP</div>
+                  <div className="tnum" style={{ fontSize: 20, fontWeight: 800, color: sip.color }}>{fmt(sip.sipAmount)}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 2 }}>Expected CAGR</div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#34d399' }}>{sip.expectedCAGR}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 2 }}>Expected CAGR</div>
+                  <div className="tnum" style={{ fontSize: 14, fontWeight: 700, color: '#34d399' }}>{sip.expectedCAGR}</div>
                 </div>
               </div>
-            </motion.div>
-          ))}
-        </div>
+            </div>
+          )}
+        />
       </motion.div>
 
       {/* Quantitative Wealth Simulations (Python NumPy / Pandas Engine) */}

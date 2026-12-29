@@ -29,6 +29,7 @@ import LegalPage from './pages/LegalPage';
 import NotFoundPage from './pages/NotFoundPage';
 import PrivacyConsentBanner from './components/PrivacyConsentBanner';
 import DocumentMeta from './components/DocumentMeta';
+import ToastStack from './components/motion/ToastStack';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useFinance();
@@ -100,6 +101,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <PrivacyConsentBanner />
+        <ToastStack />
       </BrowserRouter>
     </FinanceProvider>
   );

@@ -15,6 +15,7 @@ import {
 import OtpModal from '../components/OtpModal';
 import FinSightLogo from '../components/FinSightLogo';
 import InteractiveCard3D from '../components/3d/InteractiveCard3D';
+import TextDecode from '../components/motion/TextDecode';
 
 function GoogleIcon() {
   return (
@@ -368,7 +369,7 @@ export default function LoginPage() {
                 }}
               >
                 Personal Capital,{' '}
-                <span style={{ color: 'var(--text3)' }}>Measured.</span>
+                <TextDecode text="Measured." style={{ color: 'var(--text3)' }} />
               </h2>
             </div>
 

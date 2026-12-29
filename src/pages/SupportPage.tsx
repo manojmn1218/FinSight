@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { Mail, MessageCircle, Scale, Phone, CheckCircle2 } from 'lucide-react';
+import { Mail, MessageCircle, Scale, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageHero from '../components/PageHero';
+import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
+import AvatarFanOut from '../components/motion/AvatarFanOut';
+
+const SUPPORT_TEAM = [
+  { id: 'eng1', name: 'Rohan Desai', role: 'Security Engineer', initials: 'RD', accent: '#f97316' },
+  { id: 'eng2', name: 'Ananya Verma', role: 'Statement OCR', initials: 'AV', accent: '#0284c7' },
+  { id: 'eng3', name: 'Kabir Shah', role: 'Account Aggregator', initials: 'KS', accent: '#059669' },
+];
 
 export default function SupportPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -34,6 +42,13 @@ export default function SupportPage() {
       <div className="responsive-grid-sidebar" style={{ gap: 24, alignItems: 'start', maxWidth: 1120, margin: '0 auto' }}>
         {/* Contact Methods */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="panel" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)' }}>Active Response Team</div>
+              <div style={{ fontSize: 12, color: 'var(--text2)' }}>Hover to inspect on-call engineers</div>
+            </div>
+            <AvatarFanOut avatars={SUPPORT_TEAM} label="Support Engineers" />
+          </div>
           {contacts.map((c, i) => {
             const Icon = c.icon;
             const cardContent = (
@@ -84,8 +99,8 @@ export default function SupportPage() {
                 exit={{ opacity: 0 }}
                 style={{ textAlign: 'center', padding: '30px 10px' }}
               >
-                <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(52, 211, 153, 0.12)', color: 'var(--green)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                  <CheckCircle2 size={32} />
+                <div style={{ margin: '0 auto 16px' }}>
+                  <AnimatedCheckmark size={56} />
                 </div>
                 <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Ticket Created Successfully</h3>
                 <p style={{ fontSize: 14, color: 'var(--text2)', lineHeight: 1.6, maxWidth: 440, margin: '0 auto 18px' }}>

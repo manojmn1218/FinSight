@@ -11,6 +11,7 @@ import { Building2, Phone, Loader2, CheckCircle2, AlertCircle, Shield, X, Landma
 import { useFinance } from '../context/FinanceContext';
 import { createConsent, fetchBankData } from '../utils/setuApi';
 import type { BankDataResult } from '../utils/setuApi';
+import AnimatedCheckmark from './motion/AnimatedCheckmark';
 
 interface BankConnectProps {
   isOpen: boolean;
@@ -368,12 +369,8 @@ export default function BankConnect({ isOpen, onClose, onSuccess }: BankConnectP
               {step === 'success' && fetchResult && (
                 <motion.div key="success" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
                   <div style={{ textAlign: 'center', marginBottom: 20 }}>
-                    <div style={{
-                      width: 64, height: 64, borderRadius: '50%', margin: '0 auto 16px',
-                      background: 'rgba(52,211,153,0.1)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}>
-                      <CheckCircle2 size={32} color="#34d399" />
+                    <div style={{ margin: '0 auto 14px' }}>
+                      <AnimatedCheckmark size={58} />
                     </div>
                     <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>Data Retrieved Successfully!</h3>
                     <p style={{ fontSize: 13, color: 'var(--text2)' }}>

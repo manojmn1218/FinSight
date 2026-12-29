@@ -12,6 +12,9 @@ import FinancialCore3D from '../components/3d/FinancialCore3D';
 import HealthGauge3D from '../components/3d/HealthGauge3D';
 import PageHero from '../components/PageHero';
 import { formatCurrency } from '../utils/format';
+import OdometerNumber from '../components/motion/OdometerNumber';
+import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
+import { pushToast } from '../utils/toast';
 
 export default function DashboardPage() {
   const { data, setData, clearAllData } = useFinance();
@@ -38,6 +41,7 @@ export default function DashboardPage() {
       const res = await clearAllData();
       if (res.success) {
         setClearSuccess(true);
+        pushToast('Workspace Cleared', 'All transactions, goals, and balances reset.', 'info');
         setTimeout(() => {
           setShowClearModal(false);
           setClearSuccess(false);
@@ -194,7 +198,7 @@ export default function DashboardPage() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 8,
+                  gap: 10,
                   padding: '10px 14px',
                   borderRadius: 8,
                   background: 'rgba(52, 211, 153, 0.15)',
@@ -203,7 +207,7 @@ export default function DashboardPage() {
                   marginBottom: 16,
                 }}
               >
-                <CheckCircle2 size={16} />
+                <AnimatedCheckmark size={22} />
                 <span>All financial data successfully cleared!</span>
               </div>
             )}
@@ -511,7 +515,7 @@ export default function DashboardPage() {
                 {txnStats.isStatementBalance ? 'Closing Statement Liquidity' : 'Net Ledger Balance'}
               </div>
               <div className="type-monumental" style={{ color: 'var(--text)' }}>
-                {fmt(txnStats.currentBalance)}
+                <OdometerNumber value={fmt(txnStats.currentBalance)} />
               </div>
               <div style={{ display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--border)', maxWidth: 540 }}>
                 <div>
@@ -550,7 +554,9 @@ export default function DashboardPage() {
                   </span>
                 )}
               </div>
-              <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
+              <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>
+                <OdometerNumber value={s.value} />
+              </p>
             </div>
           ))}
         </div>
@@ -957,7 +963,7 @@ export default function DashboardPage() {
           <div className="swiss-hero-type-layer">
             <div className="type-overline" style={{ color: 'var(--text3)' }}>Configured Account Liquidity</div>
             <div className="type-monumental" style={{ color: 'var(--text)' }}>
-              {fmt(data.totalBalance)}
+              <OdometerNumber value={fmt(data.totalBalance)} />
             </div>
             <p className="type-body" style={{ maxWidth: 440 }}>
               Drop a bank statement PDF or sync your account now to uncover cash burn and runway splits.

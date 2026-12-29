@@ -17,6 +17,8 @@ import type { BankDataResult } from '../utils/setuApi';
 import { api, type AiParseResponse, type AiStatusResponse } from '../services/api';
 import { formatCurrency, getErrorMessage } from '../utils/format';
 import PageHero from '../components/PageHero';
+import SwipeableRow from '../components/motion/SwipeableRow';
+import { pushToast } from '../utils/toast';
 
 interface AiStagedTransaction {
   id: string;
@@ -1183,13 +1185,19 @@ export default function TransactionsPage() {
                 </button>
               </div>
             ) : (
-              paged.map(tx => {
-                const cfg = CATEGORY_CONFIG[tx.category] || CATEGORY_CONFIG['Other'];
-                const { title, subtitle } = formatTransactionDisplay(tx);
-                const isCredit = tx.amount > 0;
+              <AnimatePresence initial={false}>
+                {paged.map(tx => {
+                  const cfg = CATEGORY_CONFIG[tx.category] || CATEGORY_CONFIG['Other'];
+                  const { title, subtitle } = formatTransactionDisplay(tx);
+                  const isCredit = tx.amount > 0;
+                  const removeTx = () => {
+                    deleteTransaction(tx.id);
+                    pushToast('Entry Removed', `${title} collapsed from ledger.`, 'info');
+                  };
 
-                return (
-                  <div key={tx.id} className="tx-grid-row">
+                  return (
+                    <SwipeableRow key={tx.id} onDelete={removeTx} deleteLabel="Delete">
+                      <div className="tx-grid-row">
                     {/* Column 1: Date */}
                     <div className="tx-grid-col-date">
                       <span style={{ fontWeight: 650, fontSize: 13, color: 'var(--text)' }}>
@@ -1304,14 +1312,16 @@ export default function TransactionsPage() {
                       <button
                         className="tx-grid-del-btn"
                         title="Delete transaction"
-                        onClick={() => deleteTransaction(tx.id)}
+                        onClick={removeTx}
                       >
                         <Trash2 size={15} />
                       </button>
                     </div>
                   </div>
-                );
-              })
+                    </SwipeableRow>
+                  );
+                })}
+              </AnimatePresence>
             )}
           </div>
 

@@ -8,8 +8,6 @@ import {
   Trash2,
   FileSpreadsheet,
   Download,
-  CheckCircle2,
-  AlertCircle,
   Search,
   Sliders,
   Coins
@@ -19,6 +17,8 @@ import { CATEGORIES, CATEGORY_CONFIG, type Category, type Transaction } from '..
 import { api } from '../services/api';
 import { formatCurrency } from '../utils/format';
 import PageHero from '../components/PageHero';
+import SwipeableRow from '../components/motion/SwipeableRow';
+import { pushToast } from '../utils/toast';
 
 // Payment mode options
 const PAYMENT_MODES = ['UPI', 'Credit Card', 'Debit Card', 'Net Banking', 'Cash', 'Cheque'] as const;
@@ -77,12 +77,8 @@ export default function ManualEntryPage() {
   const fmt = (n: number) => formatCurrency(n, !!data.stealthMode);
   const [activeTab, setActiveTab] = useState<'transactions' | 'assets' | 'liabilities' | 'budgets' | 'presets'>('transactions');
 
-  // Notification toast state
-  const [toastMessage, setToastMessage] = useState<{ title: string; desc: string; type: 'success' | 'info' } | null>(null);
-
   const showToast = (title: string, desc: string, type: 'success' | 'info' = 'success') => {
-    setToastMessage({ title, desc, type });
-    setTimeout(() => setToastMessage(null), 3500);
+    pushToast(title, desc, type);
   };
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -455,39 +451,6 @@ export default function ManualEntryPage() {
 
   return (
     <div style={{ maxWidth: 1280, margin: '0 auto', paddingBottom: 60 }}>
-      {/* Toast notification banner */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            style={{
-              position: 'fixed',
-              top: 24,
-              right: 24,
-              zIndex: 9999,
-              background: toastMessage.type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 'rgba(59, 130, 246, 0.95)',
-              backdropFilter: 'blur(12px)',
-              color: '#ffffff',
-              padding: '14px 20px',
-              borderRadius: 14,
-              boxShadow: '0 12px 32px rgba(0,0,0,0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              minWidth: 300,
-            }}
-          >
-            {toastMessage.type === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
-            <div>
-              <p style={{ fontWeight: 700, fontSize: 14, margin: 0 }}>{toastMessage.title}</p>
-              <p style={{ fontSize: 12, margin: '2px 0 0 0', opacity: 0.9 }}>{toastMessage.desc}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Full-Bleed Manual Entry Hub Hero */}
       <PageHero
         variant="obsidian"
@@ -812,18 +775,20 @@ export default function ManualEntryPage() {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {manualTransactions.map(txn => {
-                  const isCredit = txn.amount >= 0;
-                  const cfg = CATEGORY_CONFIG[txn.category] || { icon: '📌', color: '#818cf8', bg: 'rgba(129,140,248,0.1)' };
-                  return (
-                    <motion.div
-                      key={txn.id}
-                      className="panel"
-                      style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      layout
-                    >
+                <AnimatePresence initial={false}>
+                  {manualTransactions.map(txn => {
+                    const isCredit = txn.amount >= 0;
+                    const cfg = CATEGORY_CONFIG[txn.category] || { icon: '📌', color: 'var(--pop)', bg: 'rgba(249,115,22,0.1)' };
+                    return (
+                      <SwipeableRow
+                        key={txn.id}
+                        onDelete={() => handleDeleteTxn(txn.id, txn.description)}
+                        deleteLabel="Delete"
+                      >
+                        <div
+                          className="panel"
+                          style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}
+                        >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                         <div
                           style={{
@@ -900,9 +865,11 @@ export default function ManualEntryPage() {
                           <Trash2 size={16} />
                         </button>
                       </div>
-                    </motion.div>
-                  );
-                })}
+                    </div>
+                      </SwipeableRow>
+                    );
+                  })}
+                </AnimatePresence>
               </div>
             )}
           </div>

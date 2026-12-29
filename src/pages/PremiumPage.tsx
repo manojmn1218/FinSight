@@ -5,6 +5,7 @@ import { useFinance } from '../context/FinanceContext';
 import { api } from '../services/api';
 import { launchRazorpayCheckout } from '../utils/razorpay';
 import PageHero from '../components/PageHero';
+import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
 
 // ─── Plan data ───
 const PLANS = [
@@ -677,19 +678,10 @@ function CheckoutModal({
             animate={{ opacity: 1, scale: 1 }}
             style={{ padding: '60px 40px', textAlign: 'center' }}
           >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', bounce: 0.5, delay: 0.1 }}
-              style={{
-                width: 80, height: 80, borderRadius: '50%', margin: '0 auto 24px',
-                background: 'rgba(52,211,153,0.15)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}
-            >
-              <CheckCircle2 size={40} color="#34d399" />
-            </motion.div>
-            <h3 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8 }}>Payment Successful! 🎉</h3>
+            <div style={{ margin: '0 auto 22px' }}>
+              <AnimatedCheckmark size={74} />
+            </div>
+            <h3 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8 }}>Payment Confirmed</h3>
             <p style={{ fontSize: 15, color: 'var(--text2)', marginBottom: 8 }}>
               Welcome to FinSight <span style={{ color: plan.color, fontWeight: 700 }}>{plan.name}</span>
             </p>

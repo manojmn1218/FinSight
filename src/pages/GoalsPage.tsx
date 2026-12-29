@@ -1,18 +1,25 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Target, Plus, Trash2, X, DollarSign, Lock } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { motion, AnimatePresence, Reorder } from 'framer-motion';
+import { Target, Plus, Trash2, X, DollarSign, Lock, GripVertical } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import type { FinancialGoal } from '../utils/types';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../utils/format';
 import PageHero from '../components/PageHero';
+import { pushToast } from '../utils/toast';
 
 const COLORS = ['#818cf8', '#f472b6', '#34d399', '#f0b429', '#60a5fa', '#c084fc', '#fb7185', '#38bdf8'];
 
 export default function GoalsPage() {
   const { data, addGoal, updateGoal, deleteGoal } = useFinance();
   const fmt = (n: number) => formatCurrency(n, !!data.stealthMode);
-  const goals = data.financialGoals || [];
+  const goals = useMemo(() => data.financialGoals || [], [data.financialGoals]);
+  const [customOrder, setCustomOrder] = useState<string[]>([]);
+  const orderedGoals = useMemo(() => {
+    if (customOrder.length === 0) return goals;
+    const rank = new Map(customOrder.map((id, idx) => [id, idx]));
+    return [...goals].sort((a, b) => (rank.get(a.id) ?? 9999) - (rank.get(b.id) ?? 9999));
+  }, [goals, customOrder]);
   const [currentTime] = useState(() => Date.now());
 
   const [showModal, setShowModal] = useState(false);
@@ -35,6 +42,7 @@ export default function GoalsPage() {
       createdAt: new Date().toISOString(),
     };
     addGoal(goal);
+    pushToast('Goal Created', `${goal.name} added to priority roadmap.`);
     setShowModal(false);
     setName(''); setTarget(''); setDeadline('');
   };
@@ -45,12 +53,11 @@ export default function GoalsPage() {
     const goal = goals.find(g => g.id === id);
     if (goal) {
       updateGoal(id, { currentAmount: goal.currentAmount + amt });
+      pushToast('Contribution Logged', `Added ${fmt(amt)} toward ${goal.name}.`);
     }
     setAddingTo(null);
     setAddAmount('');
   };
-
-  const an = (i: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.06, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } });
 
   return (
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -66,79 +73,112 @@ export default function GoalsPage() {
         }
       />
 
-      {/* Goals grid */}
-      {goals.length > 0 ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
-          {goals.map((g, i) => {
-            const pct = g.targetAmount > 0 ? Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100)) : 0;
-            const daysLeft = Math.max(0, Math.ceil((new Date(g.deadline).getTime() - currentTime) / (1000 * 60 * 60 * 24)));
-            const remaining = Math.max(0, g.targetAmount - g.currentAmount);
-            const monthsLeft = Math.max(1, Math.ceil(daysLeft / 30));
-            const monthlyNeeded = remaining > 0 ? Math.round(remaining / monthsLeft) : 0;
+      {/* Goals Drag-Priority Stack (Drag Lift + Delete Collapse) */}
+      {orderedGoals.length > 0 ? (
+        <Reorder.Group
+          axis="y"
+          values={orderedGoals}
+          onReorder={next => setCustomOrder(next.map(item => item.id))}
+          style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 16 }}
+        >
+          <AnimatePresence initial={false}>
+            {orderedGoals.map(g => {
+              const pct = g.targetAmount > 0 ? Math.min(100, Math.round((g.currentAmount / g.targetAmount) * 100)) : 0;
+              const daysLeft = Math.max(0, Math.ceil((new Date(g.deadline).getTime() - currentTime) / (1000 * 60 * 60 * 24)));
+              const remaining = Math.max(0, g.targetAmount - g.currentAmount);
+              const monthsLeft = Math.max(1, Math.ceil(daysLeft / 30));
+              const monthlyNeeded = remaining > 0 ? Math.round(remaining / monthsLeft) : 0;
 
-            return (
-              <motion.div key={g.id} className="panel" style={{ padding: 24, position: 'relative', overflow: 'visible' }} {...an(i)}>
-                {/* Delete button */}
-                <button className="btn-ghost" style={{ position: 'absolute', top: 16, right: 16, padding: 6, color: 'var(--text3)' }}
-                  onClick={() => deleteGoal(g.id)}>
-                  <Trash2 size={14} />
-                </button>
+              return (
+                <Reorder.Item
+                  key={g.id}
+                  value={g}
+                  whileDrag={{
+                    scale: 1.025,
+                    zIndex: 30,
+                    boxShadow: '0 28px 64px -12px rgba(2, 5, 16, 0.92), 0 8px 24px rgba(194, 65, 12, 0.28)',
+                  }}
+                  exit={{
+                    opacity: 0,
+                    height: 0,
+                    scaleY: 0.85,
+                    marginBottom: 0,
+                    overflow: 'hidden',
+                  }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="panel"
+                  style={{ padding: 24, position: 'relative', transformOrigin: 'top', cursor: 'grab' }}
+                >
+                  {/* Delete button */}
+                  <button
+                    className="btn-ghost"
+                    aria-label={`Delete goal ${g.name}`}
+                    style={{ position: 'absolute', top: 16, right: 16, padding: 6, color: 'var(--text3)' }}
+                    onClick={() => {
+                      deleteGoal(g.id);
+                      pushToast('Goal Deleted', `${g.name} folded from active roadmap.`, 'info');
+                    }}
+                  >
+                    <Trash2 size={14} />
+                  </button>
 
-                {/* Icon + title */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 14, background: `${g.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Target size={22} color={g.color} />
+                  {/* Grip + Icon + Title */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+                    <GripVertical size={18} color="var(--text3)" style={{ flexShrink: 0 }} />
+                    <div style={{ width: 44, height: 44, borderRadius: 14, background: `${g.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Target size={22} color={g.color} />
+                    </div>
+                    <div>
+                      <h3 style={{ fontSize: 16, fontWeight: 600 }}>{g.name}</h3>
+                      <p style={{ fontSize: 12, color: 'var(--text3)' }}>{daysLeft > 0 ? `${daysLeft} days remaining` : 'Deadline passed'}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 style={{ fontSize: 16, fontWeight: 600 }}>{g.name}</h3>
-                    <p style={{ fontSize: 12, color: 'var(--text3)' }}>{daysLeft > 0 ? `${daysLeft} days remaining` : 'Deadline passed'}</p>
+
+                  {/* Progress bar */}
+                  <div className="goal-progress-bar" style={{ marginBottom: 12 }}>
+                    <div className="goal-progress-fill" style={{ width: `${pct}%`, background: g.color }} />
                   </div>
-                </div>
 
-                {/* Progress bar */}
-                <div className="goal-progress-bar" style={{ marginBottom: 12 }}>
-                  <div className="goal-progress-fill" style={{ width: `${pct}%`, background: g.color }} />
-                </div>
-
-                {/* Stats row */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text2)', marginBottom: 16 }}>
-                  <span>{fmt(g.currentAmount)} <span style={{ color: 'var(--text3)' }}>of {fmt(g.targetAmount)}</span></span>
-                  <span style={{ fontWeight: 700, color: pct >= 100 ? 'var(--green)' : g.color }}>{pct}%</span>
-                </div>
-
-                {/* Monthly needed */}
-                {pct < 100 && monthlyNeeded > 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 16, padding: '8px 12px', background: 'var(--bg2)', borderRadius: 8 }}>
-                    Save <strong style={{ color: 'var(--text)' }}>{fmt(monthlyNeeded)}/month</strong> to reach your goal on time.
+                  {/* Stats row */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text2)', marginBottom: 16 }}>
+                    <span className="tnum">{fmt(g.currentAmount)} <span style={{ color: 'var(--text3)' }}>of {fmt(g.targetAmount)}</span></span>
+                    <span className="tnum" style={{ fontWeight: 700, color: pct >= 100 ? 'var(--green)' : g.color }}>{pct}%</span>
                   </div>
-                )}
 
-                {pct >= 100 ? (
-                  <div style={{ padding: '10px 16px', borderRadius: 10, background: 'rgba(52,211,153,0.1)', color: 'var(--green)', fontWeight: 600, fontSize: 13, textAlign: 'center' }}>
-                    🎉 Goal Achieved!
-                  </div>
-                ) : (
-                  <>
-                    {addingTo === g.id ? (
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <input type="number" placeholder="Amount" value={addAmount} onChange={e => setAddAmount(e.target.value)}
-                          className="input" style={{ flex: 1, padding: '8px 12px', fontSize: 13 }} autoFocus />
-                        <button className="btn-primary" style={{ padding: '8px 16px', fontSize: 12 }} onClick={() => contribute(g.id)}>Add</button>
-                        <button className="btn-ghost" style={{ padding: '8px' }} onClick={() => { setAddingTo(null); setAddAmount(''); }}>
-                          <X size={14} />
+                  {/* Monthly needed */}
+                  {pct < 100 && monthlyNeeded > 0 && (
+                    <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 16, padding: '8px 12px', background: 'var(--bg2)', borderRadius: 8 }}>
+                      Save <strong className="tnum" style={{ color: 'var(--text)' }}>{fmt(monthlyNeeded)}/month</strong> to reach your goal on time.
+                    </div>
+                  )}
+
+                  {pct >= 100 ? (
+                    <div style={{ padding: '10px 16px', borderRadius: 10, background: 'rgba(52,211,153,0.1)', color: 'var(--green)', fontWeight: 600, fontSize: 13, textAlign: 'center' }}>
+                      Goal Achieved
+                    </div>
+                  ) : (
+                    <>
+                      {addingTo === g.id ? (
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <input type="number" placeholder="Amount" value={addAmount} onChange={e => setAddAmount(e.target.value)}
+                            className="input" style={{ flex: 1, padding: '8px 12px', fontSize: 13 }} autoFocus />
+                          <button className="btn-primary" style={{ padding: '8px 16px', fontSize: 12 }} onClick={() => contribute(g.id)}>Add</button>
+                          <button className="btn-ghost" style={{ padding: '8px' }} onClick={() => { setAddingTo(null); setAddAmount(''); }}>
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <button className="btn-outline" style={{ width: '100%', fontSize: 13, padding: '10px 0' }} onClick={() => setAddingTo(g.id)}>
+                          <DollarSign size={14} /> Log Contribution
                         </button>
-                      </div>
-                    ) : (
-                      <button className="btn-outline" style={{ width: '100%', fontSize: 13, padding: '10px 0' }} onClick={() => setAddingTo(g.id)}>
-                        <DollarSign size={14} /> Log Contribution
-                      </button>
-                    )}
-                  </>
-                )}
-              </motion.div>
-            );
-          })}
-        </div>
+                      )}
+                    </>
+                  )}
+                </Reorder.Item>
+              );
+            })}
+          </AnimatePresence>
+        </Reorder.Group>
       ) : (
         <div className="panel" style={{ padding: '56px 32px', textAlign: 'center' }}>
           <Target size={44} color="var(--text3)" style={{ marginBottom: 16 }} />

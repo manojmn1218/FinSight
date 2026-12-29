@@ -8,9 +8,12 @@ import {
   FileSpreadsheet,
   Eye,
   EyeOff,
+  Sun,
+  Moon,
   Bot,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
+import { pushToast } from '../utils/toast';
 
 const DOCK_ROUTES = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -24,6 +27,9 @@ export default function LiquidGlassDock() {
   const location = useLocation();
   const { data, setData } = useFinance();
   const [chatOpen, setChatOpen] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+  );
 
   useEffect(() => {
     const onChatState = (e: Event) => {
@@ -38,6 +44,46 @@ export default function LiquidGlassDock() {
 
   const toggleChatbot = () => {
     window.dispatchEvent(new CustomEvent('finsight:toggle-chatbot'));
+  };
+
+  const triggerThemeWipe = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next: 'dark' | 'light' = theme === 'dark' ? 'light' : 'dark';
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX || rect.left + rect.width / 2;
+    const y = e.clientY || rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const applyTheme = () => {
+      document.documentElement.setAttribute('data-theme', next);
+      document.body.classList.toggle('light', next === 'light');
+      localStorage.setItem('finsight_theme', next);
+      setTheme(next);
+    };
+
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+
+    if (
+      typeof docWithVT.startViewTransition === 'function' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      document.documentElement.style.setProperty('--wipe-x', `${x}px`);
+      document.documentElement.style.setProperty('--wipe-y', `${y}px`);
+      document.documentElement.style.setProperty('--wipe-r', `${radius}px`);
+      docWithVT.startViewTransition(applyTheme);
+    } else {
+      applyTheme();
+    }
+
+    pushToast(
+      next === 'light' ? 'Light Slate Surface' : 'Obsidian Dark Mode',
+      `Workspace switched to ${next === 'light' ? 'Swiss Slate Light' : 'Obsidian Dark'}.`,
+      'info'
+    );
   };
 
   return (
@@ -70,6 +116,17 @@ export default function LiquidGlassDock() {
       >
         {data.stealthMode ? <EyeOff size={18} /> : <Eye size={18} />}
         <span className="dock-tooltip">{data.stealthMode ? 'Unmask' : 'Stealth'}</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={triggerThemeWipe}
+        className="dock-item"
+        aria-label={theme === 'dark' ? 'Switch to light slate theme' : 'Switch to dark obsidian theme'}
+        aria-pressed={theme === 'light'}
+      >
+        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        <span className="dock-tooltip">{theme === 'dark' ? 'Light Ink' : 'Obsidian'}</span>
       </button>
 
       <button
