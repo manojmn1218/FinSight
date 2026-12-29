@@ -121,7 +121,7 @@ FinSight automatically digests bank statements across formats (**PDF**, **CSV**,
 
 ```
                                 ┌───────────────────────────────────────────────┐
-                                │          FinSight React Client (Port 5173)     │
+                                │          FinSight React Client (Port 5173)    │
                                 │                                               │
                                 │   Dashboard · Analytics · Portfolio · Goals   │
                                 │   WealthSimulations · Chatbot · Admin Portal  │
