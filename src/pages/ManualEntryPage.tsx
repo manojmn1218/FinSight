@@ -12,8 +12,7 @@ import {
   AlertCircle,
   Search,
   Sliders,
-  Coins,
-  Sparkles
+  Coins
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { CATEGORIES, CATEGORY_CONFIG, type Category, type Transaction } from '../utils/types';
@@ -146,7 +145,7 @@ export default function ManualEntryPage() {
 
     const finalAmount = txnType === 'credit' ? Math.abs(val) : -Math.abs(val);
     const fullDesc = txnBank.trim()
-      ? `${txnDesc.trim()} [${txnPaymentMode} • ${txnBank.trim()}]`
+      ? `${txnDesc.trim()} [${txnPaymentMode} / ${txnBank.trim()}]`
       : txnRef.trim()
       ? `${txnDesc.trim()} (Ref: ${txnRef.trim()})`
       : txnDesc.trim();
@@ -404,8 +403,8 @@ export default function ManualEntryPage() {
   // TAB 5: 1-CLICK QUICK PRESETS
   // ═══════════════════════════════════════════════════════════════════════════
   const QUICK_PRESETS = [
-    { title: 'Monthly Salary Credit', amount: 75000, type: 'credit' as const, category: 'Salary' as Category, desc: 'Monthly Salary Credit [Net Banking • HDFC]' },
-    { title: 'Apartment House Rent', amount: 24000, type: 'debit' as const, category: 'Rent' as Category, desc: 'Apartment Monthly Rent [UPI • Landlord]' },
+    { title: 'Monthly Salary Credit', amount: 75000, type: 'credit' as const, category: 'Salary' as Category, desc: 'Monthly Salary Credit [Net Banking / HDFC]' },
+    { title: 'Apartment House Rent', amount: 24000, type: 'debit' as const, category: 'Rent' as Category, desc: 'Apartment Monthly Rent [UPI / Landlord]' },
     { title: 'Weekly Supermarket Grocery', amount: 4200, type: 'debit' as const, category: 'Food & Dining' as Category, desc: 'Supermarket Provisions & Essentials [Credit Card]' },
     { title: 'Electricity & Utility Bill', amount: 1850, type: 'debit' as const, category: 'Utilities' as Category, desc: 'Electricity Board Online Payment [UPI]' },
     { title: 'Broadband Internet Fiber', amount: 999, type: 'debit' as const, category: 'Utilities' as Category, desc: 'High-Speed Fiber Broadband Bill [UPI]' },
@@ -491,67 +490,46 @@ export default function ManualEntryPage() {
 
       {/* Full-Bleed Manual Entry Hub Hero */}
       <PageHero
-        variant="editorial"
-        eyebrow={<><FileSpreadsheet size={12} /><span>Granular Data Entry</span></>}
+        variant="obsidian"
         title="Manual Entry Hub"
-        subtitle="Record detailed transactions, track physical and unlinked assets, manage debt & EMI commitments, and calibrate monthly category budget allocations."
+        subtitle="Record detailed transactions, track physical and unlinked assets, manage debt and EMI commitments, and calibrate monthly category budget allocations."
         actions={
           <button onClick={exportManualCsv} className="btn-outline" style={{ padding: '10px 20px', fontSize: 13 }}>
             <Download size={15} /> Export CSV
           </button>
         }
       >
-        {/* 8pt Metrics Row inside Hero */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span className="type-overline">Manual Records</span>
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(234, 88, 12, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)' }}>
-                <FileSpreadsheet size={16} />
-              </div>
-            </div>
-            <p className="type-h2 tnum" style={{ margin: 0 }}>{allManualTxns.length}</p>
-            <p className="type-caption" style={{ marginTop: 4 }}>Total manual ledger entries</p>
-          </motion.div>
+        {/* 8pt Open Hairline KPI Strip */}
+        <div className="kpi-strip">
+          <div className="kpi-cell">
+            <span className="type-overline">Manual Records</span>
+            <p className="type-h2 tnum" style={{ margin: '4px 0 0' }}>{allManualTxns.length}</p>
+            <p className="type-caption" style={{ marginTop: 2 }}>Total manual ledger entries</p>
+          </div>
 
-          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span className="type-overline">Manual Inflow</span>
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(21, 128, 61, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--green)' }}>
-                <ArrowDownLeft size={16} />
-              </div>
-            </div>
-            <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: 0 }}>
+          <div className="kpi-cell">
+            <span className="type-overline">Manual Inflow</span>
+            <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: '4px 0 0' }}>
               +{fmt(totalManualInflow)}
             </p>
-            <p className="type-caption" style={{ marginTop: 4 }}>Recorded earnings & credits</p>
-          </motion.div>
+            <p className="type-caption" style={{ marginTop: 2 }}>Recorded earnings & credits</p>
+          </div>
 
-          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span className="type-overline">Manual Outflow</span>
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(220, 38, 38, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--red)' }}>
-                <ArrowUpRight size={16} />
-              </div>
-            </div>
-            <p className="type-h2 tnum" style={{ color: 'var(--red)', margin: 0 }}>
+          <div className="kpi-cell">
+            <span className="type-overline">Manual Outflow</span>
+            <p className="type-h2 tnum" style={{ color: 'var(--red)', margin: '4px 0 0' }}>
               -{fmt(totalManualOutflow)}
             </p>
-            <p className="type-caption" style={{ marginTop: 4 }}>Recorded expenses & debits</p>
-          </motion.div>
+            <p className="type-caption" style={{ marginTop: 2 }}>Recorded expenses & debits</p>
+          </div>
 
-          <motion.div className="glass-layer-2" style={{ padding: '16px 24px' }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span className="type-overline">Offline Assets Tracked</span>
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(180, 83, 9, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--amber)' }}>
-                <Coins size={16} />
-              </div>
-            </div>
-            <p className="type-h2 tnum" style={{ color: 'var(--amber)', margin: 0 }}>
+          <div className="kpi-cell">
+            <span className="type-overline">Offline Assets Tracked</span>
+            <p className="type-h2 tnum" style={{ color: 'var(--amber)', margin: '4px 0 0' }}>
               {fmt(totalAssetValue)}
             </p>
-            <p className="type-caption" style={{ marginTop: 4 }}>{manualAssets.length} asset holdings logged</p>
-          </motion.div>
+            <p className="type-caption" style={{ marginTop: 2 }}>{manualAssets.length} asset holdings logged</p>
+          </div>
         </div>
       </PageHero>
 
@@ -563,7 +541,7 @@ export default function ManualEntryPage() {
             { id: 'assets', label: 'Assets & Investments', icon: Coins, count: manualAssets.length },
             { id: 'liabilities', label: 'Liabilities & EMIs', icon: Landmark, count: manualLiabilities.length },
             { id: 'budgets', label: 'Category Budgets', icon: Sliders },
-            { id: 'presets', label: '1-Click Presets', icon: Sparkles },
+            { id: 'presets', label: '1-Click Presets', icon: Sliders },
           ] satisfies Array<{ id: typeof activeTab; label: string; icon: React.ElementType; count?: number }>
         ).map(tab => {
           const Icon = tab.icon;
@@ -866,9 +844,8 @@ export default function ManualEntryPage() {
                           <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--text)', margin: '0 0 3px 0' }}>
                             {txn.description}
                           </p>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text3)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: 'var(--text3)' }}>
                             <span>{txn.date}</span>
-                            <span>•</span>
                             <span style={{ color: cfg.color, fontWeight: 500 }}>{txn.category}</span>
                             {txn.source === 'manual' && (
                               <span
@@ -1331,7 +1308,7 @@ export default function ManualEntryPage() {
                             </span>
                           </div>
                           <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0 }}>
-                            {liab.lender} • {liab.interestRate}% p.a. • EMI due on {liab.dueDay}th of month
+                            {liab.lender} ({liab.interestRate}% p.a., EMI due on {liab.dueDay}th of month)
                           </p>
                         </div>
 
@@ -1460,7 +1437,7 @@ export default function ManualEntryPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div className="panel" style={{ padding: '24px 28px', background: 'var(--grad-subtle)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <Sparkles size={20} color="var(--purple)" />
+              <Sliders size={20} color="var(--purple)" />
               <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Rapid Financial Entry Templates</h3>
             </div>
             <p style={{ fontSize: 13, color: 'var(--text2)', maxWidth: 650, margin: 0 }}>

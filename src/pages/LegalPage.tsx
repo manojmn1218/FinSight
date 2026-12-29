@@ -403,7 +403,7 @@ export default function LegalPage() {
                 <h3 style={{ fontSize: 16, fontWeight: 700, marginTop: 20, marginBottom: 10 }}>2. Physical Postal Location</h3>
                 <p style={{ fontSize: 13, color: 'var(--text2)', marginBottom: 14 }}>
                   As required by 15 U.S.C. § 7704(a)(5)(A), our physical address is published in every email footer:<br />
-                  <strong style={{ color: 'var(--text)' }}>FinSight Technologies Inc. • 548 Market St, Suite 300, San Francisco, CA 94104, USA</strong>
+                  <strong style={{ color: 'var(--text)' }}>FinSight Technologies Inc., 548 Market St, Suite 300, San Francisco, CA 94104, USA</strong>
                 </p>
 
                 <h3 style={{ fontSize: 16, fontWeight: 700, marginTop: 20, marginBottom: 10 }}>3. Instant Unsubscribe &amp; Opt-Out Mechanism</h3>

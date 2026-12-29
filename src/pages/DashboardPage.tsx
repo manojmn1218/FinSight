@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { Wallet, CreditCard, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Compass, FolderCheck, Edit2, Upload, ArrowRight, RefreshCw, AlertTriangle, CheckCircle2, Calendar, Landmark, Lock, Trash2, BarChart3, Activity } from 'lucide-react';
+import { Wallet, CreditCard, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Compass, FolderCheck, Edit2, Upload, RefreshCw, AlertTriangle, CheckCircle2, Landmark, Lock, Trash2, BarChart3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useFinance } from '../context/FinanceContext';
@@ -10,7 +10,6 @@ import { computeMonthSummaries, detectRecurringGrouped } from '../utils/transact
 import type { Transaction, Category } from '../utils/types';
 import InteractiveCard3D from '../components/3d/InteractiveCard3D';
 import FinancialCore3D from '../components/3d/FinancialCore3D';
-import Tilt3DCard from '../components/3d/Tilt3DCard';
 import HealthGauge3D from '../components/3d/HealthGauge3D';
 import PageHero from '../components/PageHero';
 import { formatCurrency } from '../utils/format';
@@ -428,8 +427,6 @@ export default function DashboardPage() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
-  const an = (i: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } });
-
   const tooltipStyle = { background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 13, color: 'var(--text)', boxShadow: 'var(--shadow)' };
 
   // ═══════════════════════════════════════════════
@@ -439,8 +436,8 @@ export default function DashboardPage() {
     const stats = [
       {
         label: 'Total Income', value: fmt(txnStats.totalIncome), icon: TrendingUp,
-        clr: 'var(--green)', bg: 'rgba(21,128,61,0.1)',
-        badge: `${txnStats.savingsRate}% saved`, badgeBg: 'rgba(21,128,61,0.1)', badgeClr: 'var(--green)',
+        clr: 'var(--green)', bg: 'rgba(52,211,153,0.14)',
+        badge: `${txnStats.savingsRate}% saved`, badgeBg: 'rgba(52,211,153,0.14)', badgeClr: 'var(--green)',
         badgeIcon: ArrowUpRight,
       },
       {
@@ -453,16 +450,16 @@ export default function DashboardPage() {
         label: 'Net Cash Flow', value: fmt(txnStats.netCashFlow),
         icon: txnStats.netCashFlow >= 0 ? TrendingUp : TrendingDown,
         clr: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)',
-        bg: txnStats.netCashFlow >= 0 ? 'rgba(21,128,61,0.1)' : 'rgba(220,38,38,0.1)',
+        bg: txnStats.netCashFlow >= 0 ? 'rgba(52,211,153,0.14)' : 'rgba(248,113,113,0.14)',
         badge: txnStats.netCashFlow >= 0 ? 'Surplus' : 'Deficit',
-        badgeBg: txnStats.netCashFlow >= 0 ? 'rgba(21,128,61,0.1)' : 'rgba(220,38,38,0.1)',
+        badgeBg: txnStats.netCashFlow >= 0 ? 'rgba(52,211,153,0.14)' : 'rgba(248,113,113,0.14)',
         badgeClr: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)',
       },
       {
         label: 'Current Balance', value: fmt(txnStats.currentBalance), icon: Wallet,
         clr: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.1)',
         badge: txnStats.isStatementBalance ? 'Statement Balance' : `${txnStats.txnCount} txns`,
-        badgeBg: txnStats.isStatementBalance ? 'rgba(21,128,61,0.1)' : 'var(--bg2)',
+        badgeBg: txnStats.isStatementBalance ? 'rgba(52,211,153,0.14)' : 'var(--bg2)',
         badgeClr: txnStats.isStatementBalance ? 'var(--green)' : 'var(--text2)',
       },
     ];
@@ -475,15 +472,9 @@ export default function DashboardPage() {
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {/* Full-Bleed Obsidian Command Hero (8pt Grid • Layered Glass • Ambient Light) */}
+        {/* Full-Bleed Obsidian Command Hero */}
         <PageHero
           variant="obsidian"
-          eyebrow={
-            <>
-              <Calendar size={12} />
-              <span>{dateRange} · {txnStats.txnCount} transactions analyzed</span>
-            </>
-          }
           title={
             <>
               {greeting}, <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{data.userName || 'there'}</span>
@@ -491,7 +482,7 @@ export default function DashboardPage() {
           }
           subtitle={
             <>
-              Live balance standing at <strong className="tnum" style={{ color: '#FAF8F5' }}>{fmt(txnStats.currentBalance)}</strong> across {txnStats.categoryBreakdown.length} active spending categories.
+              Live balance standing at <strong className="tnum" style={{ color: 'var(--text)' }}>{fmt(txnStats.currentBalance)}</strong> across {txnStats.categoryBreakdown.length} active spending categories ({dateRange}, {txnStats.txnCount} transactions).
             </>
           }
           actions={
@@ -545,44 +536,28 @@ export default function DashboardPage() {
               }}
             >
               <div style={{ flex: 1, zIndex: 2 }}>
-                <div
-                  className="type-overline"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '4px 12px',
-                    borderRadius: 999,
-                    background: 'rgba(255, 107, 53, 0.16)',
-                    border: '1px solid rgba(255, 107, 53, 0.3)',
-                    color: '#ff966b',
-                    marginBottom: 12,
-                  }}
-                >
-                  <Activity size={12} /> 3D Wealth Intelligence
-                </div>
-                <h2 className="type-h2" style={{ color: '#FAF8F5', marginBottom: 8 }}>
-                  Real-Time Financial Core
+                <h2 className="type-h2" style={{ color: 'var(--text)', marginBottom: 8 }}>
+                  Live Financial Core
                 </h2>
-                <p style={{ fontSize: 13.5, color: 'rgba(250, 248, 245, 0.72)', lineHeight: 1.55, maxWidth: 400, marginBottom: 16 }}>
+                <p className="type-body" style={{ maxWidth: 400, marginBottom: 20 }}>
                   Synthesized across {txnStats.txnCount} transactions in {txnStats.categoryBreakdown.length} spending categories with {txnStats.savingsRate}% capital retention.
                 </p>
                 <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
                   <div>
-                    <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.56)', display: 'block', marginBottom: 2 }}>Daily Burn</span>
-                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: '#FAF8F5' }}>{fmt(txnStats.avgDailySpending)}/day</span>
+                    <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Daily Burn</span>
+                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}/day</span>
                   </div>
-                  <div style={{ width: 1, height: 24, background: 'rgba(255, 255, 255, 0.14)' }} />
+                  <div style={{ width: 1, height: 24, background: 'var(--border)' }} />
                   <div>
-                    <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.56)', display: 'block', marginBottom: 2 }}>Net Cash Flow</span>
-                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: txnStats.netCashFlow >= 0 ? '#6ee7b7' : '#fca5a5' }}>
+                    <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Net Cash Flow</span>
+                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>
                       {fmt(txnStats.netCashFlow)}
                     </span>
                   </div>
-                  <div style={{ width: 1, height: 24, background: 'rgba(255, 255, 255, 0.14)' }} />
+                  <div style={{ width: 1, height: 24, background: 'var(--border)' }} />
                   <div>
-                    <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.56)', display: 'block', marginBottom: 2 }}>Capital Saved</span>
-                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: '#6ee7b7' }}>{txnStats.savingsRate}%</span>
+                    <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Capital Saved</span>
+                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--green)' }}>{txnStats.savingsRate}%</span>
                   </div>
                 </div>
               </div>
@@ -595,34 +570,27 @@ export default function DashboardPage() {
           </div>
         </PageHero>
 
-        {/* Level 2: 8pt KPI Cards with 3D Tilt & Tabular Numerals */}
-        <div className="responsive-grid-4" style={{ gap: 16 }}>
-          {stats.map((s, i) => (
-            <motion.div key={s.label} {...an(i + 2)}>
-              <Tilt3DCard glowColor={s.clr} maxTilt={7} style={{ height: '100%' }}>
-                <div className="panel panel-glow" style={{ padding: 24, height: '100%', margin: 0 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                    <div style={{ width: 40, height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.bg, color: s.clr }}>
-                      <s.icon size={20} />
-                    </div>
-                    {s.badge && (
-                      <span className="badge" style={{ background: s.badgeBg, color: s.badgeClr }}>
-                        {s.badgeIcon && <s.badgeIcon size={11} />}{s.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="type-overline" style={{ marginBottom: 4 }}>{s.label}</p>
-                  <p className="type-h2 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
-                </div>
-              </Tilt3DCard>
-            </motion.div>
+        {/* Level 2: Open Hairline KPI Strip (Breaks repetitive boxed card layout) */}
+        <div className="kpi-strip">
+          {stats.map(s => (
+            <div key={s.label} className="kpi-cell">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span className="type-overline">{s.label}</span>
+                {s.badge && (
+                  <span className="badge" style={{ background: s.badgeBg, color: s.badgeClr }}>
+                    {s.badgeIcon && <s.badgeIcon size={11} />}{s.badge}
+                  </span>
+                )}
+              </div>
+              <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
+            </div>
           ))}
         </div>
 
         {/* Income vs Expenses Bar + Budget Health Score */}
         <div className="responsive-grid-2-1">
           {/* Spending Progress */}
-          <motion.div className="panel" style={{ padding: 22 }} {...an(6)}>
+          <div className="panel" style={{ padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600 }}>
                 <BarChart3 size={16} color="var(--purple)" /> Income vs Expenses
@@ -654,10 +622,10 @@ export default function DashboardPage() {
               <span>Saved: <strong style={{ color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>{fmt(txnStats.netCashFlow)}</strong></span>
               <span>Avg daily: <strong style={{ color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}</strong></span>
             </div>
-          </motion.div>
+          </div>
 
           {/* 3D Health Score Gauge */}
-          <motion.div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minWidth: 200, position: 'relative', overflow: 'hidden' }} {...an(6)}>
+          <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minWidth: 200, position: 'relative', overflow: 'hidden' }}>
             {data.currentPlan === 'Basic' ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 10, textAlign: 'center', padding: '10px 0' }}>
                 <Lock size={20} color="var(--purple)" />
@@ -673,13 +641,13 @@ export default function DashboardPage() {
                 </p>
               </>
             )}
-          </motion.div>
+          </div>
         </div>
 
         {/* Charts Row */}
         <div className="responsive-grid-3-2">
           {/* Monthly Bar Chart */}
-          <motion.div className="panel" style={{ padding: 20 }} {...an(6)}>
+          <div className="panel" style={{ padding: 20 }}>
             <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Monthly Trend</h3>
             <div style={{ width: '100%', height: 280, minWidth: 0 }}>
               <ResponsiveContainer width="100%" height={280} minWidth={0}>
@@ -693,10 +661,10 @@ export default function DashboardPage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </motion.div>
+          </div>
 
           {/* Category Pie Chart */}
-          <motion.div className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column' }} {...an(7)}>
+          <div className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column' }}>
             <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Expense Breakdown</h3>
             {txnStats.categoryBreakdown.length > 0 ? (
               <>
@@ -735,12 +703,12 @@ export default function DashboardPage() {
                 <p>No expense transactions found.</p>
               </div>
             )}
-          </motion.div>
+          </div>
         </div>
 
         {/* Net Savings Trend */}
         {txnStats.monthlyData.length > 1 && (
-          <motion.div className="panel" style={{ padding: 20 }} {...an(8)}>
+          <div className="panel" style={{ padding: 20 }}>
             <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Net Savings Trend</h3>
             <div style={{ width: '100%', height: 200, minWidth: 0 }}>
               <ResponsiveContainer width="100%" height={200} minWidth={0}>
@@ -759,21 +727,21 @@ export default function DashboardPage() {
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-          </motion.div>
+          </div>
         )}
 
-        {/* AI Insight */}
+        {/* AI Insight (Clean Architectural Band — No Colored Left Stripe) */}
         {data.currentPlan === 'Basic' ? (
-          <motion.div className="panel" style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '16px 20px', borderLeft: '3px solid var(--pop)' }} {...an(9)}>
+          <div className="glass-layer-1" style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '16px 24px' }}>
             <Lock size={18} color="var(--pop)" style={{ flexShrink: 0 }} />
             <div style={{ flex: 1 }}>
               <h4 style={{ fontSize: 13, fontWeight: 600, color: 'var(--pop)', marginBottom: 2 }}>Spending Intelligence</h4>
               <p style={{ fontSize: 13, color: 'var(--text2)' }}>Get automated spending insights and anomaly detection with the Pro plan.</p>
             </div>
             <Link to="/premium" className="btn-primary" style={{ padding: '6px 14px', fontSize: 12 }}>Unlock</Link>
-          </motion.div>
+          </div>
         ) : (
-          <motion.div className="panel" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', padding: '16px 20px', borderLeft: '3px solid var(--pop)' }} {...an(9)}>
+          <div className="glass-layer-1" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', padding: '16px 24px' }}>
             <Compass size={18} color="var(--pop)" style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
               <h4 style={{ fontSize: 13, fontWeight: 600, marginBottom: 4, color: 'var(--text)' }}>Spending Intelligence</h4>
@@ -782,21 +750,21 @@ export default function DashboardPage() {
                   const topCat = txnStats.categoryBreakdown[0];
                   const spendPct = txnStats.totalIncome > 0 ? Math.round((txnStats.totalExpenses / txnStats.totalIncome) * 100) : 0;
                   if (spendPct > 90)
-                    return `⚠️ You're spending ${spendPct}% of your income. ${topCat ? `Biggest: ${topCat.name} (${fmt(topCat.value)}). ` : ''}Reduce discretionary spending to build an emergency fund.`;
+                    return `You're spending ${spendPct}% of your income. ${topCat ? `Biggest: ${topCat.name} (${fmt(topCat.value)}). ` : ''}Reduce discretionary spending to build an emergency fund.`;
                   if (spendPct > 70)
                     return `You're spending ${spendPct}% of your income. ${topCat ? `${topCat.name} leads at ${fmt(topCat.value)}. ` : ''}Aim to bring spending below 70% for a healthy savings buffer.`;
-                  return `Great job! Saving ${txnStats.savingsRate}% of income (${fmt(txnStats.netCashFlow)} net). ${topCat ? `Top spend: ${topCat.name} at ${fmt(topCat.value)}. ` : ''}Avg daily: ${fmt(txnStats.avgDailySpending)}.`;
+                  return `Saving ${txnStats.savingsRate}% of income (${fmt(txnStats.netCashFlow)} net). ${topCat ? `Top spend: ${topCat.name} at ${fmt(topCat.value)}. ` : ''}Avg daily: ${fmt(txnStats.avgDailySpending)}.`;
                 })()}
               </p>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Recurring Payment Alerts */}
         {recurringGroups.length > 0 && (
-          <motion.div className="panel" style={{ padding: 20, position: 'relative', overflow: 'hidden' }} {...an(10)}>
+          <div className="panel" style={{ padding: 24, position: 'relative', overflow: 'hidden' }}>
             {data.currentPlan === 'Basic' && (
-              <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+              <div style={{ position: 'absolute', inset: 0, background: 'rgba(9, 11, 16, 0.88)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
                 <Lock size={24} color="var(--pop)" />
                 <h4 className="type-h3">Smart Recurring Payment Detection</h4>
                 <p className="type-body" style={{ maxWidth: 320 }}>Available on Pro: track recurring subscriptions, get price change alerts, and estimate yearly recurring costs.</p>
@@ -808,13 +776,13 @@ export default function DashboardPage() {
                 <RefreshCw size={16} color="var(--purple)" /> Recurring Payments
                 <span className="notif-badge" style={{ marginLeft: 4 }}>{recurringGroups.length}</span>
               </h3>
-              <Link to="/analytics" className="btn-ghost" style={{ fontSize: 12, padding: '4px 10px' }}>Details <ArrowRight size={12} /></Link>
+              <Link to="/analytics" className="btn-ghost" style={{ fontSize: 12, padding: '4px 10px' }}>Details</Link>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               {recurringGroups.slice(0, 5).map((rg, i) => {
                 const cfg = CATEGORY_CONFIG[rg.category];
                 return (
-                  <div key={i} className={`alert-card ${rg.isHighCost ? 'alert-card--warning' : 'alert-card--info'}`}>
+                  <div key={i} className="alert-card">
                     <span style={{ fontSize: 18, marginTop: 2 }}>{cfg?.icon || '📌'}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -831,7 +799,7 @@ export default function DashboardPage() {
                         )}
                       </div>
                       <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text3)' }}>
-                        <span>{rg.frequency} · {rg.occurrences}x detected</span>
+                        <span>{rg.frequency} ({rg.occurrences}x detected)</span>
                         <span>{rg.category}</span>
                       </div>
                     </div>
@@ -844,16 +812,16 @@ export default function DashboardPage() {
               })}
               {recurringGroups.length > 5 && (
                 <Link to="/analytics" style={{ fontSize: 12, color: 'var(--purple)', textAlign: 'center', padding: 8 }}>
-                  View all {recurringGroups.length} recurring payments →
+                  View all {recurringGroups.length} recurring payments
                 </Link>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Top Expenses + Recent Transactions */}
         <div className="responsive-grid-2">
-          <motion.div className="panel" style={{ padding: 20 }} {...an(11)}>
+          <div className="panel" style={{ padding: 24 }}>
             <h3 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, marginBottom: 16 }}>
               <TrendingDown size={16} color="var(--pink)" /> Top Expenses
             </h3>
@@ -861,13 +829,13 @@ export default function DashboardPage() {
               {txnStats.topExpenses.map((tx, i) => {
                 const cfg = CATEGORY_CONFIG[tx.category];
                 return (
-                  <div key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < txnStats.topExpenses.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                  <div key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: i < txnStats.topExpenses.length - 1 ? '1px solid var(--border)' : 'none' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <CategoryIcon category={tx.category} size={16} color={cfg?.color} />
                       <div>
                         <div style={{ fontSize: 13, fontWeight: 500, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.description}</div>
                         <div style={{ fontSize: 11, color: 'var(--text3)' }}>
-                          {new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} · {tx.category}
+                          {new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} — {tx.category}
                         </div>
                       </div>
                     </div>
@@ -878,12 +846,12 @@ export default function DashboardPage() {
                 );
               })}
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div className="panel" style={{ padding: 20 }} {...an(12)}>
+          <div className="panel" style={{ padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h3 style={{ fontSize: 15, fontWeight: 600 }}>Recent Transactions</h3>
-              <Link to="/transactions" className="btn-ghost" style={{ fontSize: 12, padding: '4px 10px' }}>View All <ArrowRight size={12} /></Link>
+              <Link to="/transactions" className="btn-ghost" style={{ fontSize: 12, padding: '4px 10px' }}>View All</Link>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
               {txns.slice(-5).reverse().map((tx, i) => {
@@ -904,14 +872,14 @@ export default function DashboardPage() {
                 );
               })}
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Monthly Summary Table */}
         {monthlySummaries.length > 0 && (
-          <motion.div className="panel" style={{ padding: 0, overflow: 'hidden' }} {...an(13)}>
+          <div className="panel" style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--border)' }}>
-              <h3 style={{ fontSize: 15, fontWeight: 600 }}>📅 Monthly Summary</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 600 }}>Monthly Summary</h3>
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table className="summary-table">
@@ -961,7 +929,7 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </div>
-          </motion.div>
+          </div>
         )}
         {renderClearModal()}
       </div>
@@ -976,9 +944,9 @@ export default function DashboardPage() {
 
   const fallbackStats = [
     { label: 'Total Balance', value: fmt(data.totalBalance), icon: Wallet, clr: 'var(--pop)', bg: 'rgba(234, 88, 12, 0.1)' },
-    { label: 'Monthly Income', value: fmt(data.monthlyIncome), icon: TrendingUp, clr: 'var(--green)', bg: 'rgba(21,128,61,0.1)', badge: 'Income', badgeBg: 'rgba(21,128,61,0.1)', badgeClr: 'var(--green)' },
-    { label: 'Total Expenses', value: fmt(totalExpensesFallback), icon: CreditCard, clr: 'var(--pink)', bg: 'rgba(190,24,93,0.1)', badge: `${usedPct}%`, badgeBg: 'rgba(190,24,93,0.1)', badgeClr: 'var(--pink)' },
-    { label: 'Savings Target', value: fmt(savingsAmountFallback), icon: TrendingUp, clr: 'var(--green)', bg: 'rgba(21,128,61,0.1)', badge: `${data.savingsPercent}%`, badgeBg: 'rgba(21,128,61,0.1)', badgeClr: 'var(--green)' },
+    { label: 'Monthly Income', value: fmt(data.monthlyIncome), icon: TrendingUp, clr: 'var(--green)', bg: 'rgba(52,211,153,0.14)', badge: 'Income', badgeBg: 'rgba(52,211,153,0.14)', badgeClr: 'var(--green)' },
+    { label: 'Total Expenses', value: fmt(totalExpensesFallback), icon: CreditCard, clr: 'var(--pink)', bg: 'rgba(251,113,133,0.14)', badge: `${usedPct}%`, badgeBg: 'rgba(251,113,133,0.14)', badgeClr: 'var(--pink)' },
+    { label: 'Savings Target', value: fmt(savingsAmountFallback), icon: TrendingUp, clr: 'var(--green)', bg: 'rgba(52,211,153,0.14)', badge: `${data.savingsPercent}%`, badgeBg: 'rgba(52,211,153,0.14)', badgeClr: 'var(--green)' },
   ];
 
   return (
@@ -986,12 +954,6 @@ export default function DashboardPage() {
       {/* Full-Bleed Obsidian Command Hero (Onboarding / Empty State) */}
       <PageHero
         variant="obsidian"
-        eyebrow={
-          <>
-            <Activity size={12} />
-            <span>3D Wealth Command Center</span>
-          </>
-        }
         title={
           <>
             {greeting}, <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{data.userName || 'there'}</span>
@@ -1045,26 +1007,10 @@ export default function DashboardPage() {
             }}
           >
             <div style={{ flex: 1, zIndex: 2 }}>
-              <div
-                className="type-overline"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '4px 12px',
-                  borderRadius: 999,
-                  background: 'rgba(255, 107, 53, 0.16)',
-                  border: '1px solid rgba(255, 107, 53, 0.3)',
-                  color: '#ff966b',
-                  marginBottom: 12,
-                }}
-              >
-                <Activity size={12} /> 3D Wealth Intelligence
-              </div>
-              <h2 className="type-h2" style={{ color: '#FAF8F5', marginBottom: 8 }}>
-                Welcome to FinSight
+              <h2 className="type-h2" style={{ color: 'var(--text)', marginBottom: 8 }}>
+                FinSight Workspace Ready
               </h2>
-              <p style={{ fontSize: 13.5, color: 'rgba(250, 248, 245, 0.72)', lineHeight: 1.55, maxWidth: 400, marginBottom: 16 }}>
+              <p className="type-body" style={{ maxWidth: 400, marginBottom: 16 }}>
                 Connect your bank or upload a statement PDF to unlock automated categorization, recurring bill detection, and live financial twin telemetry.
               </p>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -1080,32 +1026,25 @@ export default function DashboardPage() {
         </div>
       </PageHero>
 
-      {/* Level 2: 3D Tilt Stat cards */}
-      <div className="responsive-grid-4" style={{ gap: 16 }}>
-        {fallbackStats.map((s, i) => (
-          <motion.div key={s.label} {...an(i + 2)}>
-            <Tilt3DCard glowColor={s.clr} maxTilt={7} style={{ height: '100%' }}>
-              <div className="panel panel-glow" style={{ padding: 24, height: '100%', margin: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: s.bg, color: s.clr }}>
-                    <s.icon size={20} />
-                  </div>
-                  {s.badge && (
-                    <span className="badge" style={{ background: s.badgeBg, color: s.badgeClr }}>
-                      {s.badge === 'Income' && <ArrowUpRight size={11} />}{s.badge}
-                    </span>
-                  )}
-                </div>
-                <p className="type-overline" style={{ marginBottom: 4 }}>{s.label}</p>
-                <p className="type-h2 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
-              </div>
-            </Tilt3DCard>
-          </motion.div>
+      {/* Level 2: Open Hairline KPI Strip */}
+      <div className="kpi-strip">
+        {fallbackStats.map(s => (
+          <div key={s.label} className="kpi-cell">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="type-overline">{s.label}</span>
+              {s.badge && (
+                <span className="badge" style={{ background: s.badgeBg, color: s.badgeClr }}>
+                  {s.badge === 'Income' && <ArrowUpRight size={11} />}{s.badge}
+                </span>
+              )}
+            </div>
+            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{s.value}</p>
+          </div>
         ))}
       </div>
 
-      {/* Upload CTA — Enhanced */}
-      <motion.div className="panel" style={{ padding: '36px 32px', textAlign: 'center', background: 'var(--grad-subtle)' }} {...an(5)}>
+      {/* Upload CTA */}
+      <div className="panel" style={{ padding: '36px 32px', textAlign: 'center', background: 'var(--grad-subtle)' }}>
         <Upload size={44} color="var(--purple)" style={{ marginBottom: 16, opacity: 0.8 }} />
         <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Set Up Your Financial Dashboard</h2>
         <p style={{ fontSize: 14, color: 'var(--text2)', maxWidth: 480, margin: '0 auto 20px', lineHeight: 1.6 }}>
@@ -1122,16 +1061,16 @@ export default function DashboardPage() {
             <Edit2 size={16} /> Enter Data Manually
           </Link>
         </div>
-        <div style={{ display: 'flex', gap: 20, justifyContent: 'center', marginTop: 24, fontSize: 12, color: 'var(--text3)' }}>
-          {['📊 Category Analytics', '📅 Monthly Summaries', '🔁 Recurring Alerts', '💡 AI Insights', '📤 Export Reports'].map(f => (
+        <div style={{ display: 'flex', gap: 20, justifyContent: 'center', marginTop: 24, fontSize: 12, color: 'var(--text3)', flexWrap: 'wrap' }}>
+          {['Category Analytics', 'Monthly Summaries', 'Recurring Alerts', 'AI Insights', 'Export Reports'].map(f => (
             <span key={f}>{f}</span>
           ))}
         </div>
-      </motion.div>
+      </div>
 
       {/* Pie chart if profile data exists */}
       {pieData.length > 0 && (
-        <motion.div className="panel" style={{ padding: 20 }} {...an(6)}>
+        <div className="panel" style={{ padding: 20 }}>
           <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Expense Breakdown (Profile Data)</h3>
           <div style={{ width: '100%', height: 200, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height={200} minWidth={0}>
@@ -1143,7 +1082,7 @@ export default function DashboardPage() {
               </PieChart>
             </ResponsiveContainer>
           </div>
-        </motion.div>
+        </div>
       )}
       {renderClearModal()}
     </div>

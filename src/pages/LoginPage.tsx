@@ -6,16 +6,10 @@ import { useFinance } from '../context/FinanceContext';
 import {
   Eye,
   EyeOff,
-  TrendingUp,
-  Shield,
-  Zap,
   Lock,
   Mail,
-  ArrowRight,
   RefreshCw,
   AlertCircle,
-  Activity,
-  Sparkles,
   Info,
 } from 'lucide-react';
 import OtpModal from '../components/OtpModal';
@@ -220,9 +214,6 @@ export default function LoginPage() {
         }}
       >
         <div className="ambient-stage" aria-hidden="true">
-          <div className="ambient-orb ambient-orb--warm" />
-          <div className="ambient-orb ambient-orb--amber" />
-          <div className="ambient-orb ambient-orb--cool" />
           <div className="ambient-grid-overlay" />
         </div>
         <motion.div
@@ -292,11 +283,8 @@ export default function LoginPage() {
         boxSizing: 'border-box',
       }}
     >
-      {/* Full-bleed studio ambient lighting + 8pt architectural grid */}
+      {/* Architectural grid backdrop (Zero blurry glow blobs) */}
       <div className="ambient-stage" aria-hidden="true">
-        <div className="ambient-orb ambient-orb--warm" />
-        <div className="ambient-orb ambient-orb--amber" />
-        <div className="ambient-orb ambient-orb--cool" />
         <div className="ambient-grid-overlay" />
       </div>
 
@@ -357,96 +345,52 @@ export default function LoginPage() {
         }}
       >
         {/* ───────────────────────────────────────────── */}
-        {/* LEFT WING: THE LIVE FINANCIAL TELEMETRY DECK  */}
+        {/* LEFT WING: THE FINANCIAL LEDGER SHOWCASE      */}
         {/* ───────────────────────────────────────────── */}
         <div className="login-telemetry-wing">
-          {/* Subtle Ambient Radial Catchlight inside Deck */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '-24%',
-              left: '-20%',
-              width: '140%',
-              height: '140%',
-              background: 'radial-gradient(circle at 30% 25%, rgba(234, 88, 12, 0.14) 0%, transparent 58%)',
-              pointerEvents: 'none',
-            }}
-          />
-
           <div style={{ position: 'relative', zIndex: 1 }}>
-            {/* Top Deck Eyebrow Badge */}
-            <div
-              className="type-overline"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '4px 12px',
-                borderRadius: 999,
-                background: 'rgba(234, 88, 12, 0.12)',
-                border: '1px solid rgba(234, 88, 12, 0.24)',
-                color: 'var(--pop)',
-                fontSize: 10,
-                marginBottom: 8,
-              }}
-            >
-              <Sparkles size={11} />
-              <span>Autonomous Balance Sheet</span>
-            </div>
-
             <h2 className="type-h2" style={{ fontSize: 'clamp(20px, 2.2vh, 24px)', marginBottom: 8 }}>
-              Institutional precision for personal net worth.
+              Structured clarity for your personal balance sheet.
             </h2>
             <p className="type-body" style={{ fontSize: 13, lineHeight: 1.5, marginBottom: 'clamp(8px, 1.5vh, 16px)' }}>
-              Client-side encrypted statement parsing, automated cash runway models, and predictive actuarial intelligence.
+              Client-side encrypted statement parsing, automated cash runway tracking, and verified multi-account ledger aggregation.
             </p>
 
-            {/* Embedded Interactive 3D Card Showcase */}
-            <div style={{ display: 'flex', justifyContent: 'center', height: 192, margin: '0 0 8px 0' }}>
+            {/* Embedded Interactive 3D Card Showcase (Masked ledger preview, zero invented numbers) */}
+            <div style={{ display: 'flex', justifyContent: 'center', height: 192, margin: '8px 0 8px 0' }}>
               <div style={{ transform: 'scale(0.84)', transformOrigin: 'top center', width: 380 }}>
                 <InteractiveCard3D
-                  balance={384500}
-                  userName="FinSight Vault Account"
-                  bankName="Obsidian Sovereign"
+                  balance={0}
+                  stealthMode={true}
+                  userName="Encrypted Ledger"
+                  bankName="FinSight"
                   currency="₹"
                 />
               </div>
             </div>
           </div>
 
-          {/* Bottom Live Telemetry Pillars (Nested Frosted Glass Tiles on 8pt Grid) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, paddingTop: 12, borderTop: '1px solid var(--border)', position: 'relative', zIndex: 1 }}>
-            <div className="glass-layer-2" style={{ padding: '8px 12px', borderRadius: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--green)', marginBottom: 2 }}>
-                <TrendingUp size={12} />
-                <span className="type-overline" style={{ fontSize: 9.5, color: 'var(--green)' }}>Runway</span>
-              </div>
-              <div className="tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>14.2 mos</div>
-              <div style={{ fontSize: 10, color: 'var(--text3)' }}>+18.4% YoY</div>
+          {/* Open Architectural Capabilities Strip (No 3-icon-card row, no fake metrics) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid var(--border)', paddingTop: 12, position: 'relative', zIndex: 1 }}>
+            <div style={{ paddingRight: 12, borderRight: '1px solid var(--border)' }}>
+              <div className="type-overline" style={{ fontSize: 9.5 }}>Statement Input</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>PDF, CSV, Excel</div>
             </div>
 
-            <div className="glass-layer-2" style={{ padding: '8px 12px', borderRadius: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--pop)', marginBottom: 2 }}>
-                <Zap size={12} />
-                <span className="type-overline" style={{ fontSize: 9.5, color: 'var(--pop)' }}>Multimodal</span>
-              </div>
-              <div className="tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>180ms</div>
-              <div style={{ fontSize: 10, color: 'var(--text3)' }}>12 Categories</div>
+            <div style={{ padding: '0 12px', borderRight: '1px solid var(--border)' }}>
+              <div className="type-overline" style={{ fontSize: 9.5 }}>Classification</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>12 Categories</div>
             </div>
 
-            <div className="glass-layer-2" style={{ padding: '8px 12px', borderRadius: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--blue)', marginBottom: 2 }}>
-                <Shield size={12} />
-                <span className="type-overline" style={{ fontSize: 9.5, color: 'var(--blue)' }}>Security</span>
-              </div>
-              <div className="tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>AES-256</div>
-              <div style={{ fontSize: 10, color: 'var(--text3)' }}>0 Plain-Text</div>
+            <div style={{ paddingLeft: 12 }}>
+              <div className="type-overline" style={{ fontSize: 9.5 }}>Transport</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>AES-256 + TLS</div>
             </div>
           </div>
         </div>
 
         {/* ───────────────────────────────────────────── */}
-        {/* RIGHT WING: THE FLOATING AUTHENTICATION GATE  */}
+        {/* RIGHT WING: AUTHENTICATION GATE               */}
         {/* ───────────────────────────────────────────── */}
         <div
           style={{
@@ -460,30 +404,11 @@ export default function LoginPage() {
           }}
         >
           <div style={{ maxWidth: 360, width: '100%', margin: '0 auto' }}>
-            <div
-              className="type-overline"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '4px 10px',
-                borderRadius: 999,
-                background: 'rgba(21, 128, 61, 0.1)',
-                border: '1px solid rgba(21, 128, 61, 0.2)',
-                color: 'var(--green)',
-                fontSize: 10,
-                marginBottom: 8,
-              }}
-            >
-              <Activity size={12} />
-              <span>Secure Authentication</span>
-            </div>
-
             <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5vh, 26px)', marginBottom: 4 }}>
-              Welcome back
+              Sign in to FinSight
             </h1>
-            <p className="type-body" style={{ fontSize: 13, marginBottom: 12 }}>
-              Log in to manage your unified wealth, transactions, and simulations.
+            <p className="type-body" style={{ fontSize: 13, marginBottom: 16 }}>
+              Access your personal balance sheet, parsed statements, and savings simulations.
             </p>
 
             {/* Google Authentication — Single One-Click Action */}
@@ -790,10 +715,7 @@ export default function LoginPage() {
                     <span>Authenticating...</span>
                   </>
                 ) : (
-                  <>
-                    <span>Continue to Workspace</span>
-                    <ArrowRight size={15} />
-                  </>
+                  <span>Continue to Workspace</span>
                 )}
               </button>
 
@@ -812,47 +734,27 @@ export default function LoginPage() {
                 </Link>
               </p>
 
-              {/* Security & Compliance Badges */}
+              {/* Legal Links */}
               <div
                 style={{
                   marginTop: 4,
-                  paddingTop: 8,
+                  paddingTop: 10,
                   borderTop: '1px solid var(--border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 10,
-                  fontSize: 9.5,
-                  fontWeight: 600,
+                  gap: 16,
+                  fontSize: 10.5,
                   color: 'var(--text3)',
-                  letterSpacing: 0.5,
                 }}
               >
-                <span>AES-256 GCM</span>
-                <span>•</span>
-                <span>0-LOGS</span>
-                <span>•</span>
-                <span>SOC2 TYPE II</span>
-              </div>
-
-              {/* Legal Links */}
-              <div
-                style={{
-                  textAlign: 'center',
-                  fontSize: 10,
-                  color: 'var(--text3)',
-                  marginTop: 1,
-                }}
-              >
-                <Link to="/legal" style={{ color: 'var(--text3)', textDecoration: 'none', marginRight: 6 }}>
+                <Link to="/legal" style={{ color: 'var(--text3)', textDecoration: 'none' }}>
                   Terms
                 </Link>
-                •
-                <Link to="/legal#privacy" style={{ color: 'var(--text3)', textDecoration: 'none', margin: '0 6px' }}>
+                <Link to="/legal#privacy" style={{ color: 'var(--text3)', textDecoration: 'none' }}>
                   Privacy
                 </Link>
-                •
-                <Link to="/legal#dmca" style={{ color: 'var(--text3)', textDecoration: 'none', marginLeft: 6 }}>
+                <Link to="/legal#dmca" style={{ color: 'var(--text3)', textDecoration: 'none' }}>
                   DMCA
                 </Link>
               </div>

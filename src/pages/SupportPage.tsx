@@ -26,8 +26,7 @@ export default function SupportPage() {
   return (
     <div className="page-enter" style={{ paddingBottom: 48 }}>
       <PageHero
-        variant="editorial"
-        eyebrow={<><MessageCircle size={12} /><span>24/7 Priority Assistance</span></>}
+        variant="obsidian"
         title="Support Center"
         subtitle="We are here to assist with statement parsing, account security, 2FA recovery, and billing inquiries."
       />

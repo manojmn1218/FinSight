@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { Lightbulb, TrendingUp, TrendingDown, AlertCircle, ArrowRight, ShoppingBag, RefreshCw, PiggyBank, CalendarDays, Flame, Target, CreditCard, Wallet, Lock } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Lightbulb, TrendingUp, TrendingDown, AlertCircle, ShoppingBag, RefreshCw, PiggyBank, CalendarDays, Flame, Target, CreditCard, Wallet, Lock } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { CATEGORY_CONFIG } from '../utils/types';
 import { Link } from 'react-router-dom';
@@ -210,10 +209,9 @@ export default function InsightsPage() {
     return (
       <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <PageHero
-          variant="editorial"
-          eyebrow={<><Lock size={12} /><span>Pro Intelligence Tier</span></>}
+          variant="obsidian"
           title="AI Insights"
-          subtitle="Automated anomaly alerts, recurring bill telemetry, and actuarial cash-flow forecasts powered by your ledger."
+          subtitle="Automated anomaly alerts, recurring bill telemetry, and cash-flow forecasts powered by your ledger."
           actions={
             <Link to="/premium" className="btn-primary" style={{ padding: '12px 24px', fontSize: 14 }}>
               Upgrade to Pro
@@ -221,7 +219,7 @@ export default function InsightsPage() {
           }
         />
         <div className="glass-layer-2" style={{ padding: 32, textAlign: 'center', maxWidth: 640, margin: '0 auto', width: '100%' }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: 'rgba(234,88,12,0.1)', color: 'var(--pop)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: 'rgba(249,115,22,0.12)', color: 'var(--pop)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
             <Lock size={28} />
           </div>
           <h2 className="type-h2" style={{ marginBottom: 8 }}>Unlock Smart Financial Intelligence</h2>
@@ -241,8 +239,7 @@ export default function InsightsPage() {
   return (
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <PageHero
-        variant="editorial"
-        eyebrow={<><Lightbulb size={12} /><span>Actuarial Telemetry</span></>}
+        variant="obsidian"
         title="AI Insights"
         subtitle={
           hasTxns
@@ -251,32 +248,36 @@ export default function InsightsPage() {
         }
       />
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="glass-layer-1" style={{ padding: '8px 24px', display: 'flex', flexDirection: 'column' }}>
         {insights.map((ins, i) => {
           const Icon = ins.icon;
-          const content = (
-            <motion.div
+          const row = (
+            <div
               key={ins.title}
-              className="panel panel-glow"
-              style={{ padding: '24px', display: 'flex', gap: 16, alignItems: 'flex-start', borderLeft: `3px solid ${ins.color}`, cursor: ins.link ? 'pointer' : 'default', textDecoration: 'none', color: 'inherit' }}
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.06, duration: 0.35, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] }}
+              style={{
+                padding: '20px 0',
+                display: 'flex',
+                gap: 16,
+                alignItems: 'flex-start',
+                borderBottom: i < insights.length - 1 ? '1px solid var(--border)' : 'none',
+                cursor: ins.link ? 'pointer' : 'default',
+                textDecoration: 'none',
+                color: 'inherit',
+              }}
             >
               <div style={{ padding: 12, background: ins.bg, borderRadius: 12, color: ins.color, flexShrink: 0 }}>
-                <Icon size={22} />
+                <Icon size={20} />
               </div>
               <div style={{ flex: 1 }}>
                 <h3 className="type-h3" style={{ marginBottom: 4 }}>{ins.title}</h3>
                 <p className="type-body">{ins.desc}</p>
               </div>
-              <ArrowRight size={16} style={{ color: 'var(--text3)', flexShrink: 0, marginTop: 4 }} />
-            </motion.div>
+            </div>
           );
 
           return ins.link
-            ? <Link key={ins.title} to={ins.link} style={{ textDecoration: 'none', color: 'inherit' }}>{content}</Link>
-            : content;
+            ? <Link key={ins.title} to={ins.link} style={{ textDecoration: 'none', color: 'inherit' }}>{row}</Link>
+            : row;
         })}
       </div>
     </div>

@@ -18,11 +18,8 @@ export default function NotFoundPage() {
       position: 'relative',
       overflow: 'hidden',
     }}>
-      {/* Background studio ambient light + 8pt architectural grid */}
+      {/* Architectural grid backdrop (Zero blurry glow blobs) */}
       <div className="ambient-stage" aria-hidden="true">
-        <div className="ambient-orb ambient-orb--warm" />
-        <div className="ambient-orb ambient-orb--amber" />
-        <div className="ambient-orb ambient-orb--cool" />
         <div className="ambient-grid-overlay" />
       </div>
 
@@ -72,12 +69,10 @@ export default function NotFoundPage() {
           </Link>
         </div>
 
-        <div style={{ marginTop: 32, paddingTop: 20, borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--text3)' }}>
-          <Link to="/legal" style={{ color: 'var(--text3)', textDecoration: 'underline', marginRight: 12 }}>Legal Hub</Link>
-          •
-          <Link to="/legal#privacy" style={{ color: 'var(--text3)', textDecoration: 'underline', margin: '0 12px' }}>Privacy</Link>
-          •
-          <Link to="/legal#dmca" style={{ color: 'var(--text3)', textDecoration: 'underline', marginLeft: 12 }}>DMCA</Link>
+        <div style={{ marginTop: 32, paddingTop: 20, borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--text3)', display: 'flex', gap: 16, justifyContent: 'center' }}>
+          <Link to="/legal" style={{ color: 'var(--text3)', textDecoration: 'underline' }}>Legal Hub</Link>
+          <Link to="/legal#privacy" style={{ color: 'var(--text3)', textDecoration: 'underline' }}>Privacy</Link>
+          <Link to="/legal#dmca" style={{ color: 'var(--text3)', textDecoration: 'underline' }}>DMCA</Link>
         </div>
       </motion.div>
 

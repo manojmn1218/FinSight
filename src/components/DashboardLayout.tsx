@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, FileText, Lightbulb, Crown, HelpCircle, User, Timer, Upload, BarChart3, Target, Download, Menu, X, FileSpreadsheet, Eye, EyeOff, ShieldCheck } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useFinance } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { detectRecurringGrouped } from '../utils/transactionParser';
@@ -84,11 +83,9 @@ export default function DashboardLayout() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', position: 'relative' }}>
-      {/* Workspace Ambient Light Backdrop */}
+      {/* Workspace Architectural Grid Backdrop (Zero Blurry Orbs) */}
       <div className="ambient-stage" style={{ position: 'fixed', inset: 0, zIndex: 0 }} aria-hidden="true">
-        <div className="ambient-orb ambient-orb--warm" style={{ top: '-12%', left: '16%' }} />
-        <div className="ambient-orb ambient-orb--amber" style={{ bottom: '-14%', right: '8%' }} />
-        <div className="ambient-orb ambient-orb--cool" style={{ top: '36%', right: '22%' }} />
+        <div className="ambient-grid-overlay" />
       </div>
       {/* Mobile menu button */}
       <button
@@ -115,7 +112,7 @@ export default function DashboardLayout() {
         />
       )}
 
-      {/* Sidebar (Layered Frosted Glass Rail on 8pt Grid) */}
+      {/* Sidebar (Layered Obsidian Glass Rail on 8pt Grid) */}
       <aside className={`sidebar-collapsible${mobileOpen ? ' open' : ''}`} style={{
         width: 248,
         height: '100vh',
@@ -123,7 +120,7 @@ export default function DashboardLayout() {
         overflowY: 'hidden',
         overflowX: 'hidden',
         padding: '16px 12px 8px',
-        background: 'rgba(239, 233, 222, 0.74)',
+        background: 'rgba(15, 19, 28, 0.88)',
         backdropFilter: 'blur(24px) saturate(150%)',
         WebkitBackdropFilter: 'blur(24px) saturate(150%)',
         borderRight: '1px solid var(--border)',
@@ -205,13 +202,13 @@ export default function DashboardLayout() {
           </div>
         </div>
 
-        {/* Session timer pill */}
+        {/* Session timer indicator */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 6,
-          padding: '4px 10px', margin: '0 2px',
-          borderRadius: 999,
-          background: sessionLow ? 'rgba(248,113,113,0.08)' : 'var(--surface)',
-          border: `1px solid ${sessionLow ? 'rgba(248,113,113,0.15)' : 'var(--border)'}`,
+          padding: '6px 10px', margin: '0 2px',
+          borderRadius: 8,
+          background: sessionLow ? 'rgba(248,113,113,0.1)' : 'var(--surface)',
+          border: `1px solid ${sessionLow ? 'rgba(248,113,113,0.25)' : 'var(--border)'}`,
           fontSize: 10.5, fontWeight: 600,
           color: sessionLow ? 'var(--red)' : 'var(--text3)',
         }}>
@@ -219,19 +216,12 @@ export default function DashboardLayout() {
           <span className="sidebar-session-text">
             {formatSessionDuration(sessionTimeLeft, true)}
           </span>
-          <div style={{
-            width: 5, height: 5, borderRadius: '50%',
-            background: sessionLow ? 'var(--red)' : 'var(--green)',
-            animation: sessionLow ? 'pulse 1s infinite' : 'none',
-            marginLeft: 'auto',
-          }} />
         </div>
 
         {/* Footer info & copyright */}
-        <div className="sidebar-session-text" style={{ padding: '6px 8px 2px', fontSize: 9.5, color: 'var(--text3)', borderTop: '1px solid var(--border)', marginTop: 4, lineHeight: 1.4, textAlign: 'center' }}>
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 2 }}>
+        <div className="sidebar-session-text" style={{ padding: '8px 8px 2px', fontSize: 10, color: 'var(--text3)', borderTop: '1px solid var(--border)', marginTop: 6, lineHeight: 1.4, textAlign: 'center' }}>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 4 }}>
             <Link to="/legal" style={{ color: 'var(--text3)', textDecoration: 'none' }}>Legal Hub</Link>
-            •
             <Link to="/support" style={{ color: 'var(--text3)', textDecoration: 'none' }}>Help Desk</Link>
           </div>
           <div>&copy; {new Date().getFullYear()} FinSight Inc.</div>
@@ -255,15 +245,9 @@ export default function DashboardLayout() {
           zIndex: 1,
         }}
       >
-        <motion.div
-          key={loc.pathname}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          style={{ flex: 1, position: 'relative', zIndex: 2 }}
-        >
+        <div key={loc.pathname} style={{ flex: 1, position: 'relative', zIndex: 2 }}>
           <Outlet />
-        </motion.div>
+        </div>
 
         {/* Dashboard Universal Footer */}
         <footer style={{

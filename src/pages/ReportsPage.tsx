@@ -139,9 +139,8 @@ export default function ReportsPage() {
       
       {/* Full-Bleed Statement & Audit Hero */}
       <PageHero
-        variant="editorial"
+        variant="obsidian"
         className="no-print"
-        eyebrow={<><BookOpen size={12} /><span>Actuarial Audit &amp; Variance Ledger</span></>}
         title="Financial Statement &amp; Audit"
         subtitle="Formal balance ledger, category budget variance analysis, and household liquidity index."
         actions={
@@ -163,8 +162,8 @@ export default function ReportsPage() {
         </div>
       ) : (
         <>
-          {/* Executive Summary Card (Audit Style) */}
-          <motion.div className="panel" style={{ padding: 24, borderLeft: `4px solid ${auditOpinion.color}` }} {...an(0)}>
+          {/* Executive Summary (No Colored Left Stripe or Italic) */}
+          <div className="panel" style={{ padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <span className="type-overline" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <BookOpen size={13} /> Executive Audit Summary
@@ -174,10 +173,10 @@ export default function ReportsPage() {
               </span>
             </div>
             <h2 className="type-h3" style={{ marginBottom: 8 }}>Auditor's Financial Opinion</h2>
-            <p className="type-body" style={{ margin: 0, fontStyle: 'italic' }}>
-              "{auditOpinion.text}"
+            <p className="type-body" style={{ margin: 0 }}>
+              {auditOpinion.text}
             </p>
-          </motion.div>
+          </div>
 
           {/* Key Financial Ledger & Ratios */}
           <div className="responsive-grid-3-2" style={{ gap: 24 }}>

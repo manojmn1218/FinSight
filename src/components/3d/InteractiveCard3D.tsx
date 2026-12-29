@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { Wifi, ShieldCheck, Sparkles, RefreshCw } from 'lucide-react';
+import { Wifi, ShieldCheck, RefreshCw } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 
 interface InteractiveCard3DProps {
@@ -158,7 +158,7 @@ export default function InteractiveCard3D({
                   boxShadow: '0 0 12px rgba(129, 140, 248, 0.5)',
                 }}
               >
-                <Sparkles size={14} color="#fff" />
+                <ShieldCheck size={14} color="#fff" />
               </div>
               <span
                 style={{

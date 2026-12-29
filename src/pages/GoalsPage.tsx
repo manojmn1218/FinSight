@@ -56,8 +56,7 @@ export default function GoalsPage() {
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Full-Bleed Goals Hero */}
       <PageHero
-        variant="editorial"
-        eyebrow={<><Target size={12} /><span>Milestone Target Engine</span></>}
+        variant="obsidian"
         title="Financial Goals"
         subtitle="Calibrate dedicated savings targets, track monthly funding velocity, and visualize milestone readiness."
         actions={

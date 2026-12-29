@@ -133,8 +133,7 @@ export default function ExportPage() {
   return (
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <PageHero
-        variant="editorial"
-        eyebrow={<><Download size={12} /><span>Portable Financial Archives</span></>}
+        variant="obsidian"
         title="Export Reports"
         subtitle="Download standardized CSV spreadsheets and formatted financial audit summaries for tax filing or offline archiving."
       />

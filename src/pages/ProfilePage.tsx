@@ -17,9 +17,7 @@ import {
   Smartphone,
   Briefcase,
   Target,
-  Sparkles,
   Save,
-  ArrowRight,
   Zap,
   LogOut,
   Scale,
@@ -236,9 +234,8 @@ export default function ProfilePage() {
       {/* Full-Bleed Obsidian Profile Identity Hero */}
       <PageHero
         variant="obsidian"
-        eyebrow={<><ShieldCheck size={12} /><span>SendGrid Verified Identity</span></>}
         title={name || 'FinSight Member'}
-        subtitle={`${data.userEmail || 'user@example.com'} · ${city} · ${occupation}`}
+        subtitle={`${data.userEmail || 'user@example.com'} (${city}, ${occupation})`}
         actions={
           <button
             type="button"
@@ -299,32 +296,33 @@ export default function ProfilePage() {
                   <ShieldCheck size={12} /> 2FA Protected
                 </span>
               </div>
-              <p style={{ fontSize: 13.5, color: 'rgba(250, 248, 245, 0.72)', margin: 0, maxWidth: 480 }}>
+              <p style={{ fontSize: 13.5, color: 'var(--text2)', margin: 0, maxWidth: 480 }}>
                 {motto}
               </p>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ padding: '12px 20px', borderRadius: 12, background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', textAlign: 'center' }}>
-              <p className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.6)', margin: 0 }}>Security Score</p>
-              <p className="type-h3 tnum" style={{ color: '#6ee7b7', margin: '4px 0 0 0' }}>96% High</p>
+          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ textAlign: 'right' }}>
+              <p className="type-overline" style={{ margin: 0 }}>Ledger Records</p>
+              <p className="type-h3 tnum" style={{ color: 'var(--green)', margin: '4px 0 0 0' }}>{data.transactions?.length || 0} entries</p>
             </div>
-            <div style={{ padding: '12px 20px', borderRadius: 12, background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', textAlign: 'center' }}>
-              <p className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.6)', margin: 0 }}>Savings Target</p>
-              <p className="type-h3 tnum" style={{ color: '#ff966b', margin: '4px 0 0 0' }}>{savingsPercent}%</p>
+            <div style={{ width: 1, height: 32, background: 'var(--border)' }} />
+            <div style={{ textAlign: 'right' }}>
+              <p className="type-overline" style={{ margin: 0 }}>Savings Target</p>
+              <p className="type-h3 tnum" style={{ color: 'var(--pop)', margin: '4px 0 0 0' }}>{savingsPercent}%</p>
             </div>
           </div>
         </div>
       </PageHero>
 
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      {/* Informative Redirection Banner for Manual Data Entry */}
+      {/* Clean Hairline Notice for Manual Data Entry */}
       <div
-        className="glass-layer-1"
         style={{
-          padding: '16px 24px',
+          padding: '16px 0',
           marginBottom: 24,
+          borderBottom: '1px solid var(--border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -332,25 +330,20 @@ export default function ProfilePage() {
           gap: 16,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(234, 88, 12, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)' }}>
-            <Sparkles size={16} />
-          </div>
-          <div>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
-              Looking to enter manual transactions, assets, loans, or category limits?
-            </p>
-            <p style={{ margin: '2px 0 0 0', fontSize: 12, color: 'var(--text2)' }}>
-              Detailed financial records are now housed inside the dedicated <strong>Manual Entry Hub</strong>.
-            </p>
-          </div>
+        <div>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+            Looking to enter manual transactions, assets, loans, or category limits?
+          </p>
+          <p style={{ margin: '2px 0 0 0', fontSize: 12, color: 'var(--text2)' }}>
+            Detailed financial records are housed inside the dedicated <strong>Manual Entry Hub</strong>.
+          </p>
         </div>
         <Link
           to="/manual-entry"
           className="btn-outline"
-          style={{ padding: '8px 16px', fontSize: 12, gap: 6, borderColor: 'var(--pop)', color: 'var(--pop)' }}
+          style={{ padding: '8px 16px', fontSize: 12, borderColor: 'var(--pop)', color: 'var(--pop)' }}
         >
-          Go to Manual Entry Hub <ArrowRight size={14} />
+          Go to Manual Entry Hub
         </Link>
       </div>
 
@@ -559,21 +552,21 @@ export default function ProfilePage() {
                   title: 'Conservative',
                   icon: '🛡️',
                   desc: 'Capital preservation first. High allocation to Fixed Deposits, Sovereign Gold, and liquid debt funds with minimal drawdown.',
-                  alloc: '70% Debt / Cash • 20% Equity • 10% Gold',
+                  alloc: '70% Debt / Cash, 20% Equity, 10% Gold',
                 },
                 {
                   id: 'moderate',
                   title: 'Balanced / Moderate',
                   icon: '⚖️',
                   desc: 'Optimal blend of wealth growth and safety. Core allocation in broad-market index funds, bluechip equities, and sovereign bonds.',
-                  alloc: '55% Equity • 35% Debt • 10% Gold',
+                  alloc: '55% Equity, 35% Debt, 10% Gold',
                 },
                 {
                   id: 'aggressive',
                   title: 'Aggressive Growth',
                   icon: '🚀',
                   desc: 'Maximum long-term compounding. High exposure to mid-cap and small-cap stocks, momentum equity, and emerging asset classes.',
-                  alloc: '80% Equity • 15% Alternative • 5% Cash',
+                  alloc: '80% Equity, 15% Alternative, 5% Cash',
                 },
               ].map(card => {
                 const isSelected = riskTolerance === card.id;
@@ -1157,7 +1150,6 @@ export default function ProfilePage() {
                   <p style={{ margin: 0, fontWeight: 800, fontSize: 16, color: 'var(--green)', fontFamily: 'monospace' }}>
                     {formatSessionDuration(sessionTimeLeft, false)}
                   </p>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)', animation: 'pulse 1.5s infinite' }} />
                 </div>
               </div>
 

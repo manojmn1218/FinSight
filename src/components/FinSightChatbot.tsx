@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Send, Sparkles, Trash2, ShieldCheck, ChevronDown, Loader2, HelpCircle } from 'lucide-react';
+import { Bot, Send, Trash2, ShieldCheck, ChevronDown, Loader2, HelpCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { useFinance } from '../context/FinanceContext';
 
@@ -182,35 +182,11 @@ export default function FinSightChatbot() {
               position: 'relative',
               outline: 'none',
             }}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.96 }}
             aria-label="Open FinSight AI Assistant"
           >
-            <Bot size={28} />
-            <span
-              style={{
-                position: 'absolute',
-                top: -3,
-                right: -3,
-                width: 15,
-                height: 15,
-                borderRadius: '50%',
-                background: '#10b981',
-                border: '2px solid var(--bg, #0f172a)',
-                boxShadow: '0 0 8px #10b981',
-              }}
-            />
-            {/* Ambient Pulse Ring */}
-            <span
-              style={{
-                position: 'absolute',
-                inset: -4,
-                borderRadius: '50%',
-                border: '2px solid rgba(168, 85, 247, 0.5)',
-                animation: 'pulse 2s infinite',
-                pointerEvents: 'none',
-              }}
-            />
+            <Bot size={26} />
           </motion.button>
         )}
 
@@ -243,7 +219,7 @@ export default function FinSightChatbot() {
               <div
                 style={{
                   padding: '14px 18px',
-                  background: 'linear-gradient(135deg, rgba(234, 88, 12, 0.08), rgba(248, 245, 238, 0.95))',
+                  background: 'linear-gradient(135deg, rgba(249, 115, 22, 0.12), rgba(15, 19, 28, 0.96))',
                   borderBottom: '1px solid var(--border)',
                   display: 'flex',
                   alignItems: 'center',
@@ -264,10 +240,10 @@ export default function FinSightChatbot() {
                       boxShadow: '0 2px 10px rgba(255, 107, 53, 0.4)',
                     }}
                   >
-                    <Sparkles size={20} />
+                    <Bot size={20} />
                   </div>
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <h3 style={{ fontSize: 14, fontWeight: 700, margin: 0, color: 'var(--text)' }}>
                         FinSight AI
                       </h3>
@@ -275,22 +251,18 @@ export default function FinSightChatbot() {
                         style={{
                           fontSize: 9,
                           fontWeight: 700,
-                          padding: '1px 6px',
-                          borderRadius: 99,
+                          padding: '2px 6px',
+                          borderRadius: 6,
                           background: 'rgba(16, 185, 129, 0.15)',
                           color: 'var(--green)',
                           border: '1px solid rgba(16, 185, 129, 0.3)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 3,
                         }}
                       >
-                        <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--green)' }} />
                         Python Active
                       </span>
                     </div>
                     <p style={{ fontSize: 11, color: 'var(--text3)', margin: '1px 0 0 0' }}>
-                      Website & account advisor
+                      Account and platform assistant
                     </p>
                   </div>
                 </div>
@@ -426,7 +398,7 @@ export default function FinSightChatbot() {
                     >
                       <Loader2 size={14} className="spin-icon" color="var(--pop)" />
                     </div>
-                    <span style={{ fontSize: 11, color: 'var(--text3)', fontStyle: 'italic' }}>
+                    <span style={{ fontSize: 11, color: 'var(--text3)' }}>
                       Assistant is analyzing...
                     </span>
                   </div>

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { Check, X, Crown, Zap, Shield, ShieldCheck, ArrowRight, ChevronDown, CreditCard, BarChart3, Download, Bell, Lock, Cpu, Smartphone, Building2, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Check, X, Crown, Zap, Shield, ShieldCheck, ChevronDown, CreditCard, BarChart3, Download, Bell, Lock, Cpu, Smartphone, Building2, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFinance } from '../context/FinanceContext';
 import { api } from '../services/api';
@@ -363,7 +363,7 @@ function CheckoutModal({
                 </div>
                 <div>
                   <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: 'var(--text)' }}>Razorpay Payment Gateway</p>
-                  <p style={{ margin: 0, fontSize: 11, color: 'var(--text3)' }}>UPI • Cards • Net Banking • Wallets</p>
+                  <p style={{ margin: 0, fontSize: 11, color: 'var(--text3)' }}>UPI, Cards, Net Banking, and Wallets</p>
                 </div>
               </div>
               <div style={{
@@ -694,7 +694,7 @@ function CheckoutModal({
               Welcome to FinSight <span style={{ color: plan.color, fontWeight: 700 }}>{plan.name}</span>
             </p>
             <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: paymentResult?.paymentId ? 16 : 28 }}>
-              Amount paid: <strong>{fmt(total)}</strong> · Receipt sent to your email
+              Amount paid: <strong>{fmt(total)}</strong>. Receipt sent to your email
             </p>
 
             {paymentResult?.paymentId && (
@@ -859,12 +859,11 @@ export default function PremiumPage() {
       {/* ═══ Full-Bleed Membership Hero ═══ */}
       <PageHero
         variant="obsidian"
-        eyebrow={<><Crown size={12} /><span>FinSight Membership Tiers</span></>}
         title={
           <>
-            Institutional Wealth Tools.{' '}
+            Plans &amp;{' '}
             <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              Transparent Pricing.
+              Membership
             </span>
           </>
         }
@@ -986,7 +985,7 @@ export default function PremiumPage() {
                     </div>
                   )}
                   {billing === 'monthly' && plan.price > 0 && (
-                    <p style={{ fontSize: 12, color: 'var(--text3)', marginTop: 4 }}>Billed monthly · Cancel anytime</p>
+                    <p style={{ fontSize: 12, color: 'var(--text3)', marginTop: 4 }}>Billed monthly, cancel anytime</p>
                   )}
                 </div>
 
@@ -1023,9 +1022,7 @@ export default function PremiumPage() {
                     cursor: isCurrentPlan ? 'default' : 'pointer',
                   }}
                 >
-                  {isCurrentPlan ? 'Current Plan' : plan.id === 'basic' ? 'Downgrade to Basic' : (
-                    <>Upgrade to {plan.name} <ArrowRight size={15} /></>
-                  )}
+                  {isCurrentPlan ? 'Current Plan' : plan.id === 'basic' ? 'Downgrade to Basic' : `Upgrade to ${plan.name}`}
                 </button>
               </div>
             </motion.div>
@@ -1051,42 +1048,37 @@ export default function PremiumPage() {
               <Check size={20} color="#34d399" />
             </div>
             <div>
-              <p style={{ fontWeight: 600, fontSize: 14 }}>Plan updated successfully! 🎉</p>
+              <p style={{ fontWeight: 600, fontSize: 14 }}>Plan updated successfully</p>
               <p style={{ fontSize: 12, color: 'var(--text2)' }}>You're now on the {currentPlan} plan.</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ═══ Feature Highlights ═══ */}
-      <motion.div {...an(5)}>
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Pro Features</h2>
-          <p style={{ color: 'var(--text2)', fontSize: 14 }}>Built for detailed statement tracking and analysis.</p>
+      {/* ═══ Feature Highlights (Open Borderless Grid) ═══ */}
+      <div>
+        <div style={{ marginBottom: 24 }}>
+          <h2 className="type-h2" style={{ marginBottom: 4 }}>Pro Capabilities</h2>
+          <p className="type-body">Built for structured statement tracking and spending diagnostics.</p>
         </div>
-        <div className="responsive-grid-4" style={{ gap: 16 }}>
+        <div className="kpi-strip">
           {[
             { icon: Cpu, title: 'AI Smart Insights', desc: 'Get personalized financial advice based on your spending patterns', color: '#818cf8' },
-            { icon: Bell, title: 'Recurring Alerts', desc: 'Never miss a subscription charge — detect and manage automatically', color: '#f472b6' },
-            { icon: Shield, title: 'Budget Health Score', desc: 'A 0-100 score that tracks your financial wellness in real-time', color: '#34d399' },
+            { icon: Bell, title: 'Recurring Alerts', desc: 'Detect subscription renewals and manage recurring commitments automatically', color: '#f472b6' },
+            { icon: Shield, title: 'Budget Health Score', desc: 'A 0–100 score that tracks your financial wellness continuously', color: '#34d399' },
             { icon: Download, title: 'Rich Exports', desc: 'Export detailed reports in CSV, PDF, and Excel formats', color: '#f0b429' },
-          ].map((feat, i) => {
+          ].map(feat => {
             const Icon = feat.icon;
             return (
-              <motion.div key={feat.title} className="data-card" style={{ textAlign: 'center', padding: 28 }} {...an(i + 6)}>
-                <div style={{
-                  width: 52, height: 52, borderRadius: 16, margin: '0 auto 16px',
-                  background: `${feat.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <Icon size={24} color={feat.color} />
-                </div>
-                <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>{feat.title}</h4>
-                <p style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.6 }}>{feat.desc}</p>
-              </motion.div>
+              <div key={feat.title} className="kpi-cell" style={{ gap: 8 }}>
+                <Icon size={20} color={feat.color} />
+                <h4 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{feat.title}</h4>
+                <p style={{ fontSize: 12.5, color: 'var(--text2)', lineHeight: 1.55 }}>{feat.desc}</p>
+              </div>
             );
           })}
         </div>
-      </motion.div>
+      </div>
 
       {/* ═══ Comparison Table ═══ */}
       <motion.div {...an(10)}>
@@ -1134,40 +1126,24 @@ export default function PremiumPage() {
         </div>
       </motion.div>
 
-      {/* ═══ Engineering & Privacy Architecture ═══ */}
-      <motion.div {...an(11)}>
-        <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--purple)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 }}>
-            Core Engineering Principles
-          </div>
-          <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Built on Verifiable Privacy Guarantees</h2>
-          <p style={{ color: 'var(--text2)', fontSize: 14, maxWidth: 560, margin: '0 auto' }}>
+      {/* ═══ Engineering & Privacy Architecture (Borderless 3-Col Strip) ═══ */}
+      <div>
+        <div style={{ marginBottom: 24 }}>
+          <h2 className="type-h2" style={{ marginBottom: 4 }}>Built on Verifiable Privacy Guarantees</h2>
+          <p className="type-body" style={{ maxWidth: 560 }}>
             Zero advertising, zero lead-selling kickbacks, and strict client-side bank statement processing.
           </p>
         </div>
-        <div className="responsive-grid-3" style={{ gap: 24 }}>
-          {ARCHITECTURE_PILLARS.map((p, i) => {
-            const Icon = p.icon;
-            return (
-              <motion.div key={p.title} className="panel" style={{ padding: 26, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }} {...an(i + 12)}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 12, background: 'rgba(255,107,53,0.12)', border: '1px solid rgba(255,107,53,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)' }}>
-                      <Icon size={20} />
-                    </div>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--pop)', background: 'rgba(255,107,53,0.1)', padding: '3px 10px', borderRadius: 999, border: '1px solid rgba(255,107,53,0.25)' }}>
-                      {p.badge}
-                    </span>
-                  </div>
-                  <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text)' }}>{p.title}</h3>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--text3)', margin: '0 0 12px 0' }}>{p.subtitle}</p>
-                  <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.6, margin: 0 }}>{p.desc}</p>
-                </div>
-              </motion.div>
-            );
-          })}
+        <div className="kpi-strip kpi-strip--3">
+          {ARCHITECTURE_PILLARS.map(p => (
+            <div key={p.title} className="kpi-cell" style={{ gap: 8 }}>
+              <span className="type-overline" style={{ color: 'var(--pop)' }}>{p.badge}</span>
+              <h3 className="type-h3" style={{ color: 'var(--text)' }}>{p.title}</h3>
+              <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.6, margin: 0 }}>{p.desc}</p>
+            </div>
+          ))}
         </div>
-      </motion.div>
+      </div>
 
       {/* ═══ Trust Badges ═══ */}
       <motion.div {...an(15)} style={{ display: 'flex', justifyContent: 'center', gap: 32, flexWrap: 'wrap' }}>
@@ -1268,7 +1244,7 @@ export default function PremiumPage() {
             )}
           </button>
           <p style={{ fontSize: 11, color: 'var(--text3)', marginTop: 12 }}>
-            14-day money-back guarantee · No credit card required for Basic
+            14-day money-back guarantee, no credit card required for Basic
           </p>
         </div>
       </motion.div>

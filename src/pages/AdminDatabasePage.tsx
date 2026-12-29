@@ -81,7 +81,7 @@ export default function AdminDatabasePage() {
             </span>
           </div>
           <p style={{ margin: '6px 0 0', color: 'var(--text2)', fontSize: 14 }}>
-            Explore collections and documents in real time directly from your browser.
+            Explore collections and live documents directly from your browser.
           </p>
         </div>
 

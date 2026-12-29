@@ -150,25 +150,21 @@ export default function SignupPage() {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: '24px 16px' }}>
       <div className="ambient-stage" aria-hidden="true">
-        <div className="ambient-orb ambient-orb--warm" />
-        <div className="ambient-orb ambient-orb--amber" />
-        <div className="ambient-orb ambient-orb--cool" />
         <div className="ambient-grid-overlay" />
       </div>
 
       <motion.div
         className="glass-layer-3"
         style={{ width: '100%', maxWidth: 448, padding: '32px', zIndex: 1 }}
-        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
       >
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
           <Link to="/login" aria-label="FinSight Home">
             <FinSightLogo size={48} className="app-logo auth-blend" style={{ cursor: 'pointer' }} />
           </Link>
         </div>
-        <div className="type-overline" style={{ color: 'var(--pop)', marginBottom: 8, textAlign: 'center' }}>Secure Registration</div>
         <h1 className="type-h1" style={{ marginBottom: 8, textAlign: 'center' }}>Create your account</h1>
-        <p className="type-body" style={{ marginBottom: 24, textAlign: 'center' }}>Private on-device statement analysis, automated ledger audits, and capital tracking.</p>
+        <p className="type-body" style={{ marginBottom: 24, textAlign: 'center' }}>Client-side statement parsing, ledger categorization, and capital tracking.</p>
 
         {error && (
           <div style={{ padding: '12px 16px', background: 'rgba(220, 38, 38, 0.08)', color: 'var(--red)', borderRadius: 8, fontSize: 13, fontWeight: 500, marginBottom: 16, border: '1px solid rgba(220, 38, 38, 0.25)', display: 'flex', flexDirection: 'column', gap: 6 }}>

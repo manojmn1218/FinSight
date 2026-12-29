@@ -25,10 +25,9 @@ export default function AdminLayout() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Inter', sans-serif", position: 'relative' }}>
-      {/* Executive Console Ambient Light Backdrop */}
+      {/* Executive Console Architectural Grid Backdrop */}
       <div className="ambient-stage" style={{ position: 'fixed', inset: 0, zIndex: 0 }} aria-hidden="true">
-        <div className="ambient-orb ambient-orb--warm" style={{ top: '-12%', left: '14%' }} />
-        <div className="ambient-orb ambient-orb--cool" style={{ bottom: '-12%', right: '8%' }} />
+        <div className="ambient-grid-overlay" />
       </div>
       {/* Mobile toggle button */}
       <button
@@ -55,7 +54,7 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* Sidebar (Layered Frosted Glass Rail on 8pt Grid) */}
+      {/* Sidebar (Layered Obsidian Glass Rail on 8pt Grid) */}
       <aside className={`sidebar-collapsible${mobileOpen ? ' open' : ''}`} style={{
         width: 248,
         height: '100vh',
@@ -63,7 +62,7 @@ export default function AdminLayout() {
         overflowY: 'hidden',
         overflowX: 'hidden',
         padding: '16px 12px 8px',
-        background: 'rgba(239, 233, 222, 0.74)',
+        background: 'rgba(15, 19, 28, 0.88)',
         backdropFilter: 'blur(24px) saturate(150%)',
         WebkitBackdropFilter: 'blur(24px) saturate(150%)',
         borderRight: '1px solid var(--border)',
@@ -140,13 +139,13 @@ export default function AdminLayout() {
           })}
         </nav>
 
-        {/* Session timer pill */}
+        {/* Session timer */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 6,
           padding: '6px 12px', margin: '0 4px',
-          borderRadius: 999,
-          background: sessionLow ? 'rgba(248,113,113,0.08)' : 'var(--surface)',
-          border: `1px solid ${sessionLow ? 'rgba(248,113,113,0.15)' : 'var(--border)'}`,
+          borderRadius: 8,
+          background: sessionLow ? 'rgba(248,113,113,0.1)' : 'var(--surface)',
+          border: `1px solid ${sessionLow ? 'rgba(248,113,113,0.25)' : 'var(--border)'}`,
           fontSize: 11, fontWeight: 600,
           color: sessionLow ? 'var(--red)' : 'var(--text3)',
         }}>
@@ -154,12 +153,6 @@ export default function AdminLayout() {
           <span>
             {formatSessionDuration(sessionTimeLeft, true)}
           </span>
-          <div style={{
-            width: 5, height: 5, borderRadius: '50%',
-            background: sessionLow ? 'var(--red)' : 'var(--green)',
-            animation: sessionLow ? 'pulse 1s infinite' : 'none',
-            marginLeft: 'auto',
-          }} />
         </div>
       </aside>
 
@@ -199,7 +192,7 @@ export default function AdminLayout() {
           zIndex: 2,
         }}>
           <div>
-            &copy; {new Date().getFullYear()} FinSight Executive Console • Internal Administration Only
+            &copy; {new Date().getFullYear()} FinSight Executive Console — Internal Administration Only
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <Link to="/legal" style={{ color: 'var(--text3)', textDecoration: 'none' }}>Legal Hub</Link>

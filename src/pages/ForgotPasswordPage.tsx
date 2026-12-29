@@ -164,9 +164,6 @@ export default function ForgotPasswordPage() {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: 24 }}>
       <div className="ambient-stage" aria-hidden="true">
-        <div className="ambient-orb ambient-orb--warm" />
-        <div className="ambient-orb ambient-orb--amber" />
-        <div className="ambient-orb ambient-orb--cool" />
         <div className="ambient-grid-overlay" />
       </div>
 

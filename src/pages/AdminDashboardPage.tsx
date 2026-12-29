@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Users, CreditCard, ShieldAlert, Server, ArrowUpRight } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useFinance } from '../context/FinanceContext';
 import PageHero from '../components/PageHero';
@@ -42,30 +41,24 @@ export default function AdminDashboardPage() {
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <PageHero
         variant="obsidian"
-        eyebrow={<><ShieldAlert size={12} /><span>Executive Central Control</span></>}
         title="Dashboard Overview"
         subtitle="Platform-wide telemetry, recurring subscription revenue (MRR), active user clusters, and live infrastructure status."
       >
-        {/* KPI Cards inside Full-Bleed Obsidian Hero */}
-        <div className="responsive-grid-4" style={{ gap: 16 }}>
+        {/* Open Hairline KPI Strip inside Full-Bleed Obsidian Hero */}
+        <div className="kpi-strip">
           {[
-            { label: 'Platform Users (Active)', value: String(activeUsers), icon: Users, trend: `+${allUsers.length} total`, clr: '#93c5fd', bg: 'rgba(59,130,246,0.18)' },
-            { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, icon: CreditCard, trend: appRevenue > 0 ? '+Growth' : 'Stable', clr: '#6ee7b7', bg: 'rgba(52,211,153,0.18)' },
-            { label: 'Server Load', value: `${Math.min(100, activeUsers * 2)}%`, icon: Server, trend: 'Stable', clr: '#fcd34d', bg: 'rgba(245,158,11,0.18)' },
-            { label: 'Active Sessions', value: String(allUsers.length), icon: ShieldAlert, trend: 'Current', clr: '#ff966b', bg: 'rgba(255,107,53,0.18)' },
-          ].map((k, i) => (
-            <motion.div key={k.label} className="glass-dark-elevated" style={{ padding: 24 }} {...an(i)}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 12, background: k.bg, color: k.clr, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <k.icon size={20} />
-                </div>
-                <span className="badge" style={{ background: k.bg, color: k.clr }}>
-                  {k.trend.startsWith('+') && <ArrowUpRight size={11}/>}{k.trend}
-                </span>
+            { label: 'Platform Users (Active)', value: String(activeUsers), trend: `${allUsers.length} registered`, clr: 'var(--blue)' },
+            { label: 'Total MRR', value: `₹${appRevenue.toLocaleString('en-IN')}`, trend: appRevenue > 0 ? 'Growing' : 'Stable', clr: 'var(--green)' },
+            { label: 'Server Load', value: `${Math.min(100, activeUsers * 2)}%`, trend: 'Nominal', clr: 'var(--amber)' },
+            { label: 'Active Sessions', value: String(allUsers.length), trend: 'Current', clr: 'var(--pop)' },
+          ].map(k => (
+            <div key={k.label} className="kpi-cell">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                <span className="type-overline">{k.label}</span>
+                <span style={{ fontSize: 11, fontWeight: 600, color: k.clr }}>{k.trend}</span>
               </div>
-              <p className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.65)', marginBottom: 4 }}>{k.label}</p>
-              <h2 className="type-h1 tnum" style={{ color: '#FAF8F5' }}>{k.value}</h2>
-            </motion.div>
+              <h2 className="type-h1 tnum" style={{ color: 'var(--text)' }}>{k.value}</h2>
+            </div>
           ))}
         </div>
       </PageHero>

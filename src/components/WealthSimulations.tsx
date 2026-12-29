@@ -238,7 +238,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
           />
           <span style={{ color: 'var(--text)' }}>
             {engineStatus?.status === 'healthy' || engineStatus?.status === 'ok'
-              ? `NumPy ${engineStatus?.libraries?.numpy || '2.5'} • Pandas ${engineStatus?.libraries?.pandas || '3.1'}`
+              ? `NumPy ${engineStatus?.libraries?.numpy || '2.5'} / Pandas ${engineStatus?.libraries?.pandas || '3.1'}`
               : 'Mathematical Engine'}
           </span>
           <span

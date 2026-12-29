@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
-import { TrendingUp, Sparkles, BarChart3, RefreshCw, AlertTriangle, CheckCircle2, Lock } from 'lucide-react';
+import { TrendingUp, BarChart3, RefreshCw, AlertTriangle, CheckCircle2, Lock } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { computeMonthSummaries, detectRecurringGrouped } from '../utils/transactionParser';
 import { CATEGORY_CONFIG } from '../utils/types';
@@ -110,30 +110,24 @@ export default function AnalyticsPage() {
 
   return (
     <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Full-Bleed Editorial Telemetry Hero */}
+      {/* Full-Bleed Obsidian Telemetry Hero */}
       <PageHero
-        variant="editorial"
-        eyebrow={
-          <>
-            <BarChart3 size={12} />
-            <span>Cash Flow &amp; Burn Diagnostics</span>
-          </>
-        }
+        variant="obsidian"
         title="Spending Analytics"
-        subtitle={`Real-time category breakdowns, monthly cash trends, and recurring burden across ${txns.length} recorded transactions.`}
+        subtitle={`Category breakdowns, monthly cash trends, and recurring burden across ${txns.length} recorded transactions.`}
       >
-        <div className="responsive-grid-3" style={{ gap: 16 }}>
-          <div className="glass-layer-2" style={{ padding: '16px 24px' }}>
+        <div className="kpi-strip kpi-strip--3">
+          <div className="kpi-cell">
             <span className="type-overline">Top Expense Driver</span>
-            <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals[0]?.name || '—'}</p>
+            <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals[0]?.name || 'None'}</p>
             <p className="type-caption tnum" style={{ marginTop: 2 }}>{catTotals[0] ? fmt(catTotals[0].value) : 'No expenses'}</p>
           </div>
-          <div className="glass-layer-2" style={{ padding: '16px 24px' }}>
+          <div className="kpi-cell">
             <span className="type-overline">Active Categories</span>
             <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals.length}</p>
             <p className="type-caption" style={{ marginTop: 2 }}>Categorized ledger streams</p>
           </div>
-          <div className="glass-layer-2" style={{ padding: '16px 24px' }}>
+          <div className="kpi-cell">
             <span className="type-overline">Recurring Burden</span>
             <p className="type-h2 tnum" style={{ marginTop: 4, color: highCostCount > 0 ? 'var(--amber)' : 'var(--text)' }}>
               ~{fmt(totalRecurringAnnual)}/yr
@@ -199,7 +193,7 @@ export default function AnalyticsPage() {
       {savingsTimeline.length > 1 && (
         <motion.div className="panel" style={{ padding: 24, position: 'relative', overflow: 'hidden' }} {...an(2)}>
           {data.currentPlan === 'Basic' && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(9, 11, 16, 0.88)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
               <Lock size={24} color="var(--pop)" />
               <h4 className="type-h3">Cumulative Savings Trend</h4>
               <p className="type-body" style={{ maxWidth: 360 }}>Track your total savings growth over time and view projections.</p>
@@ -232,18 +226,18 @@ export default function AnalyticsPage() {
         {/* Recommendations */}
         <motion.div style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'relative', overflow: 'hidden' }} {...an(3)}>
           {data.currentPlan === 'Basic' && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center', borderRadius: 'var(--radius)' }}>
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(9, 11, 16, 0.88)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center', borderRadius: 'var(--radius)' }}>
               <Lock size={20} color="var(--pop)" />
               <h4 className="type-h3">AI Smart Recommendations</h4>
               <p className="type-body" style={{ maxWidth: 260 }}>Get customized saving recommendations and budget allocations based on your cash flow.</p>
               <Link to="/premium" className="btn-primary" style={{ padding: '8px 16px', fontSize: 12, marginTop: 4 }}>Unlock Pro</Link>
             </div>
           )}
-          <h3 className="type-h3" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={18} color="var(--amber)" /> AI Recommendations
+          <h3 className="type-h3">
+            Recommendations
           </h3>
           {recommendations.map((rec, i) => (
-            <div key={i} className="panel" style={{ padding: '16px 24px', borderLeft: `3px solid ${rec.color}` }}>
+            <div key={i} className="glass-layer-1" style={{ padding: '16px 24px' }}>
               <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 6, color: rec.color }}>{rec.title}</h4>
               <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.6 }}>{rec.desc}</p>
             </div>
@@ -253,7 +247,7 @@ export default function AnalyticsPage() {
         {/* Enhanced Recurring Payments */}
         <motion.div className="panel" style={{ padding: 24, position: 'relative', overflow: 'hidden' }} {...an(4)}>
           {data.currentPlan === 'Basic' && (
-            <div style={{ position: 'absolute', inset: 0, background: 'rgba(248, 245, 238, 0.86)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(9, 11, 16, 0.88)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
               <Lock size={20} color="var(--pop)" />
               <h4 className="type-h3">Recurring Payment Detection</h4>
               <p className="type-body" style={{ maxWidth: 260 }}>Identify duplicate charges and subscription services dynamically from statements.</p>
@@ -305,7 +299,7 @@ export default function AnalyticsPage() {
                             )}
                           </div>
                           <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>
-                            {rg.frequency} · {rg.occurrences}x · last {new Date(rg.lastDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                            {rg.frequency}, {rg.occurrences}x, last {new Date(rg.lastDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                           </div>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: 12 }}>

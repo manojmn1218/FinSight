@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 const ROUTE_META: Record<string, { title: string; desc: string }> = {
   '/dashboard': {
     title: 'FinSight — Financial Intelligence Dashboard',
-    desc: 'Monitor real-time net worth, monthly cashflow, anomaly detection, and budget health score.',
+    desc: 'Monitor net worth, monthly cashflow, anomaly detection, and budget health score.',
   },
   '/transactions': {
     title: 'Transactions & Statements — FinSight',

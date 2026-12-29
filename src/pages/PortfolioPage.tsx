@@ -1,13 +1,12 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { Crown, Plus, Trash2, Calendar, UserCheck, Wallet, LineChart, Briefcase, X, Brain, TrendingUp, BarChart3, Zap, Shield, ArrowUpRight, Info, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Calendar, UserCheck, LineChart, Briefcase, X, Brain, TrendingUp, BarChart3, Zap, Shield, ArrowUpRight, Info, RefreshCw, Loader2 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { fetchQuotesWithCache } from '../utils/stockApi';
 import type { StockQuote } from '../utils/stockApi';
-import Tilt3DCard from '../components/3d/Tilt3DCard';
 import InteractiveCard3D from '../components/3d/InteractiveCard3D';
 import WealthSimulations from '../components/WealthSimulations';
 import PageHero from '../components/PageHero';
@@ -409,17 +408,11 @@ export default function PortfolioPage() {
       <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 32, paddingBottom: 48 }}>
         <PageHero
           variant="obsidian"
-          eyebrow={
-            <>
-              <Crown size={12} />
-              <span>Wealth Exclusive</span>
-            </>
-          }
           title="Net Worth & Multi-Asset Tracking"
-          subtitle="Consolidate your mutual funds, equity portfolios, gold, crypto, and real estate assets inside one unified sovereign balance sheet with direct advisory sessions."
+          subtitle="Consolidate your mutual funds, equity portfolios, gold, crypto, and real estate assets inside one unified balance sheet with direct advisory sessions."
           actions={
             <Link to="/premium" className="btn-primary" style={{ padding: '12px 24px', fontSize: 14 }}>
-              Upgrade to Wealth Plan <ArrowUpRight size={16} />
+              Upgrade to Wealth Plan
             </Link>
           }
         >
@@ -427,16 +420,17 @@ export default function PortfolioPage() {
           <div className="glass-dark-elevated" style={{ padding: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
               <InteractiveCard3D
-                balance={2005000}
+                balance={0}
+                stealthMode={true}
                 userName={data.userName || 'Wealth Client'}
-                bankName="FinSight Wealth Reserve"
-                isStatementBalance={true}
+                bankName="FinSight"
+                isStatementBalance={false}
               />
             </div>
             <div>
-              <h2 className="type-h2" style={{ color: '#FAF8F5', marginBottom: 8 }}>Wealth Management Dashboard</h2>
-              <p style={{ fontSize: 14, color: 'rgba(250, 248, 245, 0.72)', maxWidth: 520, marginBottom: 24, lineHeight: 1.6 }}>
-                Track total asset allocation, monitor net worth growth timelines, calculate real-time asset returns, and schedule your monthly 1-on-1 call with a certified financial advisor.
+              <h2 className="type-h2" style={{ color: 'var(--text)', marginBottom: 8 }}>Wealth Management Dashboard</h2>
+              <p className="type-body" style={{ maxWidth: 520, marginBottom: 24 }}>
+                Track total asset allocation, monitor net worth growth timelines, compute live asset valuations, and schedule monthly calls with a certified financial advisor.
               </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
                 {[
@@ -445,7 +439,7 @@ export default function PortfolioPage() {
                   'Live Equities & SIP Engine',
                   '1-on-1 Advisor Sessions',
                 ].map(b => (
-                  <span key={b} style={{ fontSize: 12, fontWeight: 500, color: '#FAF8F5', padding: '6px 14px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: 999, border: '1px solid rgba(255, 255, 255, 0.16)' }}>{b}</span>
+                  <span key={b} style={{ fontSize: 12, fontWeight: 500, color: 'var(--text2)', padding: '6px 14px', background: 'var(--surface)', borderRadius: 999, border: '1px solid var(--border)' }}>{b}</span>
                 ))}
               </div>
             </div>
@@ -463,65 +457,32 @@ export default function PortfolioPage() {
       {/* Full-Bleed Obsidian Wealth Command Hero */}
       <PageHero
         variant="obsidian"
-        eyebrow={
-          <>
-            <Crown size={12} />
-            <span>Sovereign Asset Intelligence</span>
-          </>
-        }
         title="Wealth & Assets Tracker"
-        subtitle="Manage multi-class asset allocations, real-time net worth valuations, equity projections, and advisor scheduling."
+        subtitle="Manage multi-class asset allocations, live net worth valuations, equity projections, and advisor scheduling."
         actions={
           <button className="btn-primary" onClick={() => setShowAddModal(true)} style={{ padding: '10px 20px', fontSize: 13 }}>
             <Plus size={16} /> Add Asset
           </button>
         }
       >
-        {/* Top Cards Row inside Hero with Layered Obsidian Glass */}
-        <div className="responsive-grid-3" style={{ gap: 16 }}>
-          <motion.div {...an(1)}>
-            <Tilt3DCard glowColor="rgba(21, 128, 61, 0.3)" maxTilt={7} style={{ height: '100%' }}>
-              <div className="glass-dark-elevated" style={{ padding: 24, height: '100%', margin: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(52,211,153,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Wallet size={18} color="#6ee7b7" />
-                  </div>
-                  <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.65)' }}>Total Assets Valuation</span>
-                </div>
-                <p className="type-h1 tnum" style={{ color: '#FAF8F5' }}>{fmt(totalPortfolioValue)}</p>
-              </div>
-            </Tilt3DCard>
-          </motion.div>
+        {/* Open Hairline Metric Strip inside Hero (Breaks 3-icon-card pattern) */}
+        <div className="kpi-strip kpi-strip--3">
+          <div className="kpi-cell">
+            <span className="type-overline">Total Assets Valuation</span>
+            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{fmt(totalPortfolioValue)}</p>
+          </div>
 
-          <motion.div {...an(2)}>
-            <Tilt3DCard glowColor="rgba(234, 88, 12, 0.3)" maxTilt={7} style={{ height: '100%' }}>
-              <div className="glass-dark-elevated" style={{ padding: 24, height: '100%', margin: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(255,107,53,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Briefcase size={18} color="#ff966b" />
-                  </div>
-                  <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.65)' }}>Asset Classes</span>
-                </div>
-                <p className="type-h1 tnum" style={{ color: '#FAF8F5' }}>{categoryTotals.length} categories</p>
-              </div>
-            </Tilt3DCard>
-          </motion.div>
+          <div className="kpi-cell">
+            <span className="type-overline">Asset Classes</span>
+            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{categoryTotals.length} categories</p>
+          </div>
 
-          <motion.div {...an(3)}>
-            <Tilt3DCard glowColor="rgba(245, 158, 11, 0.3)" maxTilt={7} style={{ height: '100%' }}>
-              <div className="glass-dark-elevated" style={{ padding: 24, height: '100%', margin: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(245,158,11,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <UserCheck size={18} color="#fcd34d" />
-                  </div>
-                  <span className="type-overline" style={{ color: 'rgba(250, 248, 245, 0.65)' }}>Advisor Consultations</span>
-                </div>
-                <p className="type-h3" style={{ color: advisorBooked ? '#6ee7b7' : '#fcd34d', marginTop: 4 }}>
-                  {advisorBooked ? `Booked for ${new Date(advisorDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : '1 Monthly Session Available'}
-                </p>
-              </div>
-            </Tilt3DCard>
-          </motion.div>
+          <div className="kpi-cell">
+            <span className="type-overline">Advisor Consultations</span>
+            <p className="type-h3" style={{ color: advisorBooked ? 'var(--green)' : 'var(--amber)', marginTop: 4 }}>
+              {advisorBooked ? `Booked for ${new Date(advisorDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : '1 Monthly Session Available'}
+            </p>
+          </div>
         </div>
       </PageHero>
 
@@ -630,7 +591,7 @@ export default function PortfolioPage() {
                           <Trash2 size={14} />
                         </button>
                       ) : (
-                        <span style={{ fontSize: 11, color: 'var(--text3)', fontStyle: 'italic' }}>Auto</span>
+                        <span style={{ fontSize: 11, color: 'var(--text3)' }}>Auto</span>
                       )}
                     </td>
                   </tr>
@@ -715,7 +676,7 @@ export default function PortfolioPage() {
               }}>Live Feed</span>
             </h2>
             <p style={{ fontSize: 13, color: 'var(--text2)', marginTop: 2 }}>
-              Real-time market analytics & personalized growth picks{lastFetchTime && <span style={{ color: 'var(--text3)' }}> • Updated {lastFetchTime}</span>}
+              Market analytics and personalized growth picks{lastFetchTime && <span style={{ color: 'var(--text3)' }}> (Updated {lastFetchTime})</span>}
             </p>
           </div>
         </div>
@@ -756,7 +717,7 @@ export default function PortfolioPage() {
               <TrendingUp size={16} color="#34d399" /> Recommended Stocks
             </h3>
             <span className="badge" style={{ background: 'rgba(52,211,153,0.1)', color: '#34d399', fontSize: 10 }}>
-              {stockPicks.length} picks • 6-month horizon
+              {stockPicks.length} picks (6-month horizon)
             </span>
           </div>
           <div style={{ overflowX: 'auto' }}>
@@ -892,22 +853,18 @@ export default function PortfolioPage() {
 
           {/* Sentiment Indicator */}
           <div style={{ textAlign: 'center', padding: '12px 0' }}>
-            <motion.div
+            <div
               style={{
                 width: 56, height: 56, borderRadius: '50%', margin: '0 auto 12px',
-                background: `${marketOutlook.color}20`,
-                border: `2px solid ${marketOutlook.color}60`,
+                background: `${marketOutlook.color}18`,
+                border: `1.5px solid ${marketOutlook.color}50`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
-              animate={{ boxShadow: [`0 0 0px ${marketOutlook.color}00`, `0 0 20px ${marketOutlook.color}40`, `0 0 0px ${marketOutlook.color}00`] }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
             >
-              <span style={{ fontSize: 22 }}>
-                {marketOutlook.sentiment === 'Bullish' ? '🐂' : marketOutlook.sentiment === 'Neutral' ? '⚖️' : '🐻'}
-              </span>
-            </motion.div>
+              <BarChart3 size={24} color={marketOutlook.color} />
+            </div>
             <div style={{ fontSize: 18, fontWeight: 800, color: marketOutlook.color }}>{marketOutlook.sentiment}</div>
-            <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>AI Market Sentiment</div>
+            <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>Market Sentiment Indicator</div>
           </div>
 
           {/* Index Directions */}
@@ -958,7 +915,7 @@ export default function PortfolioPage() {
       <motion.div {...an(11)}>
         <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
           <TrendingUp size={16} color="var(--pop)" /> Suggested Systematic Investment Allocation
-          <span style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 400 }}>• auto-calculated from your savings</span>
+          <span style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 400 }}>— derived from your monthly savings</span>
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sipRecs.length}, 1fr)`, gap: 14 }}>
           {sipRecs.map((sip, i) => (

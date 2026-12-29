@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Building2, Phone, ArrowRight, Loader2, CheckCircle2, AlertCircle, Shield, X, Landmark, RefreshCw, ExternalLink, Wifi } from 'lucide-react';
+import { Building2, Phone, Loader2, CheckCircle2, AlertCircle, Shield, X, Landmark, RefreshCw, ExternalLink, Wifi } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { createConsent, fetchBankData } from '../utils/setuApi';
 import type { BankDataResult } from '../utils/setuApi';
@@ -296,7 +296,7 @@ export default function BankConnect({ isOpen, onClose, onSuccess }: BankConnectP
                       style={{ width: '100%', padding: '13px', fontSize: 14, fontWeight: 600 }}
                       disabled={phone.replace(/\D/g, '').length !== 10}
                     >
-                      Connect My Account <ArrowRight size={16} />
+                      Connect My Account
                     </button>
 
                     <p style={{ fontSize: 11, color: 'var(--text3)', textAlign: 'center', marginTop: 12, lineHeight: 1.5 }}>
@@ -403,7 +403,7 @@ export default function BankConnect({ isOpen, onClose, onSuccess }: BankConnectP
                               {fetchResult.accountInfo.maskedAccNumber}
                             </p>
                             <p style={{ fontSize: 11, color: 'var(--text3)' }}>
-                              {fetchResult.accountInfo.accountType} · {fetchResult.accountInfo.branch || 'Bank Account'}
+                              {fetchResult.accountInfo.accountType} ({fetchResult.accountInfo.branch || 'Bank Account'})
                             </p>
                           </div>
                         </div>

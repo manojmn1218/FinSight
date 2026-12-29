@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFinance } from '../context/FinanceContext';
-import { User, DollarSign, CreditCard, Target, ArrowRight, ArrowLeft, Check, Sparkles, AlertCircle } from 'lucide-react';
+import { User, DollarSign, CreditCard, Target, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 import FinSightLogo from '../components/FinSightLogo';
 
 const STEPS = [
@@ -72,15 +72,12 @@ export default function OnboardingPage() {
   return (
     <div className="onboarding-container" style={{ display: 'flex', minHeight: '100vh', position: 'relative' }}>
       {/* Ambient Light Stage */}
-      <div className="ambient-stage" style={{ position: 'fixed', inset: 0 }} aria-hidden="true">
-        <div className="ambient-orb ambient-orb--warm" />
-        <div className="ambient-orb ambient-orb--amber" />
-        <div className="ambient-orb ambient-orb--cool" />
+      <div className="ambient-stage" aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>
 
       {/* Sidebar progress */}
-      <div className="onboarding-sidebar" style={{ width: 248, padding: '32px 24px', background: 'rgba(239, 233, 222, 0.74)', backdropFilter: 'blur(24px)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
+      <div className="onboarding-sidebar" style={{ width: 248, padding: '32px 24px', background: 'rgba(15, 19, 28, 0.88)', backdropFilter: 'blur(24px)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
         <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 48, textDecoration: 'none', color: 'inherit' }}>
           <FinSightLogo size={34} className="app-logo" />
           <span style={{ fontSize: 18, fontWeight: 700 }}>FinSight</span>
@@ -181,7 +178,7 @@ export default function OnboardingPage() {
 
                 {/* Summary */}
                 <div className="glass-layer-2" style={{ textAlign: 'left', padding: 24 }}>
-                  <h4 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, marginBottom: 16 }}><Sparkles size={18} color="var(--amber)" /> Budget Summary</h4>
+                  <h4 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Budget Summary</h4>
                   {[
                     { label: 'Monthly Income', val: `₹${incNum.toLocaleString('en-IN')}`, color: 'var(--green)' },
                     { label: 'Total Expenses', val: `− ₹${totalExp.toLocaleString('en-IN')}`, color: 'var(--pink)' },
@@ -230,18 +227,17 @@ export default function OnboardingPage() {
           <div style={{ flex: 1 }} />
           {step < 3 ? (
             <button type="button" disabled={!canNext()} onClick={() => setStep(step + 1)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 28px', borderRadius: 999, border: 'none', background: canNext() ? 'var(--grad)' : 'var(--bg3)', color: canNext() ? '#fff' : 'var(--text3)', fontSize: 14, fontWeight: 600, cursor: canNext() ? 'pointer' : 'not-allowed', fontFamily: 'inherit', boxShadow: canNext() ? '0 4px 20px rgba(255,107,53,0.35)' : 'none' }}>
-              Continue <ArrowRight size={16} />
+              Continue
             </button>
           ) : (
-            <button type="button" onClick={finish} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 28px', borderRadius: 999, border: 'none', background: 'var(--grad)', color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 0 30px rgba(255,107,53,0.45)', animation: 'pulse 2s ease-in-out infinite' }}>
-              <Sparkles size={16} /> Launch My Dashboard
+            <button type="button" onClick={finish} className="btn-primary" style={{ padding: '14px 28px', fontSize: 15 }}>
+              <Check size={16} /> Launch Dashboard
             </button>
           )}
         </div>
       </div>
 
       <style>{`
-        @keyframes pulse { 0%,100%{box-shadow:0 0 20px rgba(255,107,53,0.3)} 50%{box-shadow:0 0 40px rgba(255,107,53,0.55)} }
         @media (max-width: 768px) {
           .onboarding-container { flex-direction: column !important; }
           .onboarding-sidebar { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border) !important; padding: 20px 16px !important; }

@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Upload, FileText, Search, Trash2, ChevronDown, ArrowUpDown,
   CheckCircle2, AlertCircle, Loader2, Lock, Eye, EyeOff, Landmark,
-  Check, X, ArrowUpRight, ArrowDownLeft, Sliders,
-  ShieldCheck, RefreshCw, Layers, ChevronLeft, ChevronRight, FolderCheck
+  Check, X, Sliders,
+  ShieldCheck, RefreshCw, Layers, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { parsePdfFile, extractTransactions, extractClosingBalance, PasswordRequiredError } from '../utils/transactionParser';
@@ -47,22 +47,22 @@ function formatTransactionDisplay(tx: Transaction) {
     const cat = tx.category || 'Transfer';
 
     const categoryTitles: Record<string, string> = {
-      'Food & Dining': `${cat} • ${typeLabel} Payment`,
-      'Shopping': `${cat} • ${typeLabel} Purchase`,
-      'Transport': `${cat} • Ride / Fuel`,
-      'Utilities': `${cat} • Utility Bill Payment`,
-      'Rent': `House Rent • ${typeLabel} Transfer`,
-      'Subscriptions': `Subscription • ${typeLabel} Auto-Debit`,
-      'Health': `Health & Medical • ${typeLabel} Payment`,
+      'Food & Dining': `${cat} (${typeLabel} Payment)`,
+      'Shopping': `${cat} (${typeLabel} Purchase)`,
+      'Transport': `${cat} (Ride / Fuel)`,
+      'Utilities': `${cat} (Utility Bill Payment)`,
+      'Rent': `House Rent (${typeLabel} Transfer)`,
+      'Subscriptions': `Subscription (${typeLabel} Auto-Debit)`,
+      'Health': `Health & Medical (${typeLabel} Payment)`,
       'Education': `Education & Course Fee`,
-      'Salary': `Salary • Direct Deposit`,
+      'Salary': `Salary (Direct Deposit)`,
       'ATM': `ATM Cash Withdrawal`,
       'Transfer': isCredit ? `${typeLabel} Money Received` : `${typeLabel} Money Sent`,
       'Other': isCredit ? `${typeLabel} Credit Inflow` : `${typeLabel} Digital Payment`,
     };
 
     title = categoryTitles[cat] || (isCredit ? `${typeLabel} Transfer Inflow` : `${typeLabel} Payment`);
-    subtitle = `${typeLabel} • ${isCredit ? 'Credit Inflow' : 'Debit Outflow'}`;
+    subtitle = `${typeLabel} — ${isCredit ? 'Credit Inflow' : 'Debit Outflow'}`;
     return { title, subtitle };
   }
 
@@ -71,37 +71,37 @@ function formatTransactionDisplay(tx: Transaction) {
     if (/interest\s*dep/i.test(raw)) {
       return {
         title: 'Interest Deposit Transfer',
-        subtitle: `Bank A/C Interest • ${isCredit ? 'Credit Inflow' : 'Debit'}`,
+        subtitle: `Bank A/C Interest (${isCredit ? 'Credit Inflow' : 'Debit'})`,
       };
     }
     if (/interest\s*wdl/i.test(raw)) {
       return {
         title: 'Interest Withdrawal Transfer',
-        subtitle: `Bank A/C Interest Adjustment • ${isCredit ? 'Credit' : 'Debit Outflow'}`,
+        subtitle: `Bank A/C Interest Adjustment (${isCredit ? 'Credit' : 'Debit Outflow'})`,
       };
     }
     if (/cdm/i.test(raw)) {
       const isDep = /dep/i.test(raw);
       return {
         title: isDep ? 'CDM Cash Deposit Transfer' : 'CDM Cash Withdrawal Transfer',
-        subtitle: `Cash Deposit Machine • ${isDep ? 'Credit Inflow' : 'Debit Outflow'}`,
+        subtitle: `Cash Deposit Machine (${isDep ? 'Credit Inflow' : 'Debit Outflow'})`,
       };
     }
     if (/\b(?:dep|deposit)\s*tfr\b/i.test(raw)) {
       return {
         title: 'Account Deposit Transfer',
-        subtitle: `Direct Bank Deposit • ${isCredit ? 'Credit Inflow' : 'Debit'}`,
+        subtitle: `Direct Bank Deposit (${isCredit ? 'Credit Inflow' : 'Debit'})`,
       };
     }
     if (/\b(?:wdl|withdrawal)\s*tfr\b/i.test(raw)) {
       return {
         title: 'Account Withdrawal Transfer',
-        subtitle: `Direct Bank Withdrawal • ${isCredit ? 'Credit' : 'Debit Outflow'}`,
+        subtitle: `Direct Bank Withdrawal (${isCredit ? 'Credit' : 'Debit Outflow'})`,
       };
     }
     return {
       title: raw.replace(/\b(tfr|trf|trfr)\b/gi, 'Transfer').trim(),
-      subtitle: `Account Transfer • ${isCredit ? 'Credit Inflow' : 'Debit Outflow'}`,
+      subtitle: `Account Transfer (${isCredit ? 'Credit Inflow' : 'Debit Outflow'})`,
     };
   }
 
@@ -131,12 +131,12 @@ function formatTransactionDisplay(tx: Transaction) {
     if (merchant) {
       return {
         title: merchant.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()),
-        subtitle: `UPI • Ref: ${ref}` + (partB && partB !== merchant ? ` • ${partB}` : ''),
+        subtitle: `UPI Ref: ${ref}` + (partB && partB !== merchant ? `, ${partB}` : ''),
       };
     } else {
       return {
         title: `UPI Payment (Ref #${ref.slice(-6)})`,
-        subtitle: `UPI Ref: ${ref} • ${isCredit ? 'Credit' : 'Debit'}`,
+        subtitle: `UPI Ref: ${ref} (${isCredit ? 'Credit' : 'Debit'})`,
       };
     }
   }
@@ -644,15 +644,9 @@ export default function TransactionsPage() {
       {/* FULL-BLEED LEDGER HERO & 4-CARD METRIC STRIP   */}
       {/* ═══════════════════════════════════════════════ */}
       <PageHero
-        variant="editorial"
-        eyebrow={
-          <>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
-            <span>{aiStatus?.activeProvider === 'gemini' ? 'FinSight AI Engine' : 'Auto-Categorization Pipeline'}</span>
-          </>
-        }
+        variant="obsidian"
         title="Transactions"
-        subtitle="Unified financial ledger with dual-pipeline PDF statement OCR and deterministic 12-category classification."
+        subtitle={`Unified financial ledger with dual-pipeline PDF statement OCR and 12-category classification (${aiStatus?.activeProvider === 'gemini' ? 'FinSight AI Engine' : 'Rule-Based Engine'}).`}
         actions={
           <>
             <button
@@ -687,81 +681,41 @@ export default function TransactionsPage() {
           </>
         }
       >
-        {/* 4-COLUMN LAYERED GLASS TELEMETRY STRIP (8pt Grid) */}
+        {/* 4-COLUMN OPEN HAIRLINE KPI STRIP (8pt Grid) */}
         {txns.length > 0 && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-            {/* Card 1: Total Transactions */}
-            <div className="glass-layer-2" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{
-                width: 48, height: 48, borderRadius: 12,
-                background: 'var(--bg2)', border: '1px solid var(--border)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text)', flexShrink: 0,
-              }}>
-                <Layers size={22} />
-              </div>
-              <div>
-                <p className="type-overline" style={{ margin: 0 }}>Total Records</p>
-                <p className="type-h2 tnum" style={{ margin: '2px 0 0' }}>{txns.length}</p>
-                <p className="type-caption" style={{ margin: '2px 0 0' }}>
-                  {filtered.length !== txns.length ? `${filtered.length} filtered` : 'All statement & manual entries'}
-                </p>
-              </div>
+          <div className="kpi-strip">
+            <div className="kpi-cell">
+              <p className="type-overline" style={{ margin: 0 }}>Total Records</p>
+              <p className="type-h2 tnum" style={{ margin: '2px 0 0' }}>{txns.length}</p>
+              <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                {filtered.length !== txns.length ? `${filtered.length} filtered` : 'Statement & manual entries'}
+              </p>
             </div>
 
-            {/* Card 2: Total Credits */}
-            <div className="glass-layer-2 panel-glow" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{
-                width: 48, height: 48, borderRadius: 12,
-                background: 'rgba(21, 128, 61, 0.1)', border: '1px solid rgba(21, 128, 61, 0.22)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--green)', flexShrink: 0,
-              }}>
-                <ArrowDownLeft size={22} />
-              </div>
-              <div>
-                <p className="type-overline" style={{ margin: 0 }}>Total Inflow</p>
-                <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: '2px 0 0' }}>+{fmt(totalIncome)}</p>
-                <p className="type-caption" style={{ margin: '2px 0 0' }}>
-                  {txns.filter(t => t.amount > 0).length} credit entries
-                </p>
-              </div>
+            <div className="kpi-cell">
+              <p className="type-overline" style={{ margin: 0 }}>Total Inflow</p>
+              <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: '2px 0 0' }}>+{fmt(totalIncome)}</p>
+              <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                {txns.filter(t => t.amount > 0).length} credit entries
+              </p>
             </div>
 
-            {/* Card 3: Total Debits */}
-            <div className="glass-layer-2 panel-glow" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{
-                width: 48, height: 48, borderRadius: 12,
-                background: 'rgba(220, 38, 38, 0.08)', border: '1px solid rgba(220, 38, 38, 0.2)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--red)', flexShrink: 0,
-              }}>
-                <ArrowUpRight size={22} />
-              </div>
-              <div>
-                <p className="type-overline" style={{ margin: 0 }}>Total Outflow</p>
-                <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>-{fmt(totalExpense)}</p>
-                <p className="type-caption" style={{ margin: '2px 0 0' }}>
-                  {txns.filter(t => t.amount < 0).length} debit expenses
-                </p>
-              </div>
+            <div className="kpi-cell">
+              <p className="type-overline" style={{ margin: 0 }}>Total Outflow</p>
+              <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>-{fmt(totalExpense)}</p>
+              <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                {txns.filter(t => t.amount < 0).length} debit expenses
+              </p>
             </div>
 
-            {/* Card 4: Active Categories */}
-            <div className="glass-layer-2 panel-glow" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{
-                width: 48, height: 48, borderRadius: 12,
-                background: 'rgba(234, 88, 12, 0.1)', border: '1px solid rgba(234, 88, 12, 0.22)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pop)', flexShrink: 0,
-              }}>
-                <FolderCheck size={22} />
-              </div>
-              <div>
-                <p className="type-overline" style={{ margin: 0 }}>Active Categories</p>
-                <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>
-                  {new Set(txns.map(t => t.category)).size} / 12
-                </p>
-                <p className="type-caption" style={{ margin: '2px 0 0' }}>
-                  Exact FinSight taxonomy
-                </p>
-              </div>
+            <div className="kpi-cell">
+              <p className="type-overline" style={{ margin: 0 }}>Active Categories</p>
+              <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>
+                {new Set(txns.map(t => t.category)).size} / 12
+              </p>
+              <p className="type-caption" style={{ margin: '2px 0 0' }}>
+                Exact FinSight taxonomy
+              </p>
             </div>
           </div>
         )}
@@ -803,7 +757,7 @@ export default function TransactionsPage() {
           </span>
           {(data.statementUploadsCount || 0) >= 3 ? (
             <Link to="/premium" style={{ color: 'var(--pop)', fontWeight: 650, textDecoration: 'none' }}>
-              Upgrade to Pro for Unlimited Uploads →
+              Upgrade to Pro for Unlimited Uploads
             </Link>
           ) : (
             <span style={{ color: 'var(--text3)' }}>Basic plan limit</span>
@@ -926,13 +880,13 @@ export default function TransactionsPage() {
             <span>
               <strong>Successfully imported {parseResult.count} transactions</strong> ({parseResult.range})
               {parseResult.closingBalanceApplied !== undefined && (
-                <span style={{ marginLeft: 8, color: 'var(--green)', fontWeight: 650 }}>
-                  • Dashboard Balance synced to <strong>{fmt(parseResult.closingBalanceApplied)}</strong>
+                <span style={{ marginLeft: 12, color: 'var(--green)', fontWeight: 650 }}>
+                  Dashboard Balance synced to <strong>{fmt(parseResult.closingBalanceApplied)}</strong>
                 </span>
               )}
               {parseResult.provider && (
-                <span style={{ marginLeft: 8, color: 'var(--text2)' }}>
-                  • Classified via <strong>{parseResult.provider}</strong>
+                <span style={{ marginLeft: 12, color: 'var(--text2)' }}>
+                  Classified via <strong>{parseResult.provider}</strong>
                 </span>
               )}
             </span>
