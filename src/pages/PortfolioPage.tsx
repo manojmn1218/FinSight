@@ -416,23 +416,16 @@ export default function PortfolioPage() {
             </Link>
           }
         >
-          {/* Full-Bleed Showcase Deck */}
-          <div className="glass-dark-elevated" style={{ padding: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-              <InteractiveCard3D
-                balance={0}
-                stealthMode={true}
-                userName={data.userName || 'Wealth Client'}
-                bankName="FinSight"
-                isStatementBalance={false}
-              />
-            </div>
-            <div>
-              <h2 className="type-h2" style={{ color: 'var(--text)', marginBottom: 8 }}>Wealth Management Dashboard</h2>
-              <p className="type-body" style={{ maxWidth: 520, marginBottom: 24 }}>
-                Track total asset allocation, monitor net worth growth timelines, compute live asset valuations, and schedule monthly calls with a certified financial advisor.
+          {/* Open Swiss 12-Col Z-Axis Showcase Deck */}
+          <div className="swiss-hero-stage">
+            <div className="swiss-hero-type-layer">
+              <div className="type-editorial-display" style={{ color: 'var(--text)' }}>
+                Wealth <span style={{ color: 'var(--text3)' }}>Vault.</span>
+              </div>
+              <p className="type-body" style={{ maxWidth: 460 }}>
+                Track total asset allocation, monitor net worth growth timelines, compute live asset valuations, and schedule monthly advisory calls.
               </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
                 {[
                   'Unlimited Asset Classes',
                   'Net Worth Timeline',
@@ -442,6 +435,16 @@ export default function PortfolioPage() {
                   <span key={b} style={{ fontSize: 12, fontWeight: 500, color: 'var(--text2)', padding: '6px 14px', background: 'var(--surface)', borderRadius: 999, border: '1px solid var(--border)' }}>{b}</span>
                 ))}
               </div>
+            </div>
+
+            <div className="swiss-hero-object-layer" style={{ maxWidth: 390 }}>
+              <InteractiveCard3D
+                balance={0}
+                stealthMode={true}
+                userName={data.userName || 'Wealth Client'}
+                bankName="FinSight"
+                isStatementBalance={false}
+              />
             </div>
           </div>
         </PageHero>
@@ -469,7 +472,7 @@ export default function PortfolioPage() {
         <div className="kpi-strip kpi-strip--3">
           <div className="kpi-cell">
             <span className="type-overline">Total Assets Valuation</span>
-            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{fmt(totalPortfolioValue)}</p>
+            <p className="type-display tnum" style={{ color: 'var(--text)', marginTop: 4 }}>{fmt(totalPortfolioValue)}</p>
           </div>
 
           <div className="kpi-cell">

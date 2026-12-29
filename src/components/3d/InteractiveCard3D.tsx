@@ -28,6 +28,7 @@ export default function InteractiveCard3D({
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -63,6 +64,10 @@ export default function InteractiveCard3D({
       })}`;
 
   const displayName = (userName || 'FINSIGHT MEMBER').toUpperCase();
+  const shadowX = (-rotateY * 1.15).toFixed(1);
+  const shadowY = (26 + rotateX * 0.85).toFixed(1);
+  const contactX = (-rotateY * 0.35).toFixed(1);
+  const contactY = (8 + rotateX * 0.3).toFixed(1);
 
   return (
     <div
@@ -88,9 +93,7 @@ export default function InteractiveCard3D({
           transform: `rotateX(${rotateX}deg) rotateY(${rotateY + (isFlipped ? 180 : 0)}deg)`,
           transition: 'transform 0.18s cubic-bezier(0.2, 0.8, 0.4, 1), box-shadow 0.25s ease',
           cursor: 'pointer',
-          boxShadow: glare.opacity > 0
-            ? '0 28px 60px -15px rgba(0, 0, 0, 0.75), 0 0 35px -5px rgba(129, 140, 248, 0.35)'
-            : '0 20px 45px -15px rgba(0, 0, 0, 0.6), 0 0 20px -5px rgba(0, 0, 0, 0.4)',
+          boxShadow: `${shadowX}px ${shadowY}px 58px -12px rgba(0, 0, 0, 0.88), ${contactX}px ${contactY}px 18px -4px rgba(0, 0, 0, 0.68)`,
         }}
         title="Click to flip card"
       >
@@ -102,8 +105,9 @@ export default function InteractiveCard3D({
             borderRadius: 20,
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
-            background: 'linear-gradient(135deg, #111422 0%, #0a0c14 45%, #181428 100%)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            background: 'linear-gradient(142deg, #1A202E 0%, #0D1119 48%, #121722 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 1px 0 0 rgba(255, 255, 255, 0.08)',
             padding: '22px 24px',
             display: 'flex',
             flexDirection: 'column',
@@ -111,12 +115,12 @@ export default function InteractiveCard3D({
             overflow: 'hidden',
           }}
         >
-          {/* Dynamic Glare & Specular Reflection */}
+          {/* Directional Studio Key Specular Reflection */}
           <div
             style={{
               position: 'absolute',
               inset: 0,
-              background: `radial-gradient(circle 240px at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, 0.22) 0%, rgba(192, 132, 252, 0.12) 40%, transparent 80%)`,
+              background: `radial-gradient(circle 250px at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, 0.26) 0%, rgba(226, 232, 240, 0.08) 42%, transparent 78%)`,
               opacity: glare.opacity,
               transition: 'opacity 0.25s ease',
               pointerEvents: 'none',

@@ -345,20 +345,39 @@ export default function LoginPage() {
         }}
       >
         {/* ───────────────────────────────────────────── */}
-        {/* LEFT WING: THE FINANCIAL LEDGER SHOWCASE      */}
+        {/* LEFT WING: SWISS Z-AXIS LEDGER SHOWCASE      */}
         {/* ───────────────────────────────────────────── */}
         <div className="login-telemetry-wing">
-          <div style={{ position: 'relative', zIndex: 1 }}>
-            <h2 className="type-h2" style={{ fontSize: 'clamp(20px, 2.2vh, 24px)', marginBottom: 8 }}>
-              Structured clarity for your personal balance sheet.
-            </h2>
-            <p className="type-body" style={{ fontSize: 13, lineHeight: 1.5, marginBottom: 'clamp(8px, 1.5vh, 16px)' }}>
-              Client-side encrypted statement parsing, automated cash runway tracking, and verified multi-account ledger aggregation.
-            </p>
+          <div className="z-break-stage" style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>
+            {/* Plane Z=1: Monumental Swiss Typography */}
+            <div className="z-plane-type" style={{ paddingRight: 16 }}>
+              <h2
+                className="type-editorial-display"
+                style={{
+                  fontSize: 'clamp(2.25rem, 4.1vh, 3.25rem)',
+                  lineHeight: 0.96,
+                  letterSpacing: '-0.045em',
+                  color: 'var(--text)',
+                  maxWidth: 390,
+                }}
+              >
+                Personal Capital,{' '}
+                <span style={{ color: 'var(--text3)' }}>Measured.</span>
+              </h2>
+            </div>
 
-            {/* Embedded Interactive 3D Card Showcase (Masked ledger preview, zero invented numbers) */}
-            <div style={{ display: 'flex', justifyContent: 'center', height: 192, margin: '8px 0 8px 0' }}>
-              <div style={{ transform: 'scale(0.84)', transformOrigin: 'top center', width: 380 }}>
+            {/* Plane Z=10: 3D Obsidian Card Breaking Across Type Baseline */}
+            <div
+              className="z-plane-object"
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                height: 184,
+                marginTop: '-20px',
+                paddingRight: 4,
+              }}
+            >
+              <div style={{ transform: 'scale(0.82) rotate(-1.5deg)', transformOrigin: 'top right', width: 380 }}>
                 <InteractiveCard3D
                   balance={0}
                   stealthMode={true}
@@ -370,8 +389,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Open Architectural Capabilities Strip (No 3-icon-card row, no fake metrics) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid var(--border)', paddingTop: 12, position: 'relative', zIndex: 1 }}>
+          {/* Open Architectural Capabilities Strip */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid var(--border)', paddingTop: 14, position: 'relative', zIndex: 1 }}>
             <div style={{ paddingRight: 12, borderRight: '1px solid var(--border)' }}>
               <div className="type-overline" style={{ fontSize: 9.5 }}>Statement Input</div>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>PDF, CSV, Excel</div>

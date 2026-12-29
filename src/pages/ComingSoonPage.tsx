@@ -9,18 +9,26 @@ export default function ComingSoonPage() {
   const { data } = useFinance();
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '76vh', textAlign: 'center', padding: 24, position: 'relative' }}>
-      <div className="glass-layer-3" style={{ padding: '48px 32px', maxWidth: 520, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={{ width: 200, height: 200, marginBottom: 16 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '72vh', padding: '32px 0', maxWidth: 1120, margin: '0 auto', width: '100%' }}>
+      <div className="swiss-hero-stage" style={{ width: '100%' }}>
+        <div className="swiss-hero-type-layer">
+          <h1 className="type-editorial-display" style={{ color: 'var(--text)' }}>
+            Module in active{' '}
+            <span style={{ color: 'var(--text3)' }}>engineering review.</span>
+          </h1>
+          <p className="type-lead" style={{ maxWidth: 440 }}>
+            This workspace module is undergoing final validation and will open in an upcoming FinSight release.
+          </p>
+          <div style={{ paddingTop: 8 }}>
+            <button onClick={() => nav(-1)} className="btn-primary" style={{ padding: '12px 26px', fontSize: 14 }}>
+              <ArrowLeft size={16} /> Go Back
+            </button>
+          </div>
+        </div>
+
+        <div className="swiss-hero-object-layer" style={{ height: 280 }}>
           <FinancialCore3D healthScore={data.monthlyIncome > 0 ? 60 : 40} savingsRate={data.savingsPercent || 20} />
         </div>
-        <h1 className="type-h1" style={{ marginBottom: 8 }}>Features in active development</h1>
-        <p className="type-lead" style={{ maxWidth: 440, marginBottom: 32 }}>
-          This module is currently under engineering review and will open in an upcoming FinSight release.
-        </p>
-        <button onClick={() => nav(-1)} className="btn-primary" style={{ padding: '12px 28px', fontSize: 14 }}>
-          <ArrowLeft size={16} /> Go Back
-        </button>
       </div>
     </div>
   );

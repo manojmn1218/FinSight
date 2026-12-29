@@ -8,7 +8,6 @@ import { CATEGORY_CONFIG } from '../utils/types';
 import CategoryIcon from '../components/CategoryIcon';
 import { computeMonthSummaries, detectRecurringGrouped } from '../utils/transactionParser';
 import type { Transaction, Category } from '../utils/types';
-import InteractiveCard3D from '../components/3d/InteractiveCard3D';
 import FinancialCore3D from '../components/3d/FinancialCore3D';
 import HealthGauge3D from '../components/3d/HealthGauge3D';
 import PageHero from '../components/PageHero';
@@ -472,7 +471,7 @@ export default function DashboardPage() {
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {/* Full-Bleed Obsidian Command Hero */}
+        {/* Full-Bleed Swiss Hero: 60% Open Negative Space + One Living Hero Moment */}
         <PageHero
           variant="obsidian"
           title={
@@ -480,11 +479,7 @@ export default function DashboardPage() {
               {greeting}, <span style={{ background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{data.userName || 'there'}</span>
             </>
           }
-          subtitle={
-            <>
-              Live balance standing at <strong className="tnum" style={{ color: 'var(--text)' }}>{fmt(txnStats.currentBalance)}</strong> across {txnStats.categoryBreakdown.length} active spending categories ({dateRange}, {txnStats.txnCount} transactions).
-            </>
-          }
+          subtitle={`${txnStats.txnCount} verified transactions across ${txnStats.categoryBreakdown.length} spending categories (${dateRange}).`}
           actions={
             <>
               <button
@@ -509,63 +504,36 @@ export default function DashboardPage() {
             </>
           }
         >
-          {/* 3D Wealth Command Center Deck */}
-          <div className="dashboard-hero-3d" style={{ gap: 24 }}>
-            {/* Interactive 3D Obsidian Card */}
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <InteractiveCard3D
-                balance={txnStats.currentBalance}
-                userName={data.userName}
-                isStatementBalance={txnStats.isStatementBalance}
-              />
-            </div>
-
-            {/* Layered Obsidian Glass Financial Engine & Telemetry */}
-            <div
-              className="glass-dark-elevated"
-              style={{
-                padding: '24px',
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 24,
-                position: 'relative',
-                overflow: 'hidden',
-                minHeight: 226,
-              }}
-            >
-              <div style={{ flex: 1, zIndex: 2 }}>
-                <h2 className="type-h2" style={{ color: 'var(--text)', marginBottom: 8 }}>
-                  Live Financial Core
-                </h2>
-                <p className="type-body" style={{ maxWidth: 400, marginBottom: 20 }}>
-                  Synthesized across {txnStats.txnCount} transactions in {txnStats.categoryBreakdown.length} spending categories with {txnStats.savingsRate}% capital retention.
-                </p>
-                <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <div>
-                    <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Daily Burn</span>
-                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}/day</span>
-                  </div>
-                  <div style={{ width: 1, height: 24, background: 'var(--border)' }} />
-                  <div>
-                    <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Net Cash Flow</span>
-                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                      {fmt(txnStats.netCashFlow)}
-                    </span>
-                  </div>
-                  <div style={{ width: 1, height: 24, background: 'var(--border)' }} />
-                  <div>
-                    <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Capital Saved</span>
-                    <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--green)' }}>{txnStats.savingsRate}%</span>
-                  </div>
+          {/* Swiss 12-Col Z-Axis Hero Stage: Monumental Typography (z=1) + Single Living 3D Core (z=10) */}
+          <div className="swiss-hero-stage">
+            <div className="swiss-hero-type-layer">
+              <div className="type-overline" style={{ color: 'var(--text3)' }}>
+                {txnStats.isStatementBalance ? 'Closing Statement Liquidity' : 'Net Ledger Balance'}
+              </div>
+              <div className="type-monumental" style={{ color: 'var(--text)' }}>
+                {fmt(txnStats.currentBalance)}
+              </div>
+              <div style={{ display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--border)', maxWidth: 540 }}>
+                <div>
+                  <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Daily Burn</span>
+                  <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}/day</span>
+                </div>
+                <div>
+                  <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Net Cash Flow</span>
+                  <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                    {fmt(txnStats.netCashFlow)}
+                  </span>
+                </div>
+                <div>
+                  <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Capital Saved</span>
+                  <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--green)' }}>{txnStats.savingsRate}%</span>
                 </div>
               </div>
+            </div>
 
-              {/* Interactive 3D WebGL Crystal Core */}
-              <div style={{ width: 176, height: 176, flexShrink: 0, position: 'relative' }}>
-                <FinancialCore3D healthScore={txnStats.healthScore} savingsRate={txnStats.savingsRate} />
-              </div>
+            {/* Single Living 3D Sculpture Floating Over Z-Axis Plane */}
+            <div className="swiss-hero-object-layer" style={{ height: 300 }}>
+              <FinancialCore3D healthScore={txnStats.healthScore} savingsRate={txnStats.savingsRate} />
             </div>
           </div>
         </PageHero>
@@ -984,44 +952,26 @@ export default function DashboardPage() {
           </>
         }
       >
-        {/* 3D Command Center Deck */}
-        <div className="dashboard-hero-3d" style={{ gap: 24 }}>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <InteractiveCard3D
-              balance={data.totalBalance}
-              userName={data.userName}
-            />
+        {/* Swiss 12-Col Z-Axis Hero Stage (Onboarding / Empty State) */}
+        <div className="swiss-hero-stage">
+          <div className="swiss-hero-type-layer">
+            <div className="type-overline" style={{ color: 'var(--text3)' }}>Configured Account Liquidity</div>
+            <div className="type-monumental" style={{ color: 'var(--text)' }}>
+              {fmt(data.totalBalance)}
+            </div>
+            <p className="type-body" style={{ maxWidth: 440 }}>
+              Upload a bank statement PDF or sync your account to populate cash flow analytics and health metrics.
+            </p>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 4 }}>
+              <Link to="/transactions" className="btn-primary" style={{ padding: '10px 22px', fontSize: 13 }}>
+                <Upload size={14} /> Upload Statement
+              </Link>
+            </div>
           </div>
-          <div
-            className="glass-dark-elevated"
-            style={{
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 24,
-              position: 'relative',
-              overflow: 'hidden',
-              minHeight: 226,
-            }}
-          >
-            <div style={{ flex: 1, zIndex: 2 }}>
-              <h2 className="type-h2" style={{ color: 'var(--text)', marginBottom: 8 }}>
-                FinSight Workspace Ready
-              </h2>
-              <p className="type-body" style={{ maxWidth: 400, marginBottom: 16 }}>
-                Connect your bank or upload a statement PDF to unlock automated categorization, recurring bill detection, and live financial twin telemetry.
-              </p>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                <Link to="/transactions" className="btn-primary" style={{ padding: '8px 20px', fontSize: 13 }}>
-                  <Upload size={14} /> Upload Statement
-                </Link>
-              </div>
-            </div>
-            <div style={{ width: 176, height: 176, flexShrink: 0, position: 'relative' }}>
-              <FinancialCore3D healthScore={data.monthlyIncome > 0 ? 65 : 45} savingsRate={data.savingsPercent || 20} />
-            </div>
+
+          {/* Single Living 3D Sculpture Floating Over Z-Axis Plane */}
+          <div className="swiss-hero-object-layer" style={{ height: 300 }}>
+            <FinancialCore3D healthScore={data.monthlyIncome > 0 ? 65 : 45} savingsRate={data.savingsPercent || 20} />
           </div>
         </div>
       </PageHero>

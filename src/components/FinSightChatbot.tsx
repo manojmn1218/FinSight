@@ -46,6 +46,13 @@ export default function FinSightChatbot() {
   };
 
   useEffect(() => {
+    const onToggle = () => setIsOpen(prev => !prev);
+    window.addEventListener('finsight:toggle-chatbot', onToggle);
+    return () => window.removeEventListener('finsight:toggle-chatbot', onToggle);
+  }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('finsight:chatbot-state', { detail: { isOpen } }));
     if (isOpen) {
       scrollToBottom();
       setTimeout(() => inputRef.current?.focus(), 150);
@@ -148,49 +155,19 @@ export default function FinSightChatbot() {
 
   return (
     <>
-      {/* Floating Action Launcher Button */}
-      <motion.div
+      {/* Chat Drawer Anchored Above Liquid Glass Control Dock */}
+      <div
         style={{
           position: 'fixed',
-          bottom: 24,
+          bottom: 84,
           right: 28,
           zIndex: 9999,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'flex-end',
+          pointerEvents: isOpen ? 'auto' : 'none',
         }}
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.5, type: 'spring', stiffness: 260, damping: 20 }}
       >
-        {!isOpen && (
-          <motion.button
-            onClick={() => setIsOpen(true)}
-            className="chatbot-launcher-btn"
-            style={{
-              width: 58,
-              height: 58,
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, #ff6b35 0%, #ea580c 100%)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 8px 30px rgba(255, 107, 53, 0.45), 0 2px 8px rgba(0,0,0,0.3)',
-              border: '2px solid rgba(255, 255, 255, 0.25)',
-              cursor: 'pointer',
-              position: 'relative',
-              outline: 'none',
-            }}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.96 }}
-            aria-label="Open FinSight AI Assistant"
-          >
-            <Bot size={26} />
-          </motion.button>
-        )}
-
-        {/* Chat Drawer Window */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -198,21 +175,21 @@ export default function FinSightChatbot() {
               aria-label="FinSight AI Chatbot"
               style={{
                 width: 'min(400px, calc(100vw - 32px))',
-                height: 'min(600px, calc(100vh - 100px))',
+                height: 'min(580px, calc(100vh - 130px))',
                 borderRadius: 20,
-                background: 'var(--panel-bg)',
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-                border: '1px solid var(--border)',
-                boxShadow: '0 24px 64px rgba(0, 0, 0, 0.4), var(--shadow-lg)',
+                background: 'var(--glass-floating)',
+                backdropFilter: 'blur(28px) saturate(160%)',
+                WebkitBackdropFilter: 'blur(28px) saturate(160%)',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                boxShadow: 'var(--shadow-studio), var(--studio-specular-rim)',
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
                 zIndex: 10000,
               }}
-              initial={{ opacity: 0, y: 30, scale: 0.92 }}
+              initial={{ opacity: 0, y: 24, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.92 }}
+              exit={{ opacity: 0, y: 18, scale: 0.94 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             >
               {/* Header */}
@@ -499,7 +476,7 @@ export default function FinSightChatbot() {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </div>
     </>
   );
 }

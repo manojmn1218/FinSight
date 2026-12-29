@@ -21,10 +21,12 @@ export default function FinancialCore3D({
     const width = container.clientWidth || 280;
     const height = container.clientHeight || 240;
 
-    // 1. Scene setup
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Studio Scene Setup
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.z = 4.2;
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.z = 4.35;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -37,105 +39,119 @@ export default function FinancialCore3D({
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       container.appendChild(renderer.domElement);
     } catch {
-      // Fallback for environments where WebGL is disabled
       return;
     }
 
-    // Determine primary color based on health score
-    const coreColor = healthScore >= 75 ? 0x34d399 : healthScore >= 50 ? 0x818cf8 : 0xf87171;
-    const accentColor = 0xc084fc;
+    // Precision architectural palette aligned to health state
+    const frameColor = healthScore >= 75 ? 0x34d399 : healthScore >= 50 ? 0x38bdf8 : 0xf87171;
+    const machinedColor = 0xe2e8f0;
 
-    // 2. Geometric Group
+    // 2. Geometric Assembly
     const group = new THREE.Group();
     scene.add(group);
 
-    // Core Wireframe Icosahedron
-    const coreGeo = new THREE.IcosahedronGeometry(1.2, 1);
+    // Outer architectural wireframe cage
+    const coreGeo = new THREE.IcosahedronGeometry(1.24, 1);
     const coreMat = new THREE.MeshStandardMaterial({
-      color: coreColor,
+      color: frameColor,
       wireframe: true,
-      roughness: 0.2,
-      metalness: 0.8,
-      emissive: coreColor,
-      emissiveIntensity: 0.25,
+      roughness: 0.25,
+      metalness: 0.85,
+      transparent: true,
+      opacity: 0.82,
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     group.add(coreMesh);
 
-    // Inner glowing solid core
-    const innerGeo = new THREE.OctahedronGeometry(0.65, 0);
+    // Inner studio-lit machined titanium octahedron
+    const innerGeo = new THREE.OctahedronGeometry(0.68, 0);
     const innerMat = new THREE.MeshStandardMaterial({
-      color: accentColor,
-      roughness: 0.1,
-      metalness: 0.9,
-      emissive: accentColor,
-      emissiveIntensity: 0.4,
+      color: machinedColor,
+      roughness: 0.14,
+      metalness: 0.94,
     });
     const innerMesh = new THREE.Mesh(innerGeo, innerMat);
     group.add(innerMesh);
 
-    // Orbital Particle Ring (representing transactions / wealth flow)
-    const particleCount = 64;
-    const particleGeo = new THREE.BufferGeometry();
-    const particlePositions = new Float32Array(particleCount * 3);
-    const particleScales = new Float32Array(particleCount);
+    // Precision meridian ring + subtle architectural balance nodes
+    const ringGeo = new THREE.TorusGeometry(1.58, 0.012, 16, 96);
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      roughness: 0.2,
+      metalness: 0.9,
+      transparent: true,
+      opacity: 0.55,
+    });
+    const meridianRing = new THREE.Mesh(ringGeo, ringMat);
+    meridianRing.rotation.x = Math.PI * 0.36;
+    meridianRing.rotation.y = -Math.PI * 0.12;
+    group.add(meridianRing);
 
-    for (let i = 0; i < particleCount; i++) {
-      const angle = (i / particleCount) * Math.PI * 2;
-      const radius = 1.75 + (Math.random() - 0.5) * 0.35;
-      particlePositions[i * 3] = Math.cos(angle) * radius;
-      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 0.4;
-      particlePositions[i * 3 + 2] = Math.sin(angle) * radius;
-      particleScales[i] = Math.random() * 2 + 1;
+    const nodeCount = 36;
+    const nodeGeo = new THREE.BufferGeometry();
+    const nodePositions = new Float32Array(nodeCount * 3);
+    for (let i = 0; i < nodeCount; i++) {
+      const angle = (i / nodeCount) * Math.PI * 2;
+      const radius = 1.58 + (i % 3 === 0 ? 0.12 : 0);
+      nodePositions[i * 3] = Math.cos(angle) * radius;
+      nodePositions[i * 3 + 1] = ((i % 5) - 2) * 0.04;
+      nodePositions[i * 3 + 2] = Math.sin(angle) * radius;
     }
-
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-    particleGeo.setAttribute('scale', new THREE.BufferAttribute(particleScales, 1));
-
-    const particleMat = new THREE.PointsMaterial({
-      color: 0x60a5fa,
-      size: 0.05,
+    nodeGeo.setAttribute('position', new THREE.BufferAttribute(nodePositions, 3));
+    const nodeMat = new THREE.PointsMaterial({
+      color: frameColor,
+      size: 0.045,
       transparent: true,
       opacity: 0.85,
-      blending: THREE.AdditiveBlending,
     });
-    const particleSystem = new THREE.Points(particleGeo, particleMat);
-    group.add(particleSystem);
+    const nodeSystem = new THREE.Points(nodeGeo, nodeMat);
+    group.add(nodeSystem);
 
-    // 3. Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-    scene.add(ambientLight);
+    // 3. Directional Overhead Studio Lighting (No hazy purple additive lights)
+    const ambientFill = new THREE.AmbientLight(0xdbeafe, 0.55);
+    scene.add(ambientFill);
 
-    const pointLight1 = new THREE.PointLight(coreColor, 3, 20);
-    pointLight1.position.set(3, 4, 3);
-    scene.add(pointLight1);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
 
-    const pointLight2 = new THREE.PointLight(accentColor, 2, 20);
-    pointLight2.position.set(-3, -3, 2);
-    scene.add(pointLight2);
+    const coolFill = new THREE.DirectionalLight(0x94a3b8, 1.2);
+    coolFill.position.set(-5, -1, 3);
+    scene.add(coolFill);
 
-    // 4. Mouse interaction variables
-    let targetRotX = 0;
-    let targetRotY = 0;
-    let mouseX = 0;
-    let mouseY = 0;
+    const warmRim = new THREE.DirectionalLight(0xf97316, 0.85);
+    warmRim.position.set(1, -4, -4);
+    scene.add(warmRim);
+
+    // 4. Cursor Parallax
+    let targetRotX = 0.14;
+    let targetRotY = -0.22;
 
     const onMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
-      mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      targetRotY = mouseX * 0.8;
-      targetRotX = mouseY * 0.6;
+      const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const mouseY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      targetRotY = mouseX * 0.65 - 0.15;
+      targetRotX = mouseY * 0.45 + 0.1;
     };
 
-    if (interactive) {
+    if (interactive && !reducedMotion) {
       container.addEventListener('mousemove', onMouseMove);
     }
 
-    // 5. Animation loop
+    // 5. Kinetic Equilibrium Loop
     let animId: number;
     const startTime = performance.now();
     let prevTime = startTime;
+
+    const renderFrame = () => renderer.render(scene, camera);
+
+    if (reducedMotion) {
+      coreMesh.rotation.set(0.28, -0.4, 0.1);
+      innerMesh.rotation.set(0.18, 0.6, 0);
+      group.rotation.set(0.14, -0.22, 0);
+      renderFrame();
+    }
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
@@ -144,30 +160,25 @@ export default function FinancialCore3D({
       prevTime = now;
       const time = (now - startTime) / 1000;
 
-      // Continuous ambient rotation
-      coreMesh.rotation.y += delta * 0.25;
-      coreMesh.rotation.x += delta * 0.12;
+      coreMesh.rotation.y += delta * 0.22;
+      coreMesh.rotation.x += delta * 0.08;
 
-      innerMesh.rotation.y -= delta * 0.5;
-      innerMesh.rotation.z += delta * 0.3;
+      innerMesh.rotation.y -= delta * 0.42;
+      innerMesh.rotation.z += delta * 0.18;
 
-      particleSystem.rotation.y += delta * 0.4;
-      particleSystem.rotation.x = Math.sin(time * 0.5) * 0.2;
+      nodeSystem.rotation.y += delta * 0.28;
+      nodeSystem.rotation.x = Math.sin(time * 0.45) * 0.14;
 
-      // Gentle breathing pulse
-      const pulse = 1 + Math.sin(time * 2.2) * 0.04;
-      innerMesh.scale.set(pulse, pulse, pulse);
-
-      // Smooth mouse interpolation (lerp)
       group.rotation.y += (targetRotY - group.rotation.y) * 0.06;
       group.rotation.x += (targetRotX - group.rotation.x) * 0.06;
 
-      renderer.render(scene, camera);
+      renderFrame();
     };
 
-    animate();
+    if (!reducedMotion) {
+      animate();
+    }
 
-    // Resize handler
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -176,14 +187,15 @@ export default function FinancialCore3D({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (reducedMotion) renderFrame();
     };
 
     window.addEventListener('resize', onResize);
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (!reducedMotion) cancelAnimationFrame(animId);
       window.removeEventListener('resize', onResize);
-      if (interactive) {
+      if (interactive && !reducedMotion) {
         container.removeEventListener('mousemove', onMouseMove);
       }
       if (container && renderer.domElement.parentNode === container) {
@@ -193,8 +205,10 @@ export default function FinancialCore3D({
       coreMat.dispose();
       innerGeo.dispose();
       innerMat.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
+      nodeGeo.dispose();
+      nodeMat.dispose();
       renderer.dispose();
     };
   }, [healthScore, savingsRate, interactive]);
@@ -205,8 +219,9 @@ export default function FinancialCore3D({
         position: 'relative',
         width: '100%',
         height: '100%',
-        minHeight: 210,
+        minHeight: 220,
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -215,11 +230,12 @@ export default function FinancialCore3D({
         ref={mountRef}
         style={{
           width: '100%',
-          height: '100%',
-          position: 'absolute',
-          inset: 0,
+          flex: 1,
+          minHeight: 200,
+          position: 'relative',
         }}
       />
+      <div className="studio-contact-shadow" aria-hidden="true" />
     </div>
   );
 }

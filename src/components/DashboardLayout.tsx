@@ -5,6 +5,7 @@ import { useFinance } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { detectRecurringGrouped } from '../utils/transactionParser';
 import FinSightChatbot from './FinSightChatbot';
+import LiquidGlassDock from './LiquidGlassDock';
 import FinSightLogo from './FinSightLogo';
 
 const MAIN_NAV = [
@@ -283,7 +284,8 @@ export default function DashboardLayout() {
         }
       `}</style>
 
-      {/* FinSight Dedicated AI Chatbot */}
+      {/* Liquid Glass Quick Control Dock & FinSight AI Assistant */}
+      <LiquidGlassDock />
       <FinSightChatbot />
     </div>
   );
