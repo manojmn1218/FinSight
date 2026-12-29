@@ -518,7 +518,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Single Living 3D Sculpture Floating Over Z-Axis Plane */}
-            <div className="swiss-hero-object-layer" style={{ height: 300 }}>
+            <div className="swiss-hero-object-layer" style={{ height: 256 }}>
               <FinancialCore3D healthScore={txnStats.healthScore} savingsRate={txnStats.savingsRate} />
             </div>
           </div>
@@ -958,7 +958,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Single Living 3D Sculpture Floating Over Z-Axis Plane */}
-          <div className="swiss-hero-object-layer" style={{ height: 300 }}>
+          <div className="swiss-hero-object-layer" style={{ height: 256 }}>
             <FinancialCore3D healthScore={data.monthlyIncome > 0 ? 65 : 45} savingsRate={data.savingsPercent || 20} />
           </div>
         </div>

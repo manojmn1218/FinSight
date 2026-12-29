@@ -769,12 +769,12 @@ export default function TransactionsPage() {
       )}
 
       {/* ═══════════════════════════════════════════════ */}
-      {/* UPLOAD & CONNECT 2-COLUMN GRID                 */}
+      {/* UPLOAD & CONNECT 12-COLUMN GRID                */}
       {/* ═══════════════════════════════════════════════ */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+      <div className="grid-12" style={{ alignItems: 'stretch' }}>
         {/* PDF Upload zone */}
         <div
-          className={`upload-zone ${dragOver ? 'drag-over' : ''}`}
+          className={`col-6 upload-zone ${dragOver ? 'drag-over' : ''}`}
           onDragOver={e => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
@@ -783,13 +783,12 @@ export default function TransactionsPage() {
             margin: 0,
             cursor: parsing ? 'wait' : 'pointer',
             position: 'relative',
-            overflow: 'hidden',
           }}
         >
           <input ref={fileRef} type="file" accept=".pdf,.csv,.xlsx,.xls" hidden onChange={e => e.target.files?.[0] && handleFile(e.target.files[0])} />
 
           <div style={{
-            position: 'absolute', top: 12, right: 14, display: 'flex', alignItems: 'center',
+            position: 'absolute', top: 14, right: 16, display: 'flex', alignItems: 'center',
             gap: 5, fontSize: 11, fontWeight: 600, color: 'var(--text2)',
             background: 'var(--bg2)', padding: '3px 10px', borderRadius: 999,
             border: '1px solid var(--border)',
@@ -808,16 +807,16 @@ export default function TransactionsPage() {
           ) : (
             <>
               <div style={{
-                width: 48, height: 48, borderRadius: 14, marginBottom: 10,
-                background: 'rgba(234, 88, 12, 0.08)', border: '1px solid rgba(234, 88, 12, 0.15)',
+                width: 48, height: 48, borderRadius: 14, margin: '0 auto 12px',
+                background: 'rgba(249, 115, 22, 0.1)', border: '1px solid rgba(249, 115, 22, 0.22)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 <Upload size={20} color="var(--pop)" />
               </div>
-              <p style={{ fontSize: 15, fontWeight: 650, marginBottom: 4 }}>
+              <p style={{ fontSize: 15, fontWeight: 650, marginBottom: 6 }}>
                 {dragOver ? 'Drop Statement Here' : 'Upload Bank Statement'}
               </p>
-              <p style={{ fontSize: 12.5, color: 'var(--text2)', marginBottom: 12, textAlign: 'center', maxWidth: 380 }}>
+              <p style={{ fontSize: 12.5, color: 'var(--text2)', margin: '0 auto 14px', textAlign: 'center', maxWidth: 380 }}>
                 Drop e-statement. Automated OCR & Pandas normalize merchant codes and match to your 12 ledger categories.
               </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -837,7 +836,7 @@ export default function TransactionsPage() {
 
         {/* Bank Connect zone */}
         <div
-          className="upload-zone"
+          className="col-6 upload-zone"
           onClick={() => setShowBankConnect(true)}
           style={{
             margin: 0, cursor: 'pointer',
@@ -846,16 +845,25 @@ export default function TransactionsPage() {
           }}
         >
           <div style={{
-            width: 48, height: 48, borderRadius: 14, marginBottom: 10,
-            background: 'var(--surface)', border: '1px solid var(--border)',
+            position: 'absolute', top: 14, right: 16, display: 'flex', alignItems: 'center',
+            gap: 5, fontSize: 11, fontWeight: 600, color: 'var(--text2)',
+            background: 'var(--bg2)', padding: '3px 10px', borderRadius: 999,
+            border: '1px solid var(--border)',
+          }}>
+            <ShieldCheck size={11} color="var(--pop)" /> Live Feed
+          </div>
+
+          <div style={{
+            width: 48, height: 48, borderRadius: 14, margin: '0 auto 12px',
+            background: 'var(--bg2)', border: '1px solid var(--border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <Landmark size={20} color="var(--text)" />
           </div>
-          <p style={{ fontSize: 15, fontWeight: 650, marginBottom: 4 }}>
+          <p style={{ fontSize: 15, fontWeight: 650, marginBottom: 6 }}>
             Direct Bank Aggregator Sync
           </p>
-          <p style={{ fontSize: 12.5, color: 'var(--text2)', marginBottom: 12, textAlign: 'center', maxWidth: 380 }}>
+          <p style={{ fontSize: 12.5, color: 'var(--text2)', margin: '0 auto 14px', textAlign: 'center', maxWidth: 380 }}>
             Connect via RBI-regulated Account Aggregator (Setu) for instant, read-only transaction feeds.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -969,28 +977,33 @@ export default function TransactionsPage() {
       {/* ═══════════════════════════════════════════════ */}
       {txns.length > 0 && (
         <div className="tx-grid-card">
-          {/* Controls Bar Grid */}
+          {/* Controls Bar */}
           <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(280px, 1fr) auto',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             gap: 16,
             padding: '16px 24px',
             borderBottom: '1px solid var(--border)',
-            alignItems: 'center',
-            background: 'rgba(255, 255, 255, 0.015)',
+            borderTopLeftRadius: 'var(--radius-lg)',
+            borderTopRightRadius: 'var(--radius-lg)',
+            background: 'rgba(218, 228, 248, 0.02)',
           }}>
             {/* Search Expand */}
-            <ExpandingSearch
-              value={search}
-              onChange={v => { setSearch(v); setPage(0); }}
-              placeholder="Search merchant, notes, category…"
-              ariaLabel="Search transactions"
-              collapsedWidth={230}
-              expandedWidth={390}
-            />
+            <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+              <ExpandingSearch
+                value={search}
+                onChange={v => { setSearch(v); setPage(0); }}
+                placeholder="Search merchant, notes, category…"
+                ariaLabel="Search transactions"
+                collapsedWidth={230}
+                expandedWidth={390}
+              />
+            </div>
 
             {/* Right Controls: Sort & Items per page */}
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
               {/* Sort Selector */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--text2)' }}>
                 <span style={{ color: 'var(--text3)' }}>Sort:</span>
@@ -999,8 +1012,8 @@ export default function TransactionsPage() {
                   onClick={() => toggleSort('date')}
                   style={{
                     padding: '5px 10px', fontSize: 12, borderRadius: 8,
-                    background: sortBy === 'date' ? 'rgba(129,140,248,0.12)' : 'transparent',
-                    color: sortBy === 'date' ? 'var(--purple)' : 'var(--text2)',
+                    background: sortBy === 'date' ? 'rgba(249, 115, 22, 0.14)' : 'transparent',
+                    color: sortBy === 'date' ? 'var(--pop)' : 'var(--text2)',
                     display: 'inline-flex', alignItems: 'center', gap: 5,
                   }}
                 >
@@ -1011,8 +1024,8 @@ export default function TransactionsPage() {
                   onClick={() => toggleSort('amount')}
                   style={{
                     padding: '5px 10px', fontSize: 12, borderRadius: 8,
-                    background: sortBy === 'amount' ? 'rgba(129,140,248,0.12)' : 'transparent',
-                    color: sortBy === 'amount' ? 'var(--purple)' : 'var(--text2)',
+                    background: sortBy === 'amount' ? 'rgba(249, 115, 22, 0.14)' : 'transparent',
+                    color: sortBy === 'amount' ? 'var(--pop)' : 'var(--text2)',
                     display: 'inline-flex', alignItems: 'center', gap: 5,
                   }}
                 >
@@ -1029,7 +1042,7 @@ export default function TransactionsPage() {
                     onClick={() => { setPerPage(cnt); setPage(0); }}
                     style={{
                       padding: '4px 8px', fontSize: 11.5, borderRadius: 6, border: 'none',
-                      background: perPage === cnt ? 'var(--purple)' : 'transparent',
+                      background: perPage === cnt ? 'var(--pop)' : 'transparent',
                       color: perPage === cnt ? '#fff' : 'var(--text3)',
                       cursor: 'pointer', fontWeight: 600,
                     }}
@@ -1041,16 +1054,15 @@ export default function TransactionsPage() {
             </div>
           </div>
 
-          {/* Category Filter Chips Grid */}
+          {/* Category Filter Chips */}
           <div style={{
             display: 'flex',
+            flexWrap: 'wrap',
             gap: 8,
             padding: '12px 24px',
             borderBottom: '1px solid var(--border)',
-            overflowX: 'auto',
             alignItems: 'center',
-            background: 'var(--surface2)',
-            scrollbarWidth: 'thin',
+            background: 'var(--bg2)',
           }}>
             <button
               onClick={() => { setCatFilter('all'); setPage(0); }}
@@ -1124,7 +1136,6 @@ export default function TransactionsPage() {
                 alignItems: 'center',
                 justifyContent: 'flex-end',
                 gap: 6,
-                paddingRight: 18,
               }}
               onClick={() => toggleSort('amount')}
               title="Sort by amount"
@@ -1139,7 +1150,7 @@ export default function TransactionsPage() {
           </div>
 
           {/* CSS Grid Data Rows */}
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div className="tx-grid-rows-body" style={{ display: 'flex', flexDirection: 'column' }}>
             {paged.length === 0 ? (
               <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text3)' }}>
                 <Search size={32} style={{ opacity: 0.3, marginBottom: 12 }} />
@@ -1165,7 +1176,12 @@ export default function TransactionsPage() {
                   };
 
                   return (
-                    <SwipeableRow key={tx.id} onDelete={removeTx} deleteLabel="Delete">
+                    <SwipeableRow
+                      key={tx.id}
+                      onDelete={removeTx}
+                      deleteLabel="Delete"
+                      elevated={editingCat === tx.id}
+                    >
                       <div className="tx-grid-row">
                     {/* Column 1: Date */}
                     <div className="tx-grid-col-date">
@@ -1212,14 +1228,15 @@ export default function TransactionsPage() {
                               fontSize: 10,
                               fontWeight: 650,
                               color: 'var(--amber)',
-                              background: 'rgba(240,180,41,0.1)',
-                              padding: '1px 6px',
+                              background: 'rgba(240,180,41,0.12)',
+                              padding: '2px 7px',
                               borderRadius: 6,
                               display: 'inline-flex',
                               alignItems: 'center',
-                              gap: 3,
+                              gap: 4,
+                              flexShrink: 0,
                             }}>
-                              🔁 Recurring
+                              <RefreshCw size={10} /> Recurring
                             </span>
                           )}
                         </div>
@@ -1262,10 +1279,13 @@ export default function TransactionsPage() {
                           gap: 6,
                           borderRadius: 20,
                           cursor: 'pointer',
+                          maxWidth: '100%',
                         }}
                         onClick={() => setEditingCat(editingCat === tx.id ? null : tx.id)}
                       >
-                        <span>{cfg.icon}</span> {tx.category} <ChevronDown size={12} />
+                        <CategoryIcon category={tx.category} size={13} color={cfg.color} />
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{tx.category}</span>
+                        <ChevronDown size={12} style={{ flexShrink: 0 }} />
                       </span>
 
                       <AnimatePresence>
@@ -1276,7 +1296,7 @@ export default function TransactionsPage() {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: -4 }}
                             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                            style={{ zIndex: 30, transformOrigin: 'top left' }}
+                            style={{ zIndex: 50, transformOrigin: 'top left' }}
                           >
                             {CATEGORIES.map((cat, idx) => (
                               <motion.button
@@ -1293,7 +1313,8 @@ export default function TransactionsPage() {
                                   color: tx.category === cat ? 'var(--pop)' : 'var(--text)',
                                 }}
                               >
-                                <span>{CATEGORY_CONFIG[cat].icon}</span> {cat}
+                                <CategoryIcon category={cat} size={13} color={CATEGORY_CONFIG[cat].color} />
+                                {cat}
                                 {tx.category === cat && <Check size={14} style={{ marginLeft: 'auto' }} />}
                               </motion.button>
                             ))}
@@ -1328,6 +1349,8 @@ export default function TransactionsPage() {
               alignItems: 'center',
               padding: '14px 24px',
               borderTop: '1px solid var(--border)',
+              borderBottomLeftRadius: 'var(--radius-lg)',
+              borderBottomRightRadius: 'var(--radius-lg)',
               fontSize: 13,
               background: 'rgba(255, 255, 255, 0.01)',
               flexWrap: 'wrap',
@@ -1382,14 +1405,15 @@ export default function TransactionsPage() {
         <div className="panel" style={{ padding: '60px 32px', textAlign: 'center' }}>
           <div style={{
             width: 64, height: 64, borderRadius: 20,
-            background: 'linear-gradient(135deg, rgba(168,85,247,0.12), rgba(59,130,246,0.12))',
+            background: 'rgba(249, 115, 22, 0.1)',
+            border: '1px solid rgba(249, 115, 22, 0.22)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px',
           }}>
-            <FileText size={32} color="var(--purple)" />
+            <FileText size={32} color="var(--pop)" />
           </div>
           <p style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>No transactions recorded yet</p>
           <p style={{ fontSize: 14, color: 'var(--text2)', maxWidth: 480, margin: '0 auto 24px', lineHeight: 1.6 }}>
-            Upload your bank statement PDF above. Google Gemini AI will extract transactions and classify them into your 12 exact categories.
+            Upload your bank statement PDF above. FinSight will extract transactions and classify them into your 12 exact categories.
           </p>
           <button className="btn-primary" onClick={() => fileRef.current?.click()} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <Upload size={16} /> Upload First Statement
@@ -1477,7 +1501,7 @@ export default function TransactionsPage() {
               {/* Summary Metrics Bar */}
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: detectedClosingBalance !== undefined ? 'repeat(auto-fit, minmax(180px, 1fr))' : 'repeat(4, 1fr)',
+                gridTemplateColumns: detectedClosingBalance !== undefined ? 'repeat(auto-fit, minmax(150px, 1fr))' : 'repeat(auto-fit, minmax(180px, 1fr))',
                 gap: 12,
                 padding: '16px 24px', background: 'rgba(0,0,0,0.2)', borderBottom: '1px solid var(--border)',
               }}>
@@ -1569,7 +1593,7 @@ export default function TransactionsPage() {
                     gap: 8,
                     padding: '8px 14px',
                     borderRadius: 10,
-                    background: syncClosingBalance ? 'rgba(34,197,94,0.18)' : 'var(--surface2)',
+                    background: syncClosingBalance ? 'rgba(34,197,94,0.18)' : 'var(--bg2)',
                     border: syncClosingBalance ? '1px solid rgba(34,197,94,0.45)' : '1px solid var(--border)',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
@@ -1589,8 +1613,8 @@ export default function TransactionsPage() {
 
               {/* Category distribution pill row */}
               <div style={{
-                padding: '10px 24px', display: 'flex', gap: 6, overflowX: 'auto',
-                borderBottom: '1px solid var(--border)', background: 'var(--surface2)',
+                padding: '10px 24px', display: 'flex', flexWrap: 'wrap', gap: 6,
+                borderBottom: '1px solid var(--border)', background: 'var(--bg2)',
                 alignItems: 'center', fontSize: 11,
               }}>
                 <span style={{ color: 'var(--text3)', fontWeight: 600, marginRight: 4 }}>Categorized:</span>
@@ -1683,7 +1707,9 @@ export default function TransactionsPage() {
                               style={{ background: cfg.bg, color: cfg.color, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }}
                               onClick={() => setEditingStagedCat(editingStagedCat === t.id ? null : t.id)}
                             >
-                              {cfg.icon} {t.category} <ChevronDown size={11} />
+                              <CategoryIcon category={t.category} size={12} color={cfg.color} />
+                              <span>{t.category}</span>
+                              <ChevronDown size={11} />
                             </span>
 
                             <AnimatePresence>
@@ -1707,7 +1733,8 @@ export default function TransactionsPage() {
                                         setEditingStagedCat(null);
                                       }}
                                     >
-                                      <span>{CATEGORY_CONFIG[cat].icon}</span> {cat}
+                                      <CategoryIcon category={cat} size={13} color={CATEGORY_CONFIG[cat].color} />
+                                      <span>{cat}</span>
                                     </motion.button>
                                   ))}
                                 </motion.div>

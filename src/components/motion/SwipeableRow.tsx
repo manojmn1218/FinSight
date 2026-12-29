@@ -6,6 +6,7 @@ interface SwipeableRowProps {
   children: React.ReactNode;
   onDelete: () => void;
   deleteLabel?: string;
+  elevated?: boolean;
 }
 
 /**
@@ -16,6 +17,7 @@ export default function SwipeableRow({
   children,
   onDelete,
   deleteLabel = 'Delete',
+  elevated = false,
 }: SwipeableRowProps) {
   const x = useMotionValue(0);
   const actionWidth = useTransform(x, [-120, -24, 0], [108, 44, 0]);
@@ -40,7 +42,12 @@ export default function SwipeableRow({
         overflow: 'hidden',
       }}
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-      style={{ position: 'relative', transformOrigin: 'top', overflow: 'hidden' }}
+      className="tx-swipe-item"
+      style={{
+        position: 'relative',
+        transformOrigin: 'top',
+        zIndex: elevated ? 35 : 1,
+      }}
     >
       {/* Revealed & stretching behind-row action */}
       <motion.button
@@ -77,7 +84,7 @@ export default function SwipeableRow({
       <motion.div
         drag="x"
         dragConstraints={{ left: -108, right: 0 }}
-        dragElastic={{ left: 0.14, right: 0.04 }}
+        dragElastic={{ left: 0.14, right: 0 }}
         dragSnapToOrigin
         onDragEnd={handleDragEnd}
         style={{ x, position: 'relative', zIndex: 2, background: 'var(--surface-solid)' }}

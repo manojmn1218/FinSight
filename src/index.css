@@ -59,7 +59,7 @@
   --main-pad-x: 40px;
 
   /* ─── Modular & Monumental Type Scale (No Thin Sub-12px Micro Labels) ─── */
-  --text-monumental: clamp(3rem, 6.2vw, 5.25rem);
+  --text-monumental: clamp(1.75rem, 2.6vw, 2.375rem);
   --text-display: clamp(2.125rem, 3.8vw, 3.25rem);
   --text-h1: clamp(1.5rem, 2.2vw, 2rem);
   --text-h2: 1.5rem;
@@ -650,9 +650,15 @@ textarea:focus-visible {
    UPLOAD ZONE
    ═══════════════════════════════════════════════ */
 .upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 228px;
   border: 2px dashed var(--border);
   border-radius: var(--radius-lg);
-  padding: 48px 32px;
+  padding: 44px 28px 34px;
   text-align: center;
   cursor: pointer;
   transition: all var(--transition);
@@ -737,15 +743,30 @@ textarea:focus-visible {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
 }
 
+.tx-swipe-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.tx-swipe-item:last-child {
+  border-bottom: none;
+}
+
+.tx-grid-rows-body:last-child .tx-swipe-item:last-child > div,
+.tx-grid-rows-body:last-child .tx-swipe-item:last-child .tx-grid-row {
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+
 .tx-grid-header {
   display: grid;
-  grid-template-columns: 130px minmax(280px, 1fr) 140px 180px 70px;
+  grid-template-columns: 108px minmax(0, 1fr) 144px 176px 56px;
+  column-gap: 16px;
   align-items: center;
   padding: 14px 24px;
   background: var(--bg2);
@@ -760,16 +781,12 @@ textarea:focus-visible {
 
 .tx-grid-row {
   display: grid;
-  grid-template-columns: 130px minmax(280px, 1fr) 140px 180px 70px;
+  grid-template-columns: 108px minmax(0, 1fr) 144px 176px 56px;
+  column-gap: 16px;
   align-items: center;
   padding: 14px 24px;
-  border-bottom: 1px solid var(--border);
-  transition: all 0.16s ease-in-out;
+  transition: background 0.16s ease-in-out;
   position: relative;
-}
-
-.tx-grid-row:last-child {
-  border-bottom: none;
 }
 
 .tx-grid-row:hover {
@@ -788,7 +805,6 @@ textarea:focus-visible {
   align-items: center;
   gap: 14px;
   min-width: 0;
-  padding-right: 16px;
 }
 
 .tx-grid-merchant-icon {
@@ -841,7 +857,6 @@ textarea:focus-visible {
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  padding-right: 18px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -862,6 +877,7 @@ textarea:focus-visible {
 .tx-grid-col-category {
   display: flex;
   align-items: center;
+  min-width: 0;
   position: relative;
 }
 
@@ -892,11 +908,12 @@ textarea:focus-visible {
   transform: scale(1.05);
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1180px) {
   .tx-grid-header,
   .tx-grid-row {
-    grid-template-columns: 100px minmax(180px, 1fr) 110px 130px 44px;
-    padding: 12px 14px;
+    grid-template-columns: 92px minmax(0, 1fr) 118px 158px 44px;
+    column-gap: 12px;
+    padding: 12px 18px;
   }
 }
 
@@ -914,14 +931,17 @@ textarea:focus-visible {
   }
   .tx-grid-col-merchant {
     width: 100%;
-    padding-right: 32px;
+    padding-right: 36px;
   }
   .tx-grid-col-amount {
     align-items: flex-start;
     text-align: left;
-    padding-right: 0;
   }
   .tx-grid-col-date {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 6px;
     font-size: 11px;
     color: var(--text3);
   }
@@ -1252,8 +1272,8 @@ textarea:focus-visible {
 .type-monumental {
   font-size: var(--text-monumental);
   font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   margin: 0;
 }
@@ -1480,8 +1500,8 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: center;
-  min-height: 296px;
-  padding: var(--space-4) 0;
+  min-height: 248px;
+  padding: var(--space-3) 0;
   position: relative;
   isolation: isolate;
   overflow: visible;
