@@ -12,10 +12,14 @@ import {
   Info,
   Check,
   X as XIcon,
+  ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import OtpModal from '../components/OtpModal';
 import FinSightLogo from '../components/FinSightLogo';
+import InteractiveCard3D from '../components/3d/InteractiveCard3D';
+import TextDecode from '../components/motion/TextDecode';
 import ProgressButton from '../components/motion/ProgressButton';
 import SkeletonHandoff from '../components/motion/SkeletonHandoff';
 
@@ -37,70 +41,6 @@ function GoogleIcon() {
       <path
         fill="#EA4335"
         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-      />
-    </svg>
-  );
-}
-
-/** Atmospheric mountain ridge vector artwork matching the moody dark overlay card. */
-function MountainBackdrop() {
-  return (
-    <svg
-      className="auth-ridge-art"
-      viewBox="0 0 560 720"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="authSkyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1b232e" />
-          <stop offset="45%" stopColor="#131922" />
-          <stop offset="100%" stopColor="#0a0d12" />
-        </linearGradient>
-        <linearGradient id="authMistGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#cbd5e1" stopOpacity="0.24" />
-          <stop offset="55%" stopColor="#94a3b8" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#0b0f16" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="authHorizonGlow" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f97316" stopOpacity="0.16" />
-          <stop offset="55%" stopColor="#64748b" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#0b0f16" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-
-      <rect width="560" height="720" fill="url(#authSkyGrad)" />
-      <ellipse cx="320" cy="210" rx="340" ry="180" fill="url(#authHorizonGlow)" />
-
-      {/* Distant misty mountain range */}
-      <path
-        d="M-20 350 L60 278 L128 308 L215 225 L292 268 L368 205 L446 258 L520 220 L580 264 L580 720 L-20 720 Z"
-        fill="#1e2733"
-      />
-
-      {/* Mid-ground rocky peaks */}
-      <path
-        d="M-20 430 L52 365 L140 398 L236 312 L322 368 L412 298 L496 356 L580 330 L580 720 L-20 720 Z"
-        fill="#151b24"
-      />
-
-      {/* Atmospheric fog band */}
-      <rect x="0" y="290" width="560" height="190" fill="url(#authMistGrad)" />
-
-      {/* Foreground dark granite slope & warm scree highlights */}
-      <path
-        d="M-20 535 L85 470 L175 512 L278 446 L385 504 L478 455 L580 492 L580 720 L-20 720 Z"
-        fill="#0d1118"
-      />
-      <path
-        d="M-20 620 L110 568 L220 605 L340 554 L460 598 L580 565 L580 720 L-20 720 Z"
-        fill="#090c11"
-      />
-      <path
-        d="M0 572 Q155 548 280 590 T560 578"
-        fill="none"
-        stroke="rgba(249, 115, 22, 0.22)"
-        strokeWidth="1.5"
       />
     </svg>
   );
@@ -182,7 +122,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
   const [signupError, setSignupError] = useState('');
   const [signupLoading, setSignupLoading] = useState(false);
 
-  // Lock page-level vertical scrolling on desktop viewport (100svh centered card)
+  // Eliminate page-level vertical scrolling on desktop viewport
   useEffect(() => {
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -342,7 +282,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
 
   const handleCustomGoogleClick = () => {
     setInfoMsg(
-      'Google OAuth is integrated. Add VITE_GOOGLE_CLIENT_ID in .env to launch one-click Google sign-in.'
+      'Google OAuth is integrated! Add VITE_GOOGLE_CLIENT_ID in .env to enable one-click popup sign-in.'
     );
   };
 
@@ -384,12 +324,12 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
         >
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
             <Link to="/dashboard" aria-label="Go to Dashboard">
-              <FinSightLogo size={54} className="app-logo auth-blend" style={{ cursor: 'pointer' }} />
+              <FinSightLogo size={56} className="app-logo auth-blend" style={{ cursor: 'pointer' }} />
             </Link>
           </div>
           <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Active Session Found</h2>
           <p style={{ fontSize: 14, color: 'var(--text2)', marginBottom: 24, lineHeight: 1.5 }}>
-            You are signed in as <strong style={{ color: 'var(--text)' }}>{data.userEmail || 'Active User'}</strong>.
+            You are currently signed in as <strong style={{ color: 'var(--text)' }}>{data.userEmail || 'Active User'}</strong>.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <button
@@ -424,203 +364,95 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
 
   return (
     <div className="auth-stage">
-      {/* Subtle Architectural Stage Backdrop */}
+      {/* Architectural Grid Stage Backdrop */}
       <div className="ambient-stage" aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>
 
-      {/* Centered Wrapper (Zero Vertical Scroll on Desktop) */}
+      {/* Group Fade Wrapper: header + layered Z-axis command deck */}
       <motion.div
-        className="auth-frame-shell"
+        className="group-fade auth-frame-shell"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
       >
-        {/* Minimal Brand Anchor Above Card */}
+        {/* Floating Header with Theme-Blended Sign In / Sign Up Tab Bar */}
         <header className="auth-top-brand">
-          <Link to="/login" className="auth-brand-link">
-            <FinSightLogo size={30} className="app-logo auth-blend" />
-            <span className="auth-brand-name">FinSight</span>
+          <Link to="/dashboard" className="auth-brand-link">
+            <FinSightLogo size={32} className="app-logo auth-blend" />
+            <div>
+              <div className="auth-brand-name">FinSight</div>
+              <div className="type-overline" style={{ fontSize: 11 }}>
+                Wealth Engine
+              </div>
+            </div>
           </Link>
 
-          {/* Compact Mobile Mode Switcher (visible only <= 860px) */}
-          <div className="auth-mobile-tabs" role="tablist" aria-label="Authentication Mode">
+          {/* Theme-Blended Gliding Pill Auth Tab Switcher */}
+          <div className="auth-blended-tabs" role="tablist" aria-label="Authentication Mode">
             <button
               type="button"
               role="tab"
               aria-selected={!isSignup}
               onClick={() => switchMode('login')}
-              className={`auth-mobile-tab${!isSignup ? ' active' : ''}`}
+              className={`auth-blended-tab${!isSignup ? ' active' : ''}`}
             >
-              Login
+              {!isSignup && (
+                <motion.span
+                  layoutId="auth-header-tab-pill"
+                  className="auth-blended-tab-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                />
+              )}
+              <span style={{ position: 'relative', zIndex: 1 }}>Sign in</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={isSignup}
               onClick={() => switchMode('signup')}
-              className={`auth-mobile-tab${isSignup ? ' active' : ''}`}
+              className={`auth-blended-tab${isSignup ? ' active' : ''}`}
             >
-              Sign Up
+              {isSignup && (
+                <motion.span
+                  layoutId="auth-header-tab-pill"
+                  className="auth-blended-tab-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                />
+              )}
+              <span style={{ position: 'relative', zIndex: 1 }}>Sign up</span>
             </button>
           </div>
         </header>
 
         {/* ════════════════════════════════════════════════════ */}
-        {/* FLOATING DUAL SLIDING-OVERLAY AUTH CARD             */}
+        {/* FLOATING LAYERED GLASS COMMAND DECK (SLIDING EFFECT)*/}
         {/* ════════════════════════════════════════════════════ */}
-        <div className={`auth-sliding-card${isSignup ? ' is-signup' : ''}`}>
-          {/* ─── LEFT HALF: LOGIN FORM ─── */}
+        <div className={`glass-layer-3 auth-sliding-card${isSignup ? ' is-signup' : ''}`}>
+          {/* ─── LEFT WING: CREATE ACCOUNT FORM (Revealed when overlay slides right) ─── */}
           <section
-            aria-label="Sign in"
-            aria-hidden={isSignup}
-            className={`auth-form-pane auth-login-pane${!isSignup ? ' is-active' : ' is-inactive'}`}
-          >
-            <div className="auth-form-inner">
-              <h1 className="auth-heading">Login</h1>
-
-              {/* Single Clean OAuth Pill / Circle Row */}
-              <div className="auth-social-row">
-                {hasGoogleClientId ? (
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={() => setLoginError('Google sign-in was cancelled or failed.')}
-                    theme="outline"
-                    shape="pill"
-                    text="continue_with"
-                    width="300"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleCustomGoogleClick}
-                    className="auth-google-pill"
-                    aria-label="Continue with Google"
-                  >
-                    <GoogleIcon />
-                    <span>Continue with Google</span>
-                  </button>
-                )}
-              </div>
-
-              <div className="auth-divider">
-                <span>Or use your email address</span>
-              </div>
-
-              {infoMsg && !isSignup && (
-                <div className="auth-notice auth-notice--info">
-                  <Info size={14} style={{ flexShrink: 0, marginTop: 1 }} />
-                  <span>{infoMsg}</span>
-                </div>
-              )}
-
-              {loginError && (
-                <div className="auth-notice auth-notice--error" role="alert">
-                  <AlertCircle size={14} style={{ flexShrink: 0, marginTop: 1 }} />
-                  <span>{loginError}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleLoginSubmit} className="auth-form-stack">
-                <div className="auth-field-wrap">
-                  <label htmlFor="auth-login-email" className="sr-only">
-                    Email address
-                  </label>
-                  <Mail size={15} className="auth-field-icon" aria-hidden="true" />
-                  <input
-                    id="auth-login-email"
-                    type="email"
-                    value={loginEmail}
-                    onChange={e => setLoginEmail(e.target.value)}
-                    placeholder="Email"
-                    autoComplete="email"
-                    required
-                    tabIndex={isSignup ? -1 : 0}
-                    className="auth-pill-input"
-                  />
-                </div>
-
-                <div className="auth-field-wrap">
-                  <label htmlFor="auth-login-password" className="sr-only">
-                    Password
-                  </label>
-                  <Lock size={15} className="auth-field-icon" aria-hidden="true" />
-                  <input
-                    id="auth-login-password"
-                    type={showLoginPw ? 'text' : 'password'}
-                    value={loginPassword}
-                    onChange={e => setLoginPassword(e.target.value)}
-                    placeholder="Password"
-                    autoComplete="current-password"
-                    required
-                    tabIndex={isSignup ? -1 : 0}
-                    className="auth-pill-input auth-pill-input--pw"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowLoginPw(s => !s)}
-                    aria-label={showLoginPw ? 'Hide password' : 'Show password'}
-                    tabIndex={isSignup ? -1 : 0}
-                    className="auth-pw-toggle"
-                  >
-                    {showLoginPw ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-
-                <div className="auth-login-meta">
-                  <label className="auth-remember-toggle">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={e => setRememberMe(e.target.checked)}
-                      tabIndex={isSignup ? -1 : 0}
-                    />
-                    <span>Remember 30d</span>
-                  </label>
-                  <Link
-                    to="/forgot-password"
-                    tabIndex={isSignup ? -1 : 0}
-                    className="auth-forgot-link"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-
-                <ProgressButton
-                  type="submit"
-                  loading={loginLoading}
-                  idleLabel="LOGIN"
-                  loadingLabel="LOGGING IN…"
-                  className="btn-primary auth-solid-cta"
-                />
-
-                <div className="auth-legal-foot">
-                  <Link to="/legal" tabIndex={isSignup ? -1 : 0}>Terms</Link>
-                  <Link to="/legal#privacy" tabIndex={isSignup ? -1 : 0}>Privacy</Link>
-                  <Link to="/legal#dmca" tabIndex={isSignup ? -1 : 0}>DMCA</Link>
-                </div>
-              </form>
-            </div>
-          </section>
-
-          {/* ─── RIGHT HALF: SIGN UP FORM ─── */}
-          <section
-            aria-label="Sign up"
+            aria-label="Create account"
             aria-hidden={!isSignup}
             className={`auth-form-pane auth-signup-pane${isSignup ? ' is-active' : ' is-inactive'}`}
           >
             <div className="auth-form-inner">
-              <h1 className="auth-heading">Sign Up</h1>
+              <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5svh, 26px)', marginBottom: 4 }}>
+                Create your account
+              </h1>
+              <p className="type-body" style={{ fontSize: 13, marginBottom: 14 }}>
+                Client-side statement parsing, ledger categorization, and capital tracking.
+              </p>
 
-              <div className="auth-social-row">
+              {/* Google Authentication */}
+              <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', width: '100%', minHeight: 38 }}>
                 {hasGoogleClientId ? (
                   <GoogleLogin
                     onSuccess={handleGoogleSuccess}
                     onError={() => setSignupError('Google sign-up was cancelled or failed.')}
-                    theme="outline"
+                    theme="filled_black"
                     shape="pill"
                     text="signup_with"
-                    width="300"
+                    width="360"
                   />
                 ) : (
                   <button
@@ -635,16 +467,16 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                 )}
               </div>
 
-              <div className="auth-divider">
-                <span>Or use your email address</span>
-              </div>
-
               {infoMsg && isSignup && (
                 <div className="auth-notice auth-notice--info">
                   <Info size={14} style={{ flexShrink: 0, marginTop: 1 }} />
                   <span>{infoMsg}</span>
                 </div>
               )}
+
+              <div className="auth-divider">
+                <span>Or register with email</span>
+              </div>
 
               {signupError && (
                 <div className="auth-notice auth-notice--error" role="alert">
@@ -654,58 +486,62 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               )}
 
               <form onSubmit={handleSignupSubmit} className="auth-form-stack">
-                <div className="auth-field-wrap">
-                  <label htmlFor="auth-signup-name" className="sr-only">
+                <div>
+                  <label htmlFor="auth-signup-name" className="auth-field-label">
                     Full name
                   </label>
-                  <User size={15} className="auth-field-icon" aria-hidden="true" />
-                  <input
-                    id="auth-signup-name"
-                    type="text"
-                    value={signupName}
-                    onChange={e => setSignupName(e.target.value)}
-                    placeholder="Full name"
-                    autoComplete="name"
-                    required
-                    tabIndex={isSignup ? 0 : -1}
-                    className="auth-pill-input"
-                  />
-                </div>
-
-                <div className="auth-field-wrap">
-                  <label htmlFor="auth-signup-email" className="sr-only">
-                    Email address
-                  </label>
-                  <Mail size={15} className="auth-field-icon" aria-hidden="true" />
-                  <input
-                    id="auth-signup-email"
-                    type="email"
-                    value={signupEmail}
-                    onChange={e => setSignupEmail(e.target.value)}
-                    placeholder="Email address"
-                    autoComplete="email"
-                    required
-                    tabIndex={isSignup ? 0 : -1}
-                    className="auth-pill-input"
-                  />
+                  <div className="auth-field-wrap">
+                    <User size={15} className="auth-field-icon" aria-hidden="true" />
+                    <input
+                      id="auth-signup-name"
+                      type="text"
+                      value={signupName}
+                      onChange={e => setSignupName(e.target.value)}
+                      placeholder="Your name"
+                      autoComplete="name"
+                      required
+                      tabIndex={isSignup ? 0 : -1}
+                      className="input auth-input"
+                    />
+                  </div>
                 </div>
 
                 <div>
+                  <label htmlFor="auth-signup-email" className="auth-field-label">
+                    Email address
+                  </label>
                   <div className="auth-field-wrap">
-                    <label htmlFor="auth-signup-password" className="sr-only">
-                      Password
-                    </label>
+                    <Mail size={15} className="auth-field-icon" aria-hidden="true" />
+                    <input
+                      id="auth-signup-email"
+                      type="email"
+                      value={signupEmail}
+                      onChange={e => setSignupEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      autoComplete="email"
+                      required
+                      tabIndex={isSignup ? 0 : -1}
+                      className="input auth-input"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="auth-signup-password" className="auth-field-label">
+                    Password
+                  </label>
+                  <div className="auth-field-wrap">
                     <Lock size={15} className="auth-field-icon" aria-hidden="true" />
                     <input
                       id="auth-signup-password"
                       type={showSignupPw ? 'text' : 'password'}
                       value={signupPassword}
                       onChange={e => setSignupPassword(e.target.value)}
-                      placeholder="Password"
+                      placeholder="Min. 8 characters"
                       autoComplete="new-password"
                       required
                       tabIndex={isSignup ? 0 : -1}
-                      className="auth-pill-input auth-pill-input--pw"
+                      className="input auth-input auth-input--pw"
                     />
                     <button
                       type="button"
@@ -739,13 +575,13 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                     tabIndex={isSignup ? 0 : -1}
                   />
                   <span>
-                    I am 18+ (or 13+ with consent) and accept{' '}
+                    I am <strong>18+</strong> (or 13+ with consent) &amp; accept{' '}
                     <Link to="/legal" target="_blank" rel="noopener noreferrer" tabIndex={isSignup ? 0 : -1}>
                       Terms
                     </Link>{' '}
                     &amp;{' '}
                     <Link to="/legal#privacy" target="_blank" rel="noopener noreferrer" tabIndex={isSignup ? 0 : -1}>
-                      Privacy
+                      Privacy Policy
                     </Link>.
                   </span>
                 </label>
@@ -753,49 +589,277 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                 <ProgressButton
                   type="submit"
                   loading={signupLoading}
-                  idleLabel="SIGN UP"
-                  loadingLabel="CREATING…"
-                  className="btn-primary auth-solid-cta"
+                  idleLabel="Create Account"
+                  loadingLabel="Creating Account…"
+                  className="btn-primary auth-submit-btn"
                 />
+
+                <p className="auth-switch-prompt">
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode('login')}
+                    tabIndex={isSignup ? 0 : -1}
+                    className="auth-inline-switch"
+                  >
+                    Sign in
+                  </button>
+                </p>
               </form>
             </div>
           </section>
 
-          {/* ─── SLIDING INSET ATMOSPHERIC OVERLAY PANEL ─── */}
-          <div className="auth-overlay-track" aria-hidden="false">
-            <div className="auth-overlay-card">
-              <MountainBackdrop />
+          {/* ─── RIGHT WING: CLASSIC SIGN IN FORM (Active by default in Login mode) ─── */}
+          <section
+            aria-label="Sign in"
+            aria-hidden={isSignup}
+            className={`auth-form-pane auth-login-pane${!isSignup ? ' is-active' : ' is-inactive'}`}
+          >
+            <div className="auth-form-inner">
+              <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5svh, 26px)', marginBottom: 4 }}>
+                Sign in to FinSight
+              </h1>
+              <p className="type-body" style={{ fontSize: 13, marginBottom: 14 }}>
+                Audit cash flow, verify statement entries, and forecast runway immediately.
+              </p>
 
-              {/* Left Panel Copy (visible when in Sign Up mode — overlay sits on LEFT half) */}
-              <div className={`auth-overlay-panel auth-overlay-left${isSignup ? ' is-visible' : ''}`}>
-                <h2 className="auth-overlay-title">Welcome back</h2>
-                <p className="auth-overlay-copy">
-                  Login to review your latest cash flow, budgets, and investments.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => switchMode('login')}
-                  tabIndex={isSignup ? 0 : -1}
-                  className="auth-overlay-ghost-btn"
-                >
-                  LOGIN
-                </button>
+              {/* Google Authentication */}
+              <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', width: '100%', minHeight: 38 }}>
+                {hasGoogleClientId ? (
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={() => setLoginError('Google sign-in was cancelled or failed.')}
+                    theme="filled_black"
+                    shape="pill"
+                    text="continue_with"
+                    width="360"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleCustomGoogleClick}
+                    className="auth-google-pill"
+                    aria-label="Continue with Google"
+                  >
+                    <GoogleIcon />
+                    <span>Continue with Google</span>
+                  </button>
+                )}
               </div>
 
-              {/* Right Panel Copy (visible when in Login mode — overlay sits on RIGHT half) */}
-              <div className={`auth-overlay-panel auth-overlay-right${!isSignup ? ' is-visible' : ''}`}>
-                <h2 className="auth-overlay-title">Hello there</h2>
-                <p className="auth-overlay-copy">
-                  Begin your journey using FinSight, and master your capital today.
+              {infoMsg && !isSignup && (
+                <div className="auth-notice auth-notice--info">
+                  <Info size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span>{infoMsg}</span>
+                </div>
+              )}
+
+              <div className="auth-divider">
+                <span>Or sign in with email</span>
+              </div>
+
+              {loginError && (
+                <div className="auth-notice auth-notice--error" role="alert">
+                  <AlertCircle size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span>{loginError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleLoginSubmit} className="auth-form-stack">
+                <div>
+                  <label htmlFor="auth-login-email" className="auth-field-label">
+                    Email address
+                  </label>
+                  <div className="auth-field-wrap">
+                    <Mail size={15} className="auth-field-icon" aria-hidden="true" />
+                    <input
+                      id="auth-login-email"
+                      type="email"
+                      value={loginEmail}
+                      onChange={e => setLoginEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      autoComplete="email"
+                      required
+                      tabIndex={isSignup ? -1 : 0}
+                      className="input auth-input"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
+                    <label htmlFor="auth-login-password" className="auth-field-label" style={{ marginBottom: 0 }}>
+                      Password
+                    </label>
+                    <Link
+                      to="/forgot-password"
+                      tabIndex={isSignup ? -1 : 0}
+                      className="auth-forgot-link"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                  <div className="auth-field-wrap">
+                    <Lock size={15} className="auth-field-icon" aria-hidden="true" />
+                    <input
+                      id="auth-login-password"
+                      type={showLoginPw ? 'text' : 'password'}
+                      value={loginPassword}
+                      onChange={e => setLoginPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      autoComplete="current-password"
+                      required
+                      tabIndex={isSignup ? -1 : 0}
+                      className="input auth-input auth-input--pw"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPw(s => !s)}
+                      aria-label={showLoginPw ? 'Hide password' : 'Show password'}
+                      tabIndex={isSignup ? -1 : 0}
+                      className="auth-pw-toggle"
+                    >
+                      {showLoginPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* 30-Day Session Persistence Toggle */}
+                <label className="auth-remember-card">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={e => setRememberMe(e.target.checked)}
+                      tabIndex={isSignup ? -1 : 0}
+                    />
+                    <span>Remember me for 30 days</span>
+                  </div>
+                  <span className={`auth-session-pill${rememberMe ? ' active' : ''}`}>
+                    {rememberMe ? '30d active' : '24h session'}
+                  </span>
+                </label>
+
+                <ProgressButton
+                  type="submit"
+                  loading={loginLoading}
+                  idleLabel="Enter Workspace"
+                  loadingLabel="Authenticating…"
+                  className="btn-primary auth-submit-btn"
+                />
+
+                <p className="auth-switch-prompt">
+                  Don&apos;t have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode('signup')}
+                    tabIndex={isSignup ? -1 : 0}
+                    className="auth-inline-switch"
+                  >
+                    Sign up free
+                  </button>
                 </p>
-                <button
-                  type="button"
-                  onClick={() => switchMode('signup')}
-                  tabIndex={!isSignup ? 0 : -1}
-                  className="auth-overlay-ghost-btn"
+
+                <div className="auth-legal-foot">
+                  <Link to="/legal" tabIndex={isSignup ? -1 : 0}>Terms</Link>
+                  <Link to="/legal#privacy" tabIndex={isSignup ? -1 : 0}>Privacy</Link>
+                  <Link to="/legal#dmca" tabIndex={isSignup ? -1 : 0}>DMCA</Link>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          {/* ─── SLIDING SWISS Z-AXIS SHOWCASE OVERLAY (Old Wing + New Slide Effect) ─── */}
+          <div className="auth-overlay-track" aria-hidden="false">
+            <div className="login-telemetry-wing auth-telemetry-slider">
+              <div className="z-break-stage" style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>
+                {/* Plane Z=1: Monumental Swiss Typography */}
+                <div className="z-plane-type" style={{ paddingRight: 16 }}>
+                  <h2
+                    className="type-editorial-display"
+                    style={{
+                      fontSize: 'clamp(2.1rem, 3.8svh, 3.1rem)',
+                      lineHeight: 0.96,
+                      letterSpacing: '-0.045em',
+                      color: 'var(--text)',
+                      maxWidth: 390,
+                    }}
+                  >
+                    {isSignup ? (
+                      <>
+                        Start Your{' '}
+                        <TextDecode text="Ledger." style={{ color: 'var(--text3)' }} />
+                      </>
+                    ) : (
+                      <>
+                        Personal Capital,{' '}
+                        <TextDecode text="Measured." style={{ color: 'var(--text3)' }} />
+                      </>
+                    )}
+                  </h2>
+                </div>
+
+                {/* Plane Z=10: 3D Obsidian Card Breaking Across Type Baseline */}
+                <div
+                  className="z-plane-object"
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    height: 184,
+                    marginTop: '-20px',
+                    paddingRight: 4,
+                  }}
                 >
-                  SIGN UP
-                </button>
+                  <div style={{ transform: 'scale(0.82) rotate(-1.5deg)', transformOrigin: 'top right', width: 380 }}>
+                    <InteractiveCard3D
+                      balance={0}
+                      stealthMode={true}
+                      userName={isSignup ? 'Private Portfolio' : 'Encrypted Ledger'}
+                      bankName="FinSight"
+                      currency="₹"
+                    />
+                  </div>
+                </div>
+
+                {/* Theme-Blended Slide Action Row */}
+                <div className="auth-showcase-cta-row">
+                  <span style={{ fontSize: 12.5, color: 'var(--text2)', fontWeight: 500 }}>
+                    {isSignup ? 'Already managing capital here?' : 'New to FinSight ledger engine?'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => switchMode(isSignup ? 'login' : 'signup')}
+                    className="btn-outline auth-showcase-toggle-btn"
+                  >
+                    {isSignup ? (
+                      <>
+                        <ArrowLeft size={14} /> Sign In
+                      </>
+                    ) : (
+                      <>
+                        Sign Up <ArrowRight size={14} />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Open Architectural Capabilities Strip */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid var(--border)', paddingTop: 14, position: 'relative', zIndex: 1 }}>
+                <div style={{ paddingRight: 12, borderRight: '1px solid var(--border)' }}>
+                  <div className="type-overline" style={{ fontSize: 11.5 }}>Input</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>PDF, CSV, Excel</div>
+                </div>
+
+                <div style={{ padding: '0 12px', borderRight: '1px solid var(--border)' }}>
+                  <div className="type-overline" style={{ fontSize: 11.5 }}>Split</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>12 Categories</div>
+                </div>
+
+                <div style={{ paddingLeft: 12 }}>
+                  <div className="type-overline" style={{ fontSize: 11.5 }}>Security</div>
+                  <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>AES-256 + TLS</div>
+                </div>
               </div>
             </div>
           </div>
