@@ -376,7 +376,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
       >
-        {/* Floating Header with Theme-Blended Sign In / Sign Up Tab Bar */}
+        {/* Floating Top Brand Anchor */}
         <header className="auth-top-brand">
           <Link to="/dashboard" className="auth-brand-link">
             <FinSightLogo size={32} className="app-logo auth-blend" />
@@ -387,42 +387,6 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               </div>
             </div>
           </Link>
-
-          {/* Theme-Blended Gliding Pill Auth Tab Switcher */}
-          <div className="auth-blended-tabs" role="tablist" aria-label="Authentication Mode">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isSignup}
-              onClick={() => switchMode('login')}
-              className={`auth-blended-tab${!isSignup ? ' active' : ''}`}
-            >
-              {!isSignup && (
-                <motion.span
-                  layoutId="auth-header-tab-pill"
-                  className="auth-blended-tab-pill"
-                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                />
-              )}
-              <span style={{ position: 'relative', zIndex: 1 }}>Sign in</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isSignup}
-              onClick={() => switchMode('signup')}
-              className={`auth-blended-tab${isSignup ? ' active' : ''}`}
-            >
-              {isSignup && (
-                <motion.span
-                  layoutId="auth-header-tab-pill"
-                  className="auth-blended-tab-pill"
-                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                />
-              )}
-              <span style={{ position: 'relative', zIndex: 1 }}>Sign up</span>
-            </button>
-          </div>
         </header>
 
         {/* ════════════════════════════════════════════════════ */}

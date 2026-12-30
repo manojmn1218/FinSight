@@ -2831,59 +2831,6 @@ textarea:focus-visible {
   letter-spacing: -0.4px;
 }
 
-/* Theme-blended Sign in / Sign up pill tabs matching FinSight's glass & surface tokens */
-.auth-blended-tabs {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--glass-base);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.auth-blended-tab {
-  position: relative;
-  border: none;
-  background: transparent;
-  color: var(--text3);
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 6px 16px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.2s ease;
-}
-
-.auth-blended-tab:hover {
-  color: var(--text);
-}
-
-.auth-blended-tab.active {
-  color: var(--text);
-}
-
-.auth-blended-tab:focus-visible {
-  outline: 2px solid var(--pop);
-  outline-offset: 2px;
-}
-
-.auth-blended-tab-pill {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: var(--glass-elevated);
-  border: 1px solid var(--border-hover);
-  box-shadow: inset 0 1px 0 rgba(226, 234, 250, 0.16);
-}
-
-:root[data-theme="light"] .auth-blended-tab-pill {
-  background: var(--surface-solid);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-}
-
 /* Dual Sliding Glass Deck preserving classic obsidian elevation */
 .auth-sliding-card {
   position: relative;
