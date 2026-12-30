@@ -11,9 +11,7 @@ import { parsePdfFile, extractTransactions, extractClosingBalance, PasswordRequi
 import { CATEGORIES, CATEGORY_CONFIG } from '../utils/types';
 import type { Category, Transaction } from '../utils/types';
 import { Link } from 'react-router-dom';
-import BankConnect from '../components/BankConnect';
 import CategoryIcon from '../components/CategoryIcon';
-import type { BankDataResult } from '../utils/setuApi';
 import { api, type AiParseResponse, type AiStatusResponse } from '../services/api';
 import { formatCurrency, getErrorMessage } from '../utils/format';
 import PageHero from '../components/PageHero';
@@ -225,9 +223,6 @@ export default function TransactionsPage() {
         });
       });
   }, []);
-
-  // --- Bank Connect state ---
-  const [showBankConnect, setShowBankConnect] = useState(false);
 
   // --- Password modal state ---
   const [needsPassword, setNeedsPassword] = useState(false);
@@ -604,12 +599,6 @@ export default function TransactionsPage() {
     if (file) handleFile(file);
   };
 
-  const handleBankSuccess = (result: BankDataResult) => {
-    addTransactions(result.transactions);
-    setParseResult(null);
-    setParseError('');
-  };
-
   // --- Filtering & Sorting ---
   const filtered = useMemo(() => {
     let list = [...txns];
@@ -834,45 +823,56 @@ export default function TransactionsPage() {
           )}
         </div>
 
-        {/* Bank Connect zone */}
+        {/* Bank Connect zone (Locked — Yet to be released) */}
         <div
-          className="col-6 upload-zone"
-          onClick={() => setShowBankConnect(true)}
+          className="col-6 upload-zone upload-zone--locked"
+          aria-disabled="true"
           style={{
-            margin: 0, cursor: 'pointer',
+            margin: 0,
             background: 'var(--surface)',
             border: '1px solid var(--border)',
           }}
         >
           <div style={{
             position: 'absolute', top: 14, right: 16, display: 'flex', alignItems: 'center',
-            gap: 5, fontSize: 11, fontWeight: 600, color: 'var(--text2)',
+            gap: 5, fontSize: 12, fontWeight: 650, color: 'var(--text2)',
             background: 'var(--bg2)', padding: '3px 10px', borderRadius: 999,
             border: '1px solid var(--border)',
           }}>
-            <ShieldCheck size={11} color="var(--pop)" /> Live Feed
+            <Lock size={12} color="var(--pop)" /> Locked
           </div>
 
           <div style={{
+            position: 'relative',
             width: 48, height: 48, borderRadius: 14, margin: '0 auto 12px',
             background: 'var(--bg2)', border: '1px solid var(--border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <Landmark size={20} color="var(--text)" />
+            <Landmark size={20} color="var(--text3)" />
+            <span style={{
+              position: 'absolute', right: -5, bottom: -5,
+              width: 20, height: 20, borderRadius: '50%',
+              background: 'var(--bg)', border: '1px solid var(--border)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Lock size={11} color="var(--pop)" />
+            </span>
           </div>
-          <p style={{ fontSize: 15, fontWeight: 650, marginBottom: 6 }}>
+          <p style={{ fontSize: 15, fontWeight: 650, marginBottom: 6, color: 'var(--text2)' }}>
             Direct Bank Aggregator Sync
           </p>
-          <p style={{ fontSize: 12.5, color: 'var(--text2)', margin: '0 auto 14px', textAlign: 'center', maxWidth: 380 }}>
+          <p style={{ fontSize: 12.5, color: 'var(--text3)', margin: '0 auto 12px', textAlign: 'center', maxWidth: 380 }}>
             Connect via RBI-regulated Account Aggregator (Setu) for instant, read-only transaction feeds.
           </p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <span className="badge" style={{ background: 'var(--bg2)', color: 'var(--text2)', border: '1px solid var(--border)' }}>
-              <ShieldCheck size={11} color="var(--green)" /> RBI Account Aggregator
-            </span>
-            <span className="badge" style={{ background: 'var(--bg2)', color: 'var(--text2)', border: '1px solid var(--border)' }}>
-              <Lock size={11} /> 256-Bit Encrypted
-            </span>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 7,
+            padding: '7px 14px', borderRadius: 10,
+            background: 'rgba(249, 115, 22, 0.08)',
+            border: '1px solid rgba(249, 115, 22, 0.24)',
+            color: 'var(--text2)', fontSize: 12, fontWeight: 600,
+          }}>
+            <Lock size={13} color="var(--pop)" style={{ flexShrink: 0 }} />
+            <span>Feature yet to be released — use statement upload for now</span>
           </div>
         </div>
       </div>
@@ -1808,13 +1808,6 @@ export default function TransactionsPage() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* BankConnect Modal */}
-      <BankConnect
-        isOpen={showBankConnect}
-        onClose={() => setShowBankConnect(false)}
-        onSuccess={handleBankSuccess}
-      />
 
       {/* Password modal for encrypted PDFs */}
       <AnimatePresence>

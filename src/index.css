@@ -722,6 +722,16 @@ textarea:focus-visible {
   background: var(--surface-hover);
   box-shadow: var(--shadow-lg), var(--studio-specular-rim);
 }
+.upload-zone--locked {
+  cursor: not-allowed;
+  border-style: solid;
+  opacity: 0.82;
+}
+.upload-zone--locked:hover {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
 .upload-zone.drag-over::after {
   content: '';
   position: absolute;
