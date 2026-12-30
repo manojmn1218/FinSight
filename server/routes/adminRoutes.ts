@@ -15,12 +15,21 @@ const router = Router();
 router.use(authenticateToken);
 router.use(requireAdmin);
 
-// GET /api/admin/users
-router.get('/users', async (_req: AuthenticatedRequest, res: Response) => {
+// GET /api/admin/users (supports optional ?page=1&limit=50 pagination)
+router.get('/users', async (req: AuthenticatedRequest, res: Response) => {
   try {
+    const rawPage = Number(req.query.page);
+    const rawLimit = Number(req.query.limit);
+    const usePagination = Number.isFinite(rawPage) || Number.isFinite(rawLimit);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 200) : 50;
+
     const users = await db.getAllUsers();
+    const total = users.length;
+    const sliced = usePagination ? users.slice((page - 1) * limit, page * limit) : users;
+
     // Return sanitized users
-    const sanitized = users.map(u => ({
+    const sanitized = sliced.map(u => ({
       id: u.id,
       email: u.email,
       name: u.name,
@@ -38,7 +47,18 @@ router.get('/users', async (_req: AuthenticatedRequest, res: Response) => {
       createdAt: u.createdAt,
       updatedAt: u.updatedAt,
     }));
-    return res.json({ users: sanitized });
+
+    const totalPages = usePagination ? Math.max(1, Math.ceil(total / limit)) : 1;
+    return res.json({
+      users: sanitized,
+      pagination: {
+        page: usePagination ? page : 1,
+        limit: usePagination ? limit : total,
+        total,
+        totalPages,
+        hasMore: usePagination ? page < totalPages : false,
+      },
+    });
   } catch (error: unknown) {
     console.error('[Admin] Fetch users error:', error);
     return res.status(500).json({ error: 'Failed to fetch users.' });
@@ -143,39 +163,73 @@ router.get('/database/overview', async (_req: AuthenticatedRequest, res: Respons
   }
 });
 
-// GET /api/admin/database/collection/:name
+// GET /api/admin/database/collection/:name (supports ?page=1&limit=50 pagination)
 router.get('/database/collection/:name', async (req: AuthenticatedRequest, res: Response) => {
   try {
     const name = getParamString(req.params.name).toLowerCase();
+    const rawPage = Number(req.query.page);
+    const rawLimit = Number(req.query.limit);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 100) : 50;
+    const skip = (page - 1) * limit;
+
     const isMongo = db.isMongoActive();
     let documents: unknown[] = [];
+    let total = 0;
 
     if (isMongo) {
       let rows: Array<{ toJSON?: () => unknown }> = [];
       if (name === 'users') {
-        rows = await UserModel.find().sort({ createdAt: -1 }).limit(100);
+        [rows, total] = await Promise.all([
+          UserModel.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
+          UserModel.countDocuments(),
+        ]);
       } else if (name === 'transactions') {
-        rows = await TransactionModel.find().sort({ date: -1 }).limit(100);
+        [rows, total] = await Promise.all([
+          TransactionModel.find().sort({ date: -1 }).skip(skip).limit(limit),
+          TransactionModel.countDocuments(),
+        ]);
       } else if (name === 'goals') {
-        rows = await GoalModel.find().sort({ createdAt: -1 }).limit(100);
+        [rows, total] = await Promise.all([
+          GoalModel.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
+          GoalModel.countDocuments(),
+        ]);
       } else if (name === 'assets') {
-        rows = await AssetModel.find().sort({ symbol: 1 }).limit(100);
+        [rows, total] = await Promise.all([
+          AssetModel.find().sort({ symbol: 1 }).skip(skip).limit(limit),
+          AssetModel.countDocuments(),
+        ]);
       }
       documents = rows.map(d => (d.toJSON ? d.toJSON() : d));
     } else {
       const state = localDb.getState();
+      let allDocs: unknown[] = [];
       if (name === 'users') {
-        documents = Object.values(state.users || {});
+        allDocs = Object.values(state.users || {});
       } else if (name === 'transactions') {
-        documents = Object.values(state.transactions || {}).flat();
+        allDocs = Object.values(state.transactions || {}).flat();
       } else if (name === 'goals') {
-        documents = Object.values(state.goals || {}).flat();
+        allDocs = Object.values(state.goals || {}).flat();
       } else if (name === 'assets') {
-        documents = Object.values(state.portfolio || {}).flat();
+        allDocs = Object.values(state.portfolio || {}).flat();
       }
+      total = allDocs.length;
+      documents = allDocs.slice(skip, skip + limit);
     }
 
-    return res.json({ collection: name, count: documents.length, documents });
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    return res.json({
+      collection: name,
+      count: documents.length,
+      documents,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasMore: page < totalPages,
+      },
+    });
   } catch {
     return res.status(500).json({ error: 'Failed to fetch collection data' });
   }

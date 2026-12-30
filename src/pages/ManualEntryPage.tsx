@@ -21,6 +21,7 @@ import SwipeableRow from '../components/motion/SwipeableRow';
 import DirectionalTabPanel from '../components/motion/DirectionalTabPanel';
 import ProgressButton from '../components/motion/ProgressButton';
 import { pushToast } from '../utils/toast';
+import { useDebounce } from '../utils/useDebounce';
 
 const MANUAL_TABS = ['transactions', 'assets', 'liabilities', 'budgets', 'presets'] as const;
 
@@ -100,6 +101,7 @@ export default function ManualEntryPage() {
 
   // Transaction list filters
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebounce(searchQuery, 200);
   const [filterType, setFilterType] = useState<'all' | 'debit' | 'credit'>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterOnlyManual, setFilterOnlyManual] = useState<boolean>(true);
@@ -111,12 +113,12 @@ export default function ManualEntryPage() {
     if (filterType === 'debit') list = list.filter(t => t.amount < 0);
     if (filterType === 'credit') list = list.filter(t => t.amount > 0);
     if (filterCategory !== 'all') list = list.filter(t => t.category === filterCategory);
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+    if (debouncedSearchQuery.trim()) {
+      const q = debouncedSearchQuery.toLowerCase();
       list = list.filter(t => t.description.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
     }
     return list;
-  }, [data.transactions, filterOnlyManual, filterType, filterCategory, searchQuery]);
+  }, [data.transactions, filterOnlyManual, filterType, filterCategory, debouncedSearchQuery]);
 
   // Overall manual metrics
   const allManualTxns = useMemo(() => {
@@ -218,11 +220,12 @@ export default function ManualEntryPage() {
   }, [data.userEmail]);
 
   const saveAssetsState = (newAssets: ManualAsset[]) => {
+    const previousAssets = manualAssets;
     setManualAssets(newAssets);
     if (data.userEmail) {
       localStorage.setItem(`fs_manual_assets_${data.userEmail}`, JSON.stringify(newAssets));
     }
-    // Also sync to portfolio API
+    // Also sync to portfolio API with rollback on failure
     const mapped = newAssets.map(a => ({
       id: a.id,
       symbol: a.name.slice(0, 8).toUpperCase().replace(/\s+/g, ''),
@@ -231,7 +234,13 @@ export default function ManualEntryPage() {
       avgBuyPrice: a.currentValue,
       assetType: a.category === 'Crypto Assets' ? 'crypto' as const : a.category === 'Mutual Funds' ? 'mutual_fund' as const : 'stock' as const,
     }));
-    api.savePortfolio(mapped).catch(() => {});
+    api.savePortfolio(mapped).catch(() => {
+      setManualAssets(previousAssets);
+      if (data.userEmail) {
+        localStorage.setItem(`fs_manual_assets_${data.userEmail}`, JSON.stringify(previousAssets));
+      }
+      pushToast('Portfolio Sync Failed', 'Could not save asset change. Reverted to previous portfolio.', 'warning');
+    });
   };
 
   const [assetName, setAssetName] = useState('');

@@ -184,6 +184,7 @@ export default function PortfolioPage() {
   const [advisorDate, setAdvisorDate] = useState('');
 
   const saveManualAssets = (newAssets: Asset[]) => {
+    const previousAssets = manualAssets;
     setManualAssets(newAssets);
     const mapped = newAssets.map(a => ({
       id: a.id,
@@ -195,6 +196,8 @@ export default function PortfolioPage() {
     }));
     api.savePortfolio(mapped).catch(err => {
       console.error('[Portfolio] Save failed:', err);
+      setManualAssets(previousAssets);
+      pushToast('Portfolio Save Failed', 'Could not update holdings on server. Reverted change.', 'warning');
     });
   };
 
@@ -792,7 +795,15 @@ export default function PortfolioPage() {
                     <td>
                       {(() => {
                         const quote = liveQuotes.get(stock.bseSymbol);
-                        if (quotesLoading && !quote) return <span style={{ color: 'var(--text3)', fontSize: 12 }}>Loading...</span>;
+                        if (quotesLoading && !quote) {
+                          return (
+                            <span
+                              className="skeleton-shimmer"
+                              aria-label="Fetching live quote"
+                              style={{ display: 'inline-block', width: 58, height: 14, borderRadius: 4, verticalAlign: 'middle' }}
+                            />
+                          );
+                        }
                         if (!quote) return <span style={{ color: 'var(--text3)', fontSize: 11 }}>—</span>;
                         return (
                           <span className="type-amount" style={{ fontWeight: 700 }}>

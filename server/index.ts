@@ -8,6 +8,7 @@ import http from 'http';
 import https from 'https';
 import fs from 'fs';
 import express from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -42,6 +43,9 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+
+// Enable Gzip / Deflate HTTP compression for JSON API & static payloads (> 1 KB)
+app.use(compression({ threshold: 1024 }));
 
 // ═══════════════════════════════════════════════
 // HTTPS ENFORCEMENT & HSTS (SSL/TLS)

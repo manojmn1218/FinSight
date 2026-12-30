@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import type { Transaction, FinancialGoal } from '../utils/types';
 import { api, type UserProfile, type DatabaseStatus } from '../services/api';
 import { formatCurrency, getErrorMessage, type FormatOptions } from '../utils/format';
+import { pushToast } from '../utils/toast';
 
 interface ExpenseItem {
   name: string;
@@ -190,6 +191,10 @@ function profileToFinData(profile: UserProfile, txns: Transaction[] = [], goals:
 
 export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [data, setFinData] = useState<FinData>(INIT);
+  const dataRef = useRef<FinData>(INIT);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
   const [databaseStatus, setDatabaseStatus] = useState<DatabaseStatus | null>(null);
   const [adminUsersList, setAdminUsersList] = useState<FinData[]>([]);
@@ -512,6 +517,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setData = useCallback(async (d: Partial<FinData>) => {
+    const rollbackPatch: Partial<FinData> = {};
+    for (const key of Object.keys(d) as Array<keyof FinData>) {
+      (rollbackPatch as Record<string, unknown>)[key] = dataRef.current[key];
+    }
+
     // Optimistic UI update
     setFinData(prev => ({ ...prev, ...d }));
 
@@ -542,6 +552,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       await api.updateProfile(payload);
     } catch (err) {
       console.error('[FinanceContext] Failed to persist profile changes to backend:', err);
+      setFinData(prev => ({ ...prev, ...rollbackPatch }));
+      pushToast('Sync Warning', getErrorMessage(err, 'Could not save profile changes. Reverted to previous state.'), 'warning');
     }
   }, []);
 
@@ -574,6 +586,13 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   // Transaction CRUD
   const addTransactions = useCallback(async (txns: Transaction[], closingBalance?: number) => {
+    const prevSnapshot = {
+      totalBalance: dataRef.current.totalBalance,
+      transactions: dataRef.current.transactions || [],
+      statementUploaded: dataRef.current.statementUploaded,
+      statementUploadsCount: dataRef.current.statementUploadsCount || 0,
+    };
+
     // Optimistic update
     setFinData(prev => {
       const existing = prev.transactions || [];
@@ -594,10 +613,14 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       await refreshUserData();
     } catch (err) {
       console.error('[FinanceContext] Failed to save transactions to database:', err);
+      setFinData(prev => ({ ...prev, ...prevSnapshot }));
+      pushToast('Save Failed', getErrorMessage(err, 'Could not persist transactions. Reverted local changes.'), 'warning');
     }
   }, [refreshUserData]);
 
   const updateTransaction = useCallback(async (id: string, updates: Partial<Transaction>) => {
+    const prevTransaction = (dataRef.current.transactions || []).find(t => t.id === id);
+
     setFinData(prev => ({
       ...prev,
       transactions: (prev.transactions || []).map(t => (t.id === id ? { ...t, ...updates } : t)),
@@ -607,10 +630,19 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       await api.updateTransaction(id, updates);
     } catch (err) {
       console.error('[FinanceContext] Failed to update transaction on backend:', err);
+      if (prevTransaction) {
+        setFinData(prev => ({
+          ...prev,
+          transactions: (prev.transactions || []).map(t => (t.id === id ? prevTransaction : t)),
+        }));
+      }
+      pushToast('Update Failed', getErrorMessage(err, 'Could not save transaction change. Reverted.'), 'warning');
     }
   }, []);
 
   const deleteTransaction = useCallback(async (id: string) => {
+    const prevTransactions = dataRef.current.transactions || [];
+
     setFinData(prev => ({
       ...prev,
       transactions: (prev.transactions || []).filter(t => t.id !== id),
@@ -620,10 +652,14 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       await api.deleteTransaction(id);
     } catch (err) {
       console.error('[FinanceContext] Failed to delete transaction on backend:', err);
+      setFinData(prev => ({ ...prev, transactions: prevTransactions }));
+      pushToast('Delete Failed', getErrorMessage(err, 'Could not delete transaction. Restored item.'), 'warning');
     }
   }, []);
 
   const clearTransactions = useCallback(async () => {
+    const prevTransactions = dataRef.current.transactions || [];
+
     setFinData(prev => ({
       ...prev,
       transactions: [],
@@ -635,11 +671,15 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       setFinData(prev => ({ ...prev, transactions: res.transactions || [] }));
     } catch (err) {
       console.error('[FinanceContext] Failed to clear transactions on backend:', err);
+      setFinData(prev => ({ ...prev, transactions: prevTransactions }));
+      pushToast('Clear Failed', getErrorMessage(err, 'Could not clear transactions. Restored records.'), 'warning');
     }
   }, []);
 
   // Goal CRUD
   const addGoal = useCallback(async (goal: FinancialGoal) => {
+    const prevGoals = dataRef.current.financialGoals || [];
+
     setFinData(prev => ({
       ...prev,
       financialGoals: [...(prev.financialGoals || []), goal],
@@ -655,10 +695,14 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (err) {
       console.error('[FinanceContext] Failed to add goal to database:', err);
+      setFinData(prev => ({ ...prev, financialGoals: prevGoals }));
+      pushToast('Goal Save Failed', getErrorMessage(err, 'Could not save new goal. Reverted.'), 'warning');
     }
   }, []);
 
   const updateGoal = useCallback(async (id: string, updates: Partial<FinancialGoal>) => {
+    const prevGoal = (dataRef.current.financialGoals || []).find(g => g.id === id);
+
     setFinData(prev => ({
       ...prev,
       financialGoals: (prev.financialGoals || []).map(g => (g.id === id ? { ...g, ...updates } : g)),
@@ -668,10 +712,19 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       await api.updateGoal(id, updates);
     } catch (err) {
       console.error('[FinanceContext] Failed to update goal on backend:', err);
+      if (prevGoal) {
+        setFinData(prev => ({
+          ...prev,
+          financialGoals: (prev.financialGoals || []).map(g => (g.id === id ? prevGoal : g)),
+        }));
+      }
+      pushToast('Goal Update Failed', getErrorMessage(err, 'Could not update goal. Reverted.'), 'warning');
     }
   }, []);
 
   const deleteGoal = useCallback(async (id: string) => {
+    const prevGoals = dataRef.current.financialGoals || [];
+
     setFinData(prev => ({
       ...prev,
       financialGoals: (prev.financialGoals || []).filter(g => g.id !== id),
@@ -681,6 +734,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       await api.deleteGoal(id);
     } catch (err) {
       console.error('[FinanceContext] Failed to delete goal on backend:', err);
+      setFinData(prev => ({ ...prev, financialGoals: prevGoals }));
+      pushToast('Goal Delete Failed', getErrorMessage(err, 'Could not delete goal. Restored.'), 'warning');
     }
   }, []);
 

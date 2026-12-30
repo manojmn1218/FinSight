@@ -6,11 +6,28 @@ import type { UserDocument } from '../types';
 
 const router = Router();
 
-// GET /api/transactions
+// GET /api/transactions (supports optional ?page=1&limit=50 pagination)
 router.get('/', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userEmail = req.user!.email;
-    const transactions = await db.getTransactions(userEmail);
+    const rawPage = Number(req.query.page);
+    const rawLimit = Number(req.query.limit);
+    const usePagination = Number.isFinite(rawPage) || Number.isFinite(rawLimit);
+
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 200) : 50;
+
+    let transactions;
+    let total: number;
+
+    if (usePagination) {
+      const paged = await db.getTransactionsPaginated(userEmail, page, limit);
+      transactions = paged.transactions;
+      total = paged.total;
+    } else {
+      transactions = await db.getTransactions(userEmail);
+      total = transactions.length;
+    }
 
     // Auto-enrich any transactions missing balance if rawDescription contains running balance
     const enriched = transactions.map(t => {
@@ -27,17 +44,31 @@ router.get('/', authenticateToken, async (req: AuthenticatedRequest, res: Respon
       return t;
     });
 
-    // Auto-heal user.totalBalance if 0 or unset
-    const currentUser = await db.findUserByEmail(userEmail);
-    if (currentUser && (!currentUser.totalBalance || currentUser.totalBalance === 0)) {
-      const sorted = [...enriched].sort((a, b) => a.date.localeCompare(b.date));
-      const latest = [...sorted].reverse().find(t => t.balance != null);
-      if (latest?.balance != null) {
-        await db.updateUser(userEmail, { totalBalance: latest.balance });
+    // Auto-heal user.totalBalance if 0 or unset (on initial/unpaginated fetch)
+    if (!usePagination || page === 1) {
+      const currentUser = await db.findUserByEmail(userEmail);
+      if (currentUser && (!currentUser.totalBalance || currentUser.totalBalance === 0)) {
+        const sorted = [...enriched].sort((a, b) => a.date.localeCompare(b.date));
+        const latest = [...sorted].reverse().find(t => t.balance != null);
+        if (latest?.balance != null) {
+          await db.updateUser(userEmail, { totalBalance: latest.balance });
+        }
       }
     }
 
-    return res.json({ transactions: enriched });
+    const effectiveLimit = usePagination ? limit : Math.max(total, 1);
+    const totalPages = usePagination ? Math.max(1, Math.ceil(total / effectiveLimit)) : 1;
+
+    return res.json({
+      transactions: enriched,
+      pagination: {
+        page: usePagination ? page : 1,
+        limit: usePagination ? limit : total,
+        total,
+        totalPages,
+        hasMore: usePagination ? page < totalPages : false,
+      },
+    });
   } catch (error: unknown) {
     console.error('[Transactions] Fetch error:', error);
     return res.status(500).json({ error: 'Failed to fetch transactions.' });

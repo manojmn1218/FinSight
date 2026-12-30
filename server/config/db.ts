@@ -169,6 +169,38 @@ export const db = {
     return localDb.getTransactions(cleanEmail);
   },
 
+  async getTransactionsPaginated(
+    userEmail: string,
+    page: number,
+    limit: number
+  ): Promise<{ transactions: TransactionDocument[]; total: number }> {
+    const cleanEmail = userEmail.trim().toLowerCase();
+    const safePage = Math.max(1, Math.floor(page));
+    const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 200);
+    const skip = (safePage - 1) * safeLimit;
+
+    if (isMongoConnected) {
+      const [txns, total] = await Promise.all([
+        TransactionModel.find({ userEmail: cleanEmail })
+          .sort({ date: -1, createdAt: -1 })
+          .skip(skip)
+          .limit(safeLimit),
+        TransactionModel.countDocuments({ userEmail: cleanEmail }),
+      ]);
+      return {
+        transactions: txns.map(t => t.toJSON()),
+        total,
+      };
+    }
+
+    const all = await localDb.getTransactions(cleanEmail);
+    const sorted = [...all].sort((a, b) => b.date.localeCompare(a.date));
+    return {
+      transactions: sorted.slice(skip, skip + safeLimit),
+      total: sorted.length,
+    };
+  },
+
   async addTransactions(
     userEmail: string,
     txns: Array<Omit<TransactionDocument, 'id' | 'userEmail' | 'createdAt'> & { id?: string }>
@@ -213,6 +245,27 @@ export const db = {
       return updatedById ? updatedById.toJSON() : null;
     }
     return localDb.updateTransaction(cleanEmail, txnId, updates);
+  },
+
+  async bulkUpdateTransactions(
+    userEmail: string,
+    patches: Array<{ id: string; updates: Partial<TransactionDocument> }>
+  ): Promise<number> {
+    if (patches.length === 0) return 0;
+    const cleanEmail = userEmail.trim().toLowerCase();
+    if (isMongoConnected) {
+      const ops = patches.map(({ id, updates }) => ({
+        updateOne: {
+          filter: mongoose.Types.ObjectId.isValid(id)
+            ? { _id: new mongoose.Types.ObjectId(id), userEmail: cleanEmail }
+            : { id, userEmail: cleanEmail },
+          update: { $set: updates },
+        },
+      }));
+      const res = await TransactionModel.bulkWrite(ops, { ordered: false });
+      return (res.modifiedCount || res.matchedCount) ?? 0;
+    }
+    return localDb.bulkUpdateTransactions(cleanEmail, patches);
   },
 
   async deleteTransaction(userEmail: string, txnId: string): Promise<boolean> {

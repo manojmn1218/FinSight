@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { UserX, UserCheck, Edit2, Eye, X } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import ExpandingSearch from '../components/motion/ExpandingSearch';
+import SkeletonHandoff from '../components/motion/SkeletonHandoff';
+import { useDebounce } from '../utils/useDebounce';
 
 interface AdminUserRow {
   id: string;
@@ -14,12 +16,13 @@ interface AdminUserRow {
 }
 
 export default function AdminUsersPage() {
-  const { allUsers } = useFinance();
+  const { allUsers, isLoading } = useFinance();
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 200);
   const [suspended, setSuspended] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUserRow | null>(null);
 
-  const users = allUsers.map((u, i) => ({
+  const users = useMemo(() => allUsers.map((u, i) => ({
     id: String(i + 1),
     name: u.userName || 'Unknown User',
     email: u.userEmail || (u.userName ? `${u.userName.toLowerCase().replace(' ', '.')}@example.com` : `user${i+1}@example.com`),
@@ -27,9 +30,21 @@ export default function AdminUsersPage() {
     status: suspended ? 'Suspended' : 'Active',
     lastActive: 'Just now',
     raw: u // keep raw data for the modal
-  }));
+  })), [allUsers, suspended]);
 
-  const filtered = users.filter(u => u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase()));
+  const filtered = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+  }, [users, debouncedSearch]);
+
+  if (isLoading && allUsers.length === 0) {
+    return (
+      <div className="page-enter" style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <SkeletonHandoff variant="table-rows" rows={6} />
+      </div>
+    );
+  }
 
   return (
     <div className="page-enter" style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>

@@ -104,19 +104,22 @@ export async function fetchStockQuote(symbol: string): Promise<StockQuote | null
   }
 }
 
-// ─── Fetch multiple stock quotes ───
-export async function fetchMultipleQuotes(symbols: string[]): Promise<Map<string, StockQuote>> {
-  const results = new Map<string, StockQuote>();
-  
-  for (const symbol of symbols) {
-    const quote = await fetchStockQuote(symbol);
-    if (quote) {
-      results.set(symbol, quote);
-    } else if (DEFAULT_MARKET_QUOTES[symbol]) {
-      results.set(symbol, DEFAULT_MARKET_QUOTES[symbol]);
-    }
-  }
+const inflightBatchQuotes = new Map<string, Promise<Map<string, StockQuote>>>();
 
+// ─── Fetch multiple stock quotes in parallel ───
+export async function fetchMultipleQuotes(symbols: string[]): Promise<Map<string, StockQuote>> {
+  const uniqueSymbols = Array.from(new Set(symbols));
+  const entries = await Promise.all(
+    uniqueSymbols.map(async symbol => {
+      const quote = await fetchStockQuote(symbol);
+      return [symbol, quote || DEFAULT_MARKET_QUOTES[symbol]] as const;
+    })
+  );
+
+  const results = new Map<string, StockQuote>();
+  for (const [symbol, quote] of entries) {
+    if (quote) results.set(symbol, quote);
+  }
   return results;
 }
 
@@ -156,7 +159,7 @@ export function setCachedQuotes(quotes: Map<string, StockQuote>): void {
   }
 }
 
-// ─── Smart fetch: try cache first, then API ───
+// ─── Smart fetch: try cache first, coalesce concurrent API batches ───
 export async function fetchQuotesWithCache(symbols: string[]): Promise<Map<string, StockQuote>> {
   const cached = getCachedQuotes();
   if (cached && cached.size > 0) {
@@ -165,14 +168,25 @@ export async function fetchQuotesWithCache(symbols: string[]): Promise<Map<strin
     if (allCached) return cached;
   }
 
-  const fresh = await fetchMultipleQuotes(symbols);
-  if (fresh.size > 0) {
-    // Merge with existing cache
-    const merged = new Map(cached || []);
-    fresh.forEach((v, k) => merged.set(k, v));
-    setCachedQuotes(merged);
-    return merged;
+  const batchKey = [...new Set(symbols)].sort().join(',');
+  const existing = inflightBatchQuotes.get(batchKey);
+  if (existing) {
+    return existing;
   }
 
-  return cached || new Map();
+  const requestPromise = (async () => {
+    const fresh = await fetchMultipleQuotes(symbols);
+    if (fresh.size > 0) {
+      const merged = new Map(cached || []);
+      fresh.forEach((v, k) => merged.set(k, v));
+      setCachedQuotes(merged);
+      return merged;
+    }
+    return cached || new Map();
+  })().finally(() => {
+    inflightBatchQuotes.delete(batchKey);
+  });
+
+  inflightBatchQuotes.set(batchKey, requestPromise);
+  return requestPromise;
 }

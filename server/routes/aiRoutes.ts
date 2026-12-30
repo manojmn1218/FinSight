@@ -2,7 +2,8 @@ import { Router, Response } from 'express';
 import { authenticateToken, type AuthenticatedRequest } from '../middleware/auth';
 import { parseStatementWithAi, parsePdfBufferWithAi, reclassifyTransactionsWithAi } from '../services/aiStatementParser';
 import { db } from '../config/db';
-import { getErrorMessage } from '../utils/helpers';
+import { getErrorMessage, getParamString } from '../utils/helpers';
+import { enqueueBackgroundJob, getBackgroundJob } from '../services/jobQueue';
 import type { TransactionDocument } from '../types';
 
 const router = Router();
@@ -130,7 +131,43 @@ router.post('/parse-statement', authenticateToken, async (req: AuthenticatedRequ
   }
 });
 
-// POST /api/ai/reclassify — reclassify existing transactions using AI neural intelligence
+async function executeReclassificationJob(userEmail: string, currentTxns: TransactionDocument[]) {
+  const itemsToClassify = currentTxns.map(t => ({
+    id: t.id,
+    date: t.date,
+    amount: t.amount,
+    description: t.description,
+    rawDescription: t.rawDescription,
+    currentCategory: t.category,
+  }));
+
+  const result = await reclassifyTransactionsWithAi(itemsToClassify);
+
+  // Batch updates in a single bulkWrite / local save call (eliminates N+1 DB writes)
+  const patches: Array<{ id: string; updates: Partial<TransactionDocument> }> = result.items.map(item => {
+    const updatePayload: Partial<TransactionDocument> = {
+      category: item.category,
+      isRecurring: item.isRecurring,
+    };
+    if (item.cleanMerchant && item.cleanMerchant !== 'Bank Transaction' && item.cleanMerchant !== 'Upi') {
+      updatePayload.description = item.cleanMerchant;
+    }
+    return { id: item.id, updates: updatePayload };
+  });
+
+  const updatedCount = await db.bulkUpdateTransactions(userEmail, patches);
+  const refreshedTxns = await db.getTransactions(userEmail);
+
+  return {
+    message: `Successfully reclassified ${updatedCount} transaction(s) with ${result.model}`,
+    provider: result.provider,
+    model: result.model,
+    updatedCount,
+    transactions: refreshedTxns,
+  };
+}
+
+// POST /api/ai/reclassify — reclassify transactions synchronously or via background queue (?async=true)
 router.post('/reclassify', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userEmail = req.user!.email;
@@ -140,43 +177,48 @@ router.post('/reclassify', authenticateToken, async (req: AuthenticatedRequest, 
       return res.status(400).json({ error: 'No transactions found to reclassify.' });
     }
 
-    const itemsToClassify = currentTxns.map(t => ({
-      id: t.id,
-      date: t.date,
-      amount: t.amount,
-      description: t.description,
-      rawDescription: t.rawDescription,
-      currentCategory: t.category,
-    }));
+    const runAsync = req.query.async === 'true' || req.body?.async === true;
+    if (runAsync) {
+      const job = await enqueueBackgroundJob(
+        'ai-reclassify',
+        userEmail,
+        `Queued ${currentTxns.length} transaction(s) for AI categorization…`,
+        async updateProgress => {
+          await updateProgress(`Analyzing ${currentTxns.length} transaction(s) with FinSight AI…`);
+          return executeReclassificationJob(userEmail, currentTxns);
+        }
+      );
 
-    const result = await reclassifyTransactionsWithAi(itemsToClassify);
-
-    // Apply updates in database
-    let updatedCount = 0;
-    for (const item of result.items) {
-      const updatePayload: Partial<TransactionDocument> = {
-        category: item.category,
-        isRecurring: item.isRecurring,
-      };
-      if (item.cleanMerchant && item.cleanMerchant !== 'Bank Transaction' && item.cleanMerchant !== 'Upi') {
-        updatePayload.description = item.cleanMerchant;
-      }
-      const updated = await db.updateTransaction(userEmail, item.id, updatePayload);
-      if (updated) updatedCount++;
+      return res.status(202).json({
+        queued: true,
+        jobId: job.id,
+        status: job.status,
+        progressMessage: job.progressMessage,
+      });
     }
 
-    const refreshedTxns = await db.getTransactions(userEmail);
-
-    return res.json({
-      message: `Successfully reclassified ${updatedCount} transaction(s) with ${result.model}`,
-      provider: result.provider,
-      model: result.model,
-      transactions: refreshedTxns,
-    });
+    const payload = await executeReclassificationJob(userEmail, currentTxns);
+    return res.json(payload);
   } catch (error: unknown) {
     console.error('[AI Reclassify Route] Error:', error);
     return res.status(500).json({
       error: getErrorMessage(error, 'Failed to reclassify transactions with AI.'),
+    });
+  }
+});
+
+// GET /api/ai/jobs/:jobId — poll background AI task status
+router.get('/jobs/:jobId', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const jobId = getParamString(req.params.jobId).trim();
+    const job = await getBackgroundJob(jobId, req.user!.email);
+    if (!job) {
+      return res.status(404).json({ error: 'Background job not found or expired.' });
+    }
+    return res.json({ job });
+  } catch (error: unknown) {
+    return res.status(500).json({
+      error: getErrorMessage(error, 'Failed to check background job status.'),
     });
   }
 });

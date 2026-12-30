@@ -1,36 +1,37 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import OnboardingPage from './pages/OnboardingPage';
-import DashboardLayout from './components/DashboardLayout';
-import DashboardPage from './pages/DashboardPage';
-import InsightsPage from './pages/InsightsPage';
-import ReportsPage from './pages/ReportsPage';
-import PremiumPage from './pages/PremiumPage';
-import SupportPage from './pages/SupportPage';
-import ProfilePage from './pages/ProfilePage';
-import AdminLayout from './components/AdminLayout';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-import AdminUsersPage from './pages/AdminUsersPage';
-import AdminRevenuePage from './pages/AdminRevenuePage';
-import AdminSettingsPage from './pages/AdminSettingsPage';
-import AdminDatabasePage from './pages/AdminDatabasePage';
-import ComingSoonPage from './pages/ComingSoonPage';
-import TransactionsPage from './pages/TransactionsPage';
-import AnalyticsPage from './pages/AnalyticsPage';
-import GoalsPage from './pages/GoalsPage';
-import ExportPage from './pages/ExportPage';
-import PortfolioPage from './pages/PortfolioPage';
-import ManualEntryPage from './pages/ManualEntryPage';
-import LegalPage from './pages/LegalPage';
-import NotFoundPage from './pages/NotFoundPage';
 import PrivacyConsentBanner from './components/PrivacyConsentBanner';
 import DocumentMeta from './components/DocumentMeta';
 import ToastStack from './components/motion/ToastStack';
 import SkeletonHandoff from './components/motion/SkeletonHandoff';
+
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const DashboardLayout = lazy(() => import('./components/DashboardLayout'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const InsightsPage = lazy(() => import('./pages/InsightsPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const PremiumPage = lazy(() => import('./pages/PremiumPage'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
+const AdminRevenuePage = lazy(() => import('./pages/AdminRevenuePage'));
+const AdminSettingsPage = lazy(() => import('./pages/AdminSettingsPage'));
+const AdminDatabasePage = lazy(() => import('./pages/AdminDatabasePage'));
+const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
+const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const GoalsPage = lazy(() => import('./pages/GoalsPage'));
+const ExportPage = lazy(() => import('./pages/ExportPage'));
+const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
+const ManualEntryPage = lazy(() => import('./pages/ManualEntryPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useFinance();
@@ -58,6 +59,7 @@ export default function App() {
     <FinanceProvider>
       <BrowserRouter>
         <DocumentMeta />
+        <Suspense fallback={<SkeletonHandoff variant="workspace" />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
@@ -93,6 +95,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
         <PrivacyConsentBanner />
         <ToastStack />
       </BrowserRouter>

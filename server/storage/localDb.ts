@@ -217,6 +217,31 @@ class LocalDatabase {
     return { ...list[idx] };
   }
 
+  async bulkUpdateTransactions(
+    userEmail: string,
+    patches: Array<{ id: string; updates: Partial<TransactionDocument> }>
+  ): Promise<number> {
+    if (patches.length === 0) return 0;
+    const key = userEmail.trim().toLowerCase();
+    const list = this.state.transactions[key] || [];
+    if (list.length === 0) return 0;
+
+    const patchMap = new Map(patches.map(p => [p.id, p.updates]));
+    let updatedCount = 0;
+
+    this.state.transactions[key] = list.map(txn => {
+      const updates = patchMap.get(txn.id);
+      if (!updates) return txn;
+      updatedCount += 1;
+      return { ...txn, ...updates };
+    });
+
+    if (updatedCount > 0) {
+      await this.save();
+    }
+    return updatedCount;
+  }
+
   async deleteTransaction(userEmail: string, txnId: string): Promise<boolean> {
     const key = userEmail.trim().toLowerCase();
     const list = this.state.transactions[key] || [];

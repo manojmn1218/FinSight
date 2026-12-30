@@ -64,8 +64,28 @@ export interface DatabaseStatus {
   error: string | null;
 }
 
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasMore: boolean;
+}
+
+export interface BackgroundAiJob<T = unknown> {
+  id: string;
+  type: string;
+  status: 'queued' | 'processing' | 'completed' | 'failed';
+  progressMessage: string;
+  createdAt: string;
+  updatedAt: string;
+  result?: T;
+  error?: string;
+}
+
 class ApiService {
   private token: string | null = null;
+  private inflightGets = new Map<string, Promise<unknown>>();
 
   constructor() {
     this.token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
@@ -95,58 +115,80 @@ class ApiService {
   }
 
   private async request<T>(endpoint: string, options: RequestInit = {}, retries = 1): Promise<T> {
-    const headers = new Headers(options.headers || {});
-    headers.set('Content-Type', 'application/json');
-
-    const token = this.getToken();
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-
+    const method = (options.method || 'GET').toUpperCase();
     const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
     const url = apiBase ? `${apiBase}${endpoint}` : endpoint;
+    const token = this.getToken();
+    const dedupKey = method === 'GET' ? `${url}::${token ? token.slice(-12) : 'anon'}` : null;
 
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        ...options,
-        headers,
-        credentials: 'include',
+    // Coalesce concurrent identical in-flight GET calls (StrictMode, double mounts, overlapping polls)
+    if (dedupKey && !options.signal && retries === 1) {
+      const existing = this.inflightGets.get(dedupKey);
+      if (existing) {
+        return existing as Promise<T>;
+      }
+    }
+
+    const execute = async (): Promise<T> => {
+      const headers = new Headers(options.headers || {});
+      headers.set('Content-Type', 'application/json');
+
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          ...options,
+          headers,
+          credentials: 'include',
+        });
+      } catch (err: unknown) {
+        // If server is still booting up (takes ~3s to connect to MongoDB), give it one retry
+        if (retries > 0) {
+          await new Promise(res => setTimeout(res, 1200));
+          return this.request<T>(endpoint, options, retries - 1);
+        }
+
+        const errName = err instanceof Error ? err.name : '';
+        const errMsg = err instanceof Error ? err.message : String(err || '');
+        const isNetworkErr = errName === 'TypeError' || errMsg.toLowerCase().includes('fetch');
+        if (isNetworkErr) {
+          throw new Error(
+            'Cannot connect to FinSight backend server. Please make sure the server is running on http://127.0.0.1:5000 (run "npm run dev").',
+            { cause: err }
+          );
+        }
+        throw err;
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        // If unauthorized, clear invalid token
+        if (endpoint !== '/api/auth/login' && endpoint !== '/api/auth/register') {
+          this.setToken(null);
+        }
+      }
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const message = data.error || data.message || `Request failed (${response.status})`;
+        throw new Error(message);
+      }
+
+      return data as T;
+    };
+
+    if (dedupKey && !options.signal && retries === 1) {
+      const promise = execute().finally(() => {
+        this.inflightGets.delete(dedupKey);
       });
-    } catch (err: unknown) {
-      // If server is still booting up (takes ~3s to connect to MongoDB), give it one retry
-      if (retries > 0) {
-        await new Promise(res => setTimeout(res, 1200));
-        return this.request<T>(endpoint, options, retries - 1);
-      }
-
-      const errName = err instanceof Error ? err.name : '';
-      const errMsg = err instanceof Error ? err.message : String(err || '');
-      const isNetworkErr = errName === 'TypeError' || errMsg.toLowerCase().includes('fetch');
-      if (isNetworkErr) {
-        throw new Error(
-          'Cannot connect to FinSight backend server. Please make sure the server is running on http://127.0.0.1:5000 (run "npm run dev").',
-          { cause: err }
-        );
-      }
-      throw err;
+      this.inflightGets.set(dedupKey, promise);
+      return promise;
     }
 
-    if (response.status === 401 || response.status === 403) {
-      // If unauthorized, clear invalid token
-      if (endpoint !== '/api/auth/login' && endpoint !== '/api/auth/register') {
-        this.setToken(null);
-      }
-    }
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      const message = data.error || data.message || `Request failed (${response.status})`;
-      throw new Error(message);
-    }
-
-    return data as T;
+    return execute();
   }
 
   private persistAuthToken(data: { token?: string; rememberMe?: boolean }, fallbackRemember: boolean) {
@@ -278,8 +320,12 @@ class ApiService {
   }
 
   // --- Transactions ---
-  async getTransactions() {
-    return this.request<{ transactions: Transaction[] }>('/api/transactions', {
+  async getTransactions(params?: { page?: number; limit?: number }) {
+    const qs = new URLSearchParams();
+    if (params?.page !== undefined) qs.set('page', String(params.page));
+    if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return this.request<{ transactions: Transaction[]; pagination?: PaginationMeta }>(`/api/transactions${query}`, {
       method: 'GET',
     });
   }
@@ -352,8 +398,12 @@ class ApiService {
   }
 
   // --- Admin ---
-  async getAdminUsers() {
-    return this.request<{ users: UserProfile[] }>('/api/admin/users', {
+  async getAdminUsers(params?: { page?: number; limit?: number }) {
+    const qs = new URLSearchParams();
+    if (params?.page !== undefined) qs.set('page', String(params.page));
+    if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return this.request<{ users: UserProfile[]; pagination?: PaginationMeta }>(`/api/admin/users${query}`, {
       method: 'GET',
     });
   }
@@ -384,8 +434,17 @@ class ApiService {
     });
   }
 
-  async getDatabaseCollection(name: string) {
-    return this.request<{ collection: string; count: number; documents: Array<Record<string, unknown>> }>(`/api/admin/database/collection/${name}`, {
+  async getDatabaseCollection(name: string, params?: { page?: number; limit?: number }) {
+    const qs = new URLSearchParams();
+    if (params?.page !== undefined) qs.set('page', String(params.page));
+    if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return this.request<{
+      collection: string;
+      count: number;
+      documents: Array<Record<string, unknown>>;
+      pagination?: PaginationMeta;
+    }>(`/api/admin/database/collection/${encodeURIComponent(name)}${query}`, {
       method: 'GET',
     });
   }
@@ -428,9 +487,34 @@ class ApiService {
       message: string;
       provider: string;
       model: string;
+      updatedCount?: number;
       transactions: import('../utils/types').Transaction[];
     }>('/api/ai/reclassify', {
       method: 'POST',
+    });
+  }
+
+  async reclassifyWithAiAsync() {
+    return this.request<{
+      queued: boolean;
+      jobId: string;
+      status: BackgroundAiJob['status'];
+      progressMessage: string;
+    }>('/api/ai/reclassify?async=true', {
+      method: 'POST',
+      body: JSON.stringify({ async: true }),
+    });
+  }
+
+  async getAiJobStatus<T = {
+    message: string;
+    provider: string;
+    model: string;
+    updatedCount: number;
+    transactions: import('../utils/types').Transaction[];
+  }>(jobId: string) {
+    return this.request<{ job: BackgroundAiJob<T> }>(`/api/ai/jobs/${encodeURIComponent(jobId)}`, {
+      method: 'GET',
     });
   }
 

@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Database, RefreshCw, Layers, CheckCircle2, Copy, Check, Table, Code } from 'lucide-react';
-import { api, type DatabaseStatus } from '../services/api';
+import { Database, RefreshCw, Layers, CheckCircle2, Copy, Check, Table, Code, ChevronLeft, ChevronRight } from 'lucide-react';
+import { api, type DatabaseStatus, type PaginationMeta } from '../services/api';
 import ExpandingSearch from '../components/motion/ExpandingSearch';
 import SkeletonHandoff from '../components/motion/SkeletonHandoff';
 import DirectionalTabPanel from '../components/motion/DirectionalTabPanel';
+import { useDebounce } from '../utils/useDebounce';
 
 interface CollectionStat {
   name: string;
@@ -20,6 +21,9 @@ export default function AdminDatabasePage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [docsLoading, setDocsLoading] = useState<boolean>(false);
   const [search, setSearch] = useState<string>('');
+  const debouncedSearch = useDebounce(search, 250);
+  const [page, setPage] = useState<number>(1);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'json'>('table');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -38,28 +42,34 @@ export default function AdminDatabasePage() {
     }
   }, []);
 
-  const fetchCollectionDocs = async (colName: string) => {
+  const fetchCollectionDocs = useCallback(async (colName: string, targetPage = 1) => {
     setDocsLoading(true);
     try {
-      const res = await api.getDatabaseCollection(colName);
+      const res = await api.getDatabaseCollection(colName, { page: targetPage, limit: 50 });
       setDocuments(res.documents || []);
+      setPagination(res.pagination ?? null);
     } catch (err) {
       console.error(`Failed to fetch documents for ${colName}:`, err);
       setDocuments([]);
+      setPagination(null);
     } finally {
       setDocsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchOverview();
   }, [fetchOverview]);
 
   useEffect(() => {
-    if (selectedCol) {
-      fetchCollectionDocs(selectedCol);
-    }
+    setPage(1);
   }, [selectedCol]);
+
+  useEffect(() => {
+    if (selectedCol) {
+      fetchCollectionDocs(selectedCol, page);
+    }
+  }, [selectedCol, page, fetchCollectionDocs]);
 
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -67,11 +77,11 @@ export default function AdminDatabasePage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const filteredDocs = documents.filter(doc => {
-    if (!search.trim()) return true;
-    const str = JSON.stringify(doc).toLowerCase();
-    return str.includes(search.toLowerCase());
-  });
+  const filteredDocs = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    if (!q) return documents;
+    return documents.filter(doc => JSON.stringify(doc).toLowerCase().includes(q));
+  }, [documents, debouncedSearch]);
 
   return (
     <div className="page-enter" style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -92,7 +102,7 @@ export default function AdminDatabasePage() {
         <button
           onClick={() => {
             fetchOverview();
-            fetchCollectionDocs(selectedCol);
+            fetchCollectionDocs(selectedCol, page);
           }}
           className="btn-outline"
           style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', fontSize: 14 }}
@@ -375,6 +385,42 @@ export default function AdminDatabasePage() {
           </div>
             )}
           </DirectionalTabPanel>
+        )}
+
+        {pagination && pagination.totalPages > 1 && (
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '14px 20px',
+            borderTop: '1px solid var(--border)',
+            fontSize: 13,
+            color: 'var(--text2)',
+          }}>
+            <span>
+              Page {pagination.page} of {pagination.totalPages} ({pagination.total} documents)
+            </span>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="btn-outline"
+                disabled={pagination.page <= 1 || docsLoading}
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                style={{ padding: '6px 12px', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                <ChevronLeft size={14} /> Prev
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                disabled={!pagination.hasMore || docsLoading}
+                onClick={() => setPage(p => p + 1)}
+                style={{ padding: '6px 12px', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                Next <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>

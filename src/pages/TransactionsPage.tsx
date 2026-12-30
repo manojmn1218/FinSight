@@ -18,7 +18,9 @@ import PageHero from '../components/PageHero';
 import SwipeableRow from '../components/motion/SwipeableRow';
 import ExpandingSearch from '../components/motion/ExpandingSearch';
 import ProgressButton from '../components/motion/ProgressButton';
+import SkeletonHandoff from '../components/motion/SkeletonHandoff';
 import { pushToast } from '../utils/toast';
+import { useDebounce } from '../utils/useDebounce';
 
 interface AiStagedTransaction {
   id: string;
@@ -179,7 +181,7 @@ function formatTransactionDisplay(tx: Transaction) {
 }
 
 export default function TransactionsPage() {
-  const { data, addTransactions, updateTransaction, deleteTransaction, clearTransactions } = useFinance();
+  const { data, addTransactions, updateTransaction, deleteTransaction, clearTransactions, refreshUserData } = useFinance();
   const fmt = (n: number) => formatCurrency(n, !!data.stealthMode);
   const txns = useMemo(() => data.transactions || [], [data.transactions]);
   const [replaceExisting, setReplaceExisting] = useState(true);
@@ -198,6 +200,7 @@ export default function TransactionsPage() {
   const [detectedClosingBalance, setDetectedClosingBalance] = useState<number | undefined>(undefined);
   const [syncClosingBalance, setSyncClosingBalance] = useState<boolean>(true);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 200);
   const [catFilter, setCatFilter] = useState<Category | 'all'>('all');
   const [sortBy, setSortBy] = useState<'date' | 'amount'>('date');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
@@ -283,13 +286,38 @@ export default function TransactionsPage() {
   };
 
   const handleReclassifyAll = async () => {
+    if (reclassifying) return;
     setReclassifying(true);
-    setReclassifyMsg('Google Gemini AI is analyzing and re-classifying transactions…');
+    setReclassifyMsg('Queueing background AI classification job…');
     try {
-      await api.reclassifyWithAi();
-      window.location.reload();
+      const queued = await api.reclassifyWithAiAsync();
+      setReclassifyMsg(queued.progressMessage || 'Background job started…');
+
+      const startedAt = Date.now();
+      while (Date.now() - startedAt < 120_000) {
+        await new Promise(resolve => setTimeout(resolve, 900));
+        const { job } = await api.getAiJobStatus(queued.jobId);
+        if (job.progressMessage) {
+          setReclassifyMsg(job.progressMessage);
+        }
+        if (job.status === 'completed') {
+          await refreshUserData();
+          pushToast(
+            'AI Re-categorization Complete',
+            job.result?.message || 'Transactions updated in the background.',
+            'success'
+          );
+          return;
+        }
+        if (job.status === 'failed') {
+          throw new Error(job.error || 'Background reclassification job failed.');
+        }
+      }
+
+      throw new Error('Background AI classification timed out.');
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Failed to reclassify transactions.'));
+      pushToast('Reclassification Failed', getErrorMessage(err, 'Failed to reclassify transactions.'), 'warning');
+    } finally {
       setReclassifying(false);
       setReclassifyMsg('');
     }
@@ -602,8 +630,8 @@ export default function TransactionsPage() {
   // --- Filtering & Sorting ---
   const filtered = useMemo(() => {
     let list = [...txns];
-    if (search.trim()) {
-      const s = search.toLowerCase().trim();
+    if (debouncedSearch.trim()) {
+      const s = debouncedSearch.toLowerCase().trim();
       list = list.filter(t => t.description.toLowerCase().includes(s) || t.category.toLowerCase().includes(s));
     }
     if (catFilter !== 'all') {
@@ -615,7 +643,7 @@ export default function TransactionsPage() {
       return mul * (Math.abs(a.amount) - Math.abs(b.amount));
     });
     return list;
-  }, [txns, search, catFilter, sortBy, sortDir]);
+  }, [txns, debouncedSearch, catFilter, sortBy, sortDir]);
 
   const totalPages = Math.ceil(filtered.length / perPage);
   const paged = filtered.slice(page * perPage, (page + 1) * perPage);
@@ -714,22 +742,25 @@ export default function TransactionsPage() {
       </PageHero>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1320, margin: '0 auto', width: '100%' }}>
-      {/* AI Reclassifying live notification */}
+      {/* AI Reclassifying live notification + skeleton preview */}
       {reclassifying && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           className="glass-layer-2"
           style={{
-            display: 'flex', alignItems: 'center', gap: 12, padding: '16px 24px',
+            display: 'flex', flexDirection: 'column', gap: 14, padding: '16px 24px',
             fontSize: 13, color: 'var(--text)',
           }}
         >
-          <Loader2 size={18} color="var(--pop)" style={{ animation: 'spin 1s linear infinite' }} />
-          <div>
-            <div style={{ fontWeight: 650, color: 'var(--text)' }}>Reclassifying Transactions</div>
-            <div style={{ fontSize: 12, color: 'var(--text2)' }}>{reclassifyMsg}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Loader2 size={18} color="var(--pop)" style={{ animation: 'spin 1s linear infinite' }} />
+            <div>
+              <div style={{ fontWeight: 650, color: 'var(--text)' }}>Reclassifying Transactions (Background Queue)</div>
+              <div style={{ fontSize: 12, color: 'var(--text2)' }}>{reclassifyMsg}</div>
+            </div>
           </div>
+          <SkeletonHandoff variant="table-rows" rows={3} />
         </motion.div>
       )}
 
