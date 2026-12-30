@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -6,7 +6,6 @@ import {
   Upload,
   BarChart3,
   Crown,
-  FileSpreadsheet,
   Eye,
   EyeOff,
   Sun,
@@ -14,23 +13,31 @@ import {
   Bot,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
-import { pushToast } from '../utils/toast';
+import { detectRecurringGrouped } from '../utils/transactionParser';
+import { useThemeSync } from '../utils/theme';
 
-const DOCK_ROUTES = [
+const IMPORTANT_TABS = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/transactions', label: 'Ledger', icon: Upload },
+  { path: '/transactions', label: 'Transactions', icon: Upload },
   { path: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { path: '/portfolio', label: 'Wealth', icon: Crown },
-  { path: '/manual-entry', label: 'Entry', icon: FileSpreadsheet },
+  { path: '/portfolio', label: 'Portfolio', icon: Crown },
 ];
 
+/**
+ * Component 1 of Navigation: Existing Floating Liquid Glass Tab Bar featuring only the
+ * primary core workspace tabs, synchronized live with the active light/obsidian theme.
+ */
 export default function LiquidGlassDock() {
   const location = useLocation();
   const { data, setData } = useFinance();
+  const [theme, toggleTheme] = useThemeSync();
   const [chatOpen, setChatOpen] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
-  );
+
+  const recurringAlertCount = useMemo(() => {
+    const txns = data.transactions || [];
+    if (txns.length === 0) return 0;
+    return detectRecurringGrouped(txns).filter(g => g.isHighCost).length;
+  }, [data.transactions]);
 
   useEffect(() => {
     const onChatState = (e: Event) => {
@@ -47,56 +54,17 @@ export default function LiquidGlassDock() {
     window.dispatchEvent(new CustomEvent('finsight:toggle-chatbot'));
   };
 
-  const triggerThemeWipe = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const next: 'dark' | 'light' = theme === 'dark' ? 'light' : 'dark';
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX || rect.left + rect.width / 2;
-    const y = e.clientY || rect.top + rect.height / 2;
-    const radius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    const applyTheme = () => {
-      document.documentElement.setAttribute('data-theme', next);
-      document.body.classList.toggle('light', next === 'light');
-      localStorage.setItem('finsight_theme', next);
-      setTheme(next);
-    };
-
-    const docWithVT = document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-    };
-
-    if (
-      typeof docWithVT.startViewTransition === 'function' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      document.documentElement.style.setProperty('--wipe-x', `${x}px`);
-      document.documentElement.style.setProperty('--wipe-y', `${y}px`);
-      document.documentElement.style.setProperty('--wipe-r', `${radius}px`);
-      docWithVT.startViewTransition(applyTheme);
-    } else {
-      applyTheme();
-    }
-
-    pushToast(
-      next === 'light' ? 'Light Slate Surface' : 'Obsidian Dark Mode',
-      `Workspace switched to ${next === 'light' ? 'Swiss Slate Light' : 'Obsidian Dark'}.`,
-      'info'
-    );
-  };
-
   return (
-    <nav className="liquid-glass-dock" aria-label="Liquid glass quick control dock">
-      {DOCK_ROUTES.map(item => {
+    <nav className="liquid-glass-dock" data-theme={theme} aria-label="Primary feature tab bar">
+      {IMPORTANT_TABS.map(item => {
         const Icon = item.icon;
         const active = location.pathname.startsWith(item.path);
+        const showAlert = item.path === '/analytics' && recurringAlertCount > 0;
         return (
           <Link
             key={item.path}
             to={item.path}
-            className={`dock-item${active ? ' active' : ''}`}
+            className={`dock-item dock-tab${active ? ' active' : ''}`}
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
           >
@@ -107,7 +75,15 @@ export default function LiquidGlassDock() {
                 transition={{ type: 'spring', stiffness: 460, damping: 36 }}
               />
             )}
-            <Icon size={18} strokeWidth={active ? 2.2 : 1.85} />
+            <span className="dock-tab-icon-wrap">
+              <Icon size={17} strokeWidth={active ? 2.2 : 1.85} />
+              {showAlert && (
+                <span className="dock-tab-badge" aria-label={`${recurringAlertCount} recurring alerts`}>
+                  {recurringAlertCount}
+                </span>
+              )}
+            </span>
+            <span className="dock-tab-label">{item.label}</span>
             <span className="dock-tooltip">{item.label}</span>
           </Link>
         );
@@ -128,13 +104,13 @@ export default function LiquidGlassDock() {
 
       <button
         type="button"
-        onClick={triggerThemeWipe}
+        onClick={toggleTheme}
         className="dock-item"
         aria-label={theme === 'dark' ? 'Switch to light slate theme' : 'Switch to dark obsidian theme'}
         aria-pressed={theme === 'light'}
       >
         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        <span className="dock-tooltip">{theme === 'dark' ? 'Light Ink' : 'Obsidian'}</span>
+        <span className="dock-tooltip">{theme === 'dark' ? 'Swiss Light' : 'Obsidian Dark'}</span>
       </button>
 
       <button
