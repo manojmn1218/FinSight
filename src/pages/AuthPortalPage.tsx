@@ -10,8 +10,6 @@ import {
   User,
   AlertCircle,
   Info,
-  Check,
-  X as XIcon,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
@@ -25,7 +23,7 @@ import SkeletonHandoff from '../components/motion/SkeletonHandoff';
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -122,7 +120,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
   const [signupError, setSignupError] = useState('');
   const [signupLoading, setSignupLoading] = useState(false);
 
-  // Eliminate page-level vertical scrolling on desktop viewport
+  // Lock outer viewport vertical scrolling on desktop
   useEffect(() => {
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -152,17 +150,26 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
     nav('/dashboard');
   };
 
-  // Password validation checklist for Sign Up
-  const passwordChecks = useMemo(
-    () => [
-      { label: '8+ chars', pass: signupPassword.length >= 8 },
-      { label: 'Uppercase', pass: /[A-Z]/.test(signupPassword) },
-      { label: 'Number', pass: /[0-9]/.test(signupPassword) },
-      { label: 'Symbol', pass: /[^A-Za-z0-9]/.test(signupPassword) },
-    ],
-    [signupPassword]
-  );
-  const allPass = passwordChecks.every(c => c.pass);
+  // Compact zero-shift password strength score
+  const passwordStrength = useMemo(() => {
+    const rules = [
+      signupPassword.length >= 8,
+      /[A-Z]/.test(signupPassword),
+      /[0-9]/.test(signupPassword),
+      /[^A-Za-z0-9]/.test(signupPassword),
+    ];
+    const score = rules.filter(Boolean).length;
+    return {
+      score,
+      allPass: score === 4,
+      label:
+        score === 4
+          ? 'Strong password'
+          : score >= 2
+            ? 'Add uppercase, number & symbol'
+            : '8+ chars with A-Z, 0-9 & symbol',
+    };
+  }, [signupPassword]);
 
   // --- Handlers ---
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -218,10 +225,10 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
       return;
     }
     if (!ageConfirmed) {
-      setSignupError('Under COPPA, confirm you are 18+ (or 13+ with parental consent).');
+      setSignupError('Confirm you are 18+ (or 13+ with parental consent) to continue.');
       return;
     }
-    if (!allPass) {
+    if (!passwordStrength.allPass) {
       setSignupError('Password requires 8+ characters with uppercase, number, and symbol.');
       return;
     }
@@ -282,7 +289,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
 
   const handleCustomGoogleClick = () => {
     setInfoMsg(
-      'Google OAuth is integrated! Add VITE_GOOGLE_CLIENT_ID in .env to enable one-click popup sign-in.'
+      'Google OAuth is ready. Add VITE_GOOGLE_CLIENT_ID in .env to enable one-click popup sign-in.'
     );
   };
 
@@ -314,28 +321,28 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
           className="glass-layer-3"
           style={{
             width: '100%',
-            maxWidth: 440,
-            padding: '40px 32px',
+            maxWidth: 420,
+            padding: '36px 32px',
             textAlign: 'center',
             zIndex: 2,
           }}
-          initial={{ opacity: 0, scale: 0.96 }}
+          initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
         >
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
             <Link to="/dashboard" aria-label="Go to Dashboard">
-              <FinSightLogo size={56} className="app-logo auth-blend" style={{ cursor: 'pointer' }} />
+              <FinSightLogo size={52} className="app-logo auth-blend" style={{ cursor: 'pointer' }} />
             </Link>
           </div>
-          <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Active Session Found</h2>
-          <p style={{ fontSize: 14, color: 'var(--text2)', marginBottom: 24, lineHeight: 1.5 }}>
-            You are currently signed in as <strong style={{ color: 'var(--text)' }}>{data.userEmail || 'Active User'}</strong>.
+          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>Active Session Found</h2>
+          <p style={{ fontSize: 13.5, color: 'var(--text2)', marginBottom: 24, lineHeight: 1.5 }}>
+            Signed in as <strong style={{ color: 'var(--text)' }}>{data.userEmail || 'Active User'}</strong>.
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button
               type="button"
               className="btn-primary"
-              style={{ width: '100%', padding: '12px', fontSize: 14 }}
+              style={{ width: '100%', padding: '11px', fontSize: 14 }}
               onClick={() => nav(data.isAdmin ? '/admin' : '/dashboard')}
             >
               Continue to Dashboard
@@ -345,14 +352,14 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               className="btn-outline"
               style={{
                 width: '100%',
-                padding: '12px',
-                fontSize: 14,
-                borderColor: 'rgba(239, 68, 68, 0.4)',
+                padding: '11px',
+                fontSize: 13.5,
+                borderColor: 'rgba(239, 68, 68, 0.35)',
                 color: '#f87171',
               }}
               onClick={() => logoutUser()}
             >
-              Sign out &amp; Log in as different user
+              Sign out &amp; switch account
             </button>
           </div>
         </motion.div>
@@ -364,51 +371,38 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
 
   return (
     <div className="auth-stage">
-      {/* Architectural Grid Stage Backdrop */}
+      {/* Subtle Architectural Stage Backdrop */}
       <div className="ambient-stage" aria-hidden="true">
         <div className="ambient-grid-overlay" />
       </div>
 
-      {/* Group Fade Wrapper: header + layered Z-axis command deck */}
+      {/* Centered Sliding Dual Card */}
       <motion.div
         className="group-fade auth-frame-shell"
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       >
-        {/* Floating Top Brand Anchor */}
-        <header className="auth-top-brand">
-          <Link to="/dashboard" className="auth-brand-link">
-            <FinSightLogo size={32} className="app-logo auth-blend" />
-            <div>
-              <div className="auth-brand-name">FinSight</div>
-              <div className="type-overline" style={{ fontSize: 11 }}>
-                Wealth Engine
-              </div>
-            </div>
-          </Link>
-        </header>
-
-        {/* ════════════════════════════════════════════════════ */}
-        {/* FLOATING LAYERED GLASS COMMAND DECK (SLIDING EFFECT)*/}
-        {/* ════════════════════════════════════════════════════ */}
         <div className={`glass-layer-3 auth-sliding-card${isSignup ? ' is-signup' : ''}`}>
-          {/* ─── LEFT WING: CREATE ACCOUNT FORM (Revealed when overlay slides right) ─── */}
+          {/* ─── LEFT HALF: SIGN UP FORM (Revealed when overlay slides right) ─── */}
           <section
             aria-label="Create account"
             aria-hidden={!isSignup}
             className={`auth-form-pane auth-signup-pane${isSignup ? ' is-active' : ' is-inactive'}`}
           >
             <div className="auth-form-inner">
-              <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5svh, 26px)', marginBottom: 4 }}>
-                Create your account
-              </h1>
-              <p className="type-body" style={{ fontSize: 13, marginBottom: 14 }}>
-                Client-side statement parsing, ledger categorization, and capital tracking.
+              {/* Mobile Brand Mark (<= 860px only) */}
+              <div className="auth-mobile-brand">
+                <FinSightLogo size={28} className="app-logo auth-blend" />
+                <span>FinSight</span>
+              </div>
+
+              <h1 className="auth-title">Create account</h1>
+              <p className="auth-subtitle">
+                Private bank statement parsing and capital tracking.
               </p>
 
-              {/* Google Authentication */}
-              <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', width: '100%', minHeight: 38 }}>
+              <div className="auth-google-slot">
                 {hasGoogleClientId ? (
                   <GoogleLogin
                     onSuccess={handleGoogleSuccess}
@@ -416,14 +410,14 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                     theme="filled_black"
                     shape="pill"
                     text="signup_with"
-                    width="360"
+                    width="320"
                   />
                 ) : (
                   <button
                     type="button"
                     onClick={handleCustomGoogleClick}
                     className="auth-google-pill"
-                    aria-label="Sign up with Google"
+                    tabIndex={isSignup ? 0 : -1}
                   >
                     <GoogleIcon />
                     <span>Sign up with Google</span>
@@ -439,7 +433,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               )}
 
               <div className="auth-divider">
-                <span>Or register with email</span>
+                <span>or</span>
               </div>
 
               {signupError && (
@@ -461,7 +455,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                       type="text"
                       value={signupName}
                       onChange={e => setSignupName(e.target.value)}
-                      placeholder="Your name"
+                      placeholder="Your full name"
                       autoComplete="name"
                       required
                       tabIndex={isSignup ? 0 : -1}
@@ -501,7 +495,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                       type={showSignupPw ? 'text' : 'password'}
                       value={signupPassword}
                       onChange={e => setSignupPassword(e.target.value)}
-                      placeholder="Min. 8 characters"
+                      placeholder="Minimum 8 characters"
                       autoComplete="new-password"
                       required
                       tabIndex={isSignup ? 0 : -1}
@@ -518,19 +512,29 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                     </button>
                   </div>
 
-                  {signupPassword.length > 0 && (
-                    <div className="auth-pw-chips" aria-live="polite">
-                      {passwordChecks.map(c => (
-                        <span key={c.label} className={`auth-pw-chip${c.pass ? ' pass' : ''}`}>
-                          {c.pass ? <Check size={11} /> : <XIcon size={11} />}
-                          {c.label}
-                        </span>
+                  {/* Fixed-height 4-segment meter avoids jumping layout while typing */}
+                  <div className="auth-strength-meter" aria-live="polite">
+                    <div className="auth-strength-bars">
+                      {[1, 2, 3, 4].map(n => (
+                        <span
+                          key={n}
+                          className={`auth-strength-bar${
+                            signupPassword.length > 0 && passwordStrength.score >= n
+                              ? passwordStrength.allPass
+                                ? ' strong'
+                                : ' active'
+                              : ''
+                          }`}
+                        />
                       ))}
                     </div>
-                  )}
+                    <span className={`auth-strength-text${passwordStrength.allPass ? ' strong' : ''}`}>
+                      {signupPassword.length > 0 ? passwordStrength.label : '8+ chars, A-Z, 0-9 & symbol'}
+                    </span>
+                  </div>
                 </div>
 
-                <label className="auth-coppa-row">
+                <label className="auth-inline-check">
                   <input
                     type="checkbox"
                     checked={ageConfirmed}
@@ -539,13 +543,13 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                     tabIndex={isSignup ? 0 : -1}
                   />
                   <span>
-                    I am <strong>18+</strong> (or 13+ with consent) &amp; accept{' '}
+                    I am 18+ (or 13+ with consent) &amp; accept{' '}
                     <Link to="/legal" target="_blank" rel="noopener noreferrer" tabIndex={isSignup ? 0 : -1}>
                       Terms
                     </Link>{' '}
-                    &amp;{' '}
+                    and{' '}
                     <Link to="/legal#privacy" target="_blank" rel="noopener noreferrer" tabIndex={isSignup ? 0 : -1}>
-                      Privacy Policy
+                      Privacy
                     </Link>.
                   </span>
                 </label>
@@ -573,22 +577,25 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
             </div>
           </section>
 
-          {/* ─── RIGHT WING: CLASSIC SIGN IN FORM (Active by default in Login mode) ─── */}
+          {/* ─── RIGHT HALF: LOGIN FORM (Active initially on /login) ─── */}
           <section
             aria-label="Sign in"
             aria-hidden={isSignup}
             className={`auth-form-pane auth-login-pane${!isSignup ? ' is-active' : ' is-inactive'}`}
           >
             <div className="auth-form-inner">
-              <h1 className="type-h1" style={{ fontSize: 'clamp(22px, 2.5svh, 26px)', marginBottom: 4 }}>
-                Sign in to FinSight
-              </h1>
-              <p className="type-body" style={{ fontSize: 13, marginBottom: 14 }}>
-                Audit cash flow, verify statement entries, and forecast runway immediately.
+              {/* Mobile Brand Mark (<= 860px only) */}
+              <div className="auth-mobile-brand">
+                <FinSightLogo size={28} className="app-logo auth-blend" />
+                <span>FinSight</span>
+              </div>
+
+              <h1 className="auth-title">Sign in to FinSight</h1>
+              <p className="auth-subtitle">
+                Audit cash flow, verify statement entries, and forecast runway.
               </p>
 
-              {/* Google Authentication */}
-              <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'center', width: '100%', minHeight: 38 }}>
+              <div className="auth-google-slot">
                 {hasGoogleClientId ? (
                   <GoogleLogin
                     onSuccess={handleGoogleSuccess}
@@ -596,14 +603,14 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                     theme="filled_black"
                     shape="pill"
                     text="continue_with"
-                    width="360"
+                    width="320"
                   />
                 ) : (
                   <button
                     type="button"
                     onClick={handleCustomGoogleClick}
                     className="auth-google-pill"
-                    aria-label="Continue with Google"
+                    tabIndex={isSignup ? -1 : 0}
                   >
                     <GoogleIcon />
                     <span>Continue with Google</span>
@@ -619,7 +626,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               )}
 
               <div className="auth-divider">
-                <span>Or sign in with email</span>
+                <span>or</span>
               </div>
 
               {loginError && (
@@ -651,7 +658,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                 </div>
 
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
+                  <div className="auth-pw-label-row">
                     <label htmlFor="auth-login-password" className="auth-field-label" style={{ marginBottom: 0 }}>
                       Password
                     </label>
@@ -688,9 +695,8 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                   </div>
                 </div>
 
-                {/* 30-Day Session Persistence Toggle */}
-                <label className="auth-remember-card">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div className="auth-remember-row">
+                  <label className="auth-inline-check" style={{ margin: 0 }}>
                     <input
                       type="checkbox"
                       checked={rememberMe}
@@ -698,11 +704,11 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                       tabIndex={isSignup ? -1 : 0}
                     />
                     <span>Remember me for 30 days</span>
-                  </div>
-                  <span className={`auth-session-pill${rememberMe ? ' active' : ''}`}>
-                    {rememberMe ? '30d active' : '24h session'}
+                  </label>
+                  <span className={`auth-session-tag${rememberMe ? ' active' : ''}`}>
+                    {rememberMe ? '30D' : '24H'}
                   </span>
-                </label>
+                </div>
 
                 <ProgressButton
                   type="submit"
@@ -713,14 +719,14 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
                 />
 
                 <p className="auth-switch-prompt">
-                  Don&apos;t have an account?{' '}
+                  New to FinSight?{' '}
                   <button
                     type="button"
                     onClick={() => switchMode('signup')}
                     tabIndex={isSignup ? -1 : 0}
                     className="auth-inline-switch"
                   >
-                    Sign up free
+                    Create free account
                   </button>
                 </p>
 
@@ -733,96 +739,78 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
             </div>
           </section>
 
-          {/* ─── SLIDING SWISS Z-AXIS SHOWCASE OVERLAY (Old Wing + New Slide Effect) ─── */}
+          {/* ─── SLIDING SWISS SHOWCASE OVERLAY WING ─── */}
           <div className="auth-overlay-track" aria-hidden="false">
-            <div className="login-telemetry-wing auth-telemetry-slider">
-              <div className="z-break-stage" style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>
-                {/* Plane Z=1: Monumental Swiss Typography */}
-                <div className="z-plane-type" style={{ paddingRight: 16 }}>
-                  <h2
-                    className="type-editorial-display"
-                    style={{
-                      fontSize: 'clamp(2.1rem, 3.8svh, 3.1rem)',
-                      lineHeight: 0.96,
-                      letterSpacing: '-0.045em',
-                      color: 'var(--text)',
-                      maxWidth: 390,
-                    }}
-                  >
-                    {isSignup ? (
-                      <>
-                        Start Your{' '}
-                        <TextDecode text="Ledger." style={{ color: 'var(--text3)' }} />
-                      </>
-                    ) : (
-                      <>
-                        Personal Capital,{' '}
-                        <TextDecode text="Measured." style={{ color: 'var(--text3)' }} />
-                      </>
-                    )}
-                  </h2>
+            <div className="auth-telemetry-slider">
+              {/* Top Row: Brand Anchor + Subtle Slide Action */}
+              <div className="auth-showcase-top">
+                <div className="auth-showcase-brand">
+                  <FinSightLogo size={28} className="app-logo auth-blend" />
+                  <div>
+                    <div className="auth-showcase-brand-name">FinSight</div>
+                    <div className="type-overline" style={{ fontSize: 10.5 }}>Wealth Engine</div>
+                  </div>
                 </div>
 
-                {/* Plane Z=10: 3D Obsidian Card Breaking Across Type Baseline */}
-                <div
-                  className="z-plane-object"
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    height: 184,
-                    marginTop: '-20px',
-                    paddingRight: 4,
-                  }}
+                <button
+                  type="button"
+                  onClick={() => switchMode(isSignup ? 'login' : 'signup')}
+                  className="auth-showcase-pill-btn"
                 >
-                  <div style={{ transform: 'scale(0.82) rotate(-1.5deg)', transformOrigin: 'top right', width: 380 }}>
+                  {isSignup ? (
+                    <>
+                      <ArrowLeft size={13} /> Sign in
+                    </>
+                  ) : (
+                    <>
+                      Sign up <ArrowRight size={13} />
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Centerpiece Headline + Unclipped Interactive 3D Ledger Card */}
+              <div className="auth-showcase-hero">
+                <h2 className="type-editorial-display auth-showcase-headline">
+                  {isSignup ? (
+                    <>
+                      Start Your{' '}
+                      <TextDecode text="Ledger." style={{ color: 'var(--text3)' }} />
+                    </>
+                  ) : (
+                    <>
+                      Personal Capital,{' '}
+                      <TextDecode text="Measured." style={{ color: 'var(--text3)' }} />
+                    </>
+                  )}
+                </h2>
+
+                <div className="auth-showcase-card-stage">
+                  <div className="auth-showcase-card-scale">
                     <InteractiveCard3D
                       balance={0}
                       stealthMode={true}
-                      userName={isSignup ? 'Private Portfolio' : 'Encrypted Ledger'}
+                      userName={isSignup ? 'New Portfolio' : 'Encrypted Ledger'}
                       bankName="FinSight"
                       currency="₹"
                     />
                   </div>
                 </div>
-
-                {/* Theme-Blended Slide Action Row */}
-                <div className="auth-showcase-cta-row">
-                  <span style={{ fontSize: 12.5, color: 'var(--text2)', fontWeight: 500 }}>
-                    {isSignup ? 'Already managing capital here?' : 'New to FinSight ledger engine?'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => switchMode(isSignup ? 'login' : 'signup')}
-                    className="btn-outline auth-showcase-toggle-btn"
-                  >
-                    {isSignup ? (
-                      <>
-                        <ArrowLeft size={14} /> Sign In
-                      </>
-                    ) : (
-                      <>
-                        Sign Up <ArrowRight size={14} />
-                      </>
-                    )}
-                  </button>
-                </div>
               </div>
 
-              {/* Open Architectural Capabilities Strip */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid var(--border)', paddingTop: 14, position: 'relative', zIndex: 1 }}>
-                <div style={{ paddingRight: 12, borderRight: '1px solid var(--border)' }}>
-                  <div className="type-overline" style={{ fontSize: 11.5 }}>Input</div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>PDF, CSV, Excel</div>
+              {/* Architectural Capabilities Footer */}
+              <div className="auth-showcase-specs">
+                <div className="auth-showcase-spec-cell">
+                  <div className="type-overline" style={{ fontSize: 11 }}>Input</div>
+                  <div className="auth-spec-val">PDF, CSV, Excel</div>
                 </div>
-
-                <div style={{ padding: '0 12px', borderRight: '1px solid var(--border)' }}>
-                  <div className="type-overline" style={{ fontSize: 11.5 }}>Split</div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>12 Categories</div>
+                <div className="auth-showcase-spec-cell">
+                  <div className="type-overline" style={{ fontSize: 11 }}>Split</div>
+                  <div className="auth-spec-val">12 Categories</div>
                 </div>
-
-                <div style={{ paddingLeft: 12 }}>
-                  <div className="type-overline" style={{ fontSize: 11.5 }}>Security</div>
-                  <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginTop: 2 }}>AES-256 + TLS</div>
+                <div className="auth-showcase-spec-cell">
+                  <div className="type-overline" style={{ fontSize: 11 }}>Security</div>
+                  <div className="mono auth-spec-val">AES-256 + TLS</div>
                 </div>
               </div>
             </div>
