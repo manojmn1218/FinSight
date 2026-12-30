@@ -16,6 +16,7 @@ import OdometerNumber from '../components/motion/OdometerNumber';
 import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
 import ProgressButton from '../components/motion/ProgressButton';
 import { pushToast } from '../utils/toast';
+import { FAST_CHART_ANIM, FAST_TOOLTIP_PROPS, CHART_TOOLTIP_STYLE } from '../utils/chartConfig';
 
 export default function DashboardPage() {
   const { data, setData, clearAllData } = useFinance();
@@ -412,8 +413,6 @@ export default function DashboardPage() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
-  const tooltipStyle = { background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 13, color: 'var(--text)', boxShadow: 'var(--shadow)' };
-
   // ═══════════════════════════════════════════════
   // TRANSACTION-DRIVEN DASHBOARD
   // ═══════════════════════════════════════════════
@@ -569,7 +568,7 @@ export default function DashboardPage() {
                 borderRadius: 6,
                 background: (txnStats.totalExpenses / (txnStats.totalIncome || 1)) > 0.8 ? 'linear-gradient(90deg, #f87171, #ef4444)' : 'var(--grad)',
                 boxShadow: '0 0 12px rgba(255, 107, 53, 0.35)',
-                transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
+                transition: 'width 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
               }} />
             </div>
             <div style={{ display: 'flex', gap: 24, fontSize: 13, color: 'var(--text2)', flexWrap: 'wrap' }}>
@@ -606,14 +605,14 @@ export default function DashboardPage() {
           <div className="panel col-7" style={{ padding: 24 }}>
             <h3 className="type-h3" style={{ marginBottom: 16 }}>Monthly Trend</h3>
             <div style={{ width: '100%', height: 280, minWidth: 0 }}>
-              <ResponsiveContainer width="100%" height={280} minWidth={0}>
+              <ResponsiveContainer width="100%" height={280} minWidth={0} debounce={16}>
                 <BarChart data={txnStats.monthlyData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown, n: unknown) => [fmt(Number(v)), String(n).charAt(0).toUpperCase() + String(n).slice(1)]} />
-                  <Bar dataKey="income" fill="#CBD5E1" radius={[4, 4, 0, 0]} barSize={20} name="Income" />
-                  <Bar dataKey="expenses" fill="#f97316" radius={[4, 4, 0, 0]} barSize={20} name="Expenses" />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown, n: unknown) => [fmt(Number(v)), String(n).charAt(0).toUpperCase() + String(n).slice(1)]} />
+                  <Bar dataKey="income" fill="#CBD5E1" radius={[4, 4, 0, 0]} barSize={20} name="Income" {...FAST_CHART_ANIM} />
+                  <Bar dataKey="expenses" fill="#f97316" radius={[4, 4, 0, 0]} barSize={20} name="Expenses" {...FAST_CHART_ANIM} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -625,12 +624,12 @@ export default function DashboardPage() {
             {txnStats.categoryBreakdown.length > 0 ? (
               <>
                 <div style={{ width: '100%', height: 190, minWidth: 0 }}>
-                  <ResponsiveContainer width="100%" height={190} minWidth={0}>
+                  <ResponsiveContainer width="100%" height={190} minWidth={0} debounce={16}>
                     <PieChart>
-                      <Pie data={txnStats.categoryBreakdown} dataKey="value" innerRadius={48} outerRadius={76} paddingAngle={4} strokeWidth={0}>
+                      <Pie data={txnStats.categoryBreakdown} dataKey="value" innerRadius={48} outerRadius={76} paddingAngle={4} strokeWidth={0} {...FAST_CHART_ANIM}>
                         {txnStats.categoryBreakdown.map(e => <Cell key={e.name} fill={e.color} />)}
                       </Pie>
-                      <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), '']} />
+                      <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v)), '']} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -667,7 +666,7 @@ export default function DashboardPage() {
           <div className="panel" style={{ padding: 20 }}>
             <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Net Savings Trend</h3>
             <div style={{ width: '100%', height: 200, minWidth: 0 }}>
-              <ResponsiveContainer width="100%" height={200} minWidth={0}>
+              <ResponsiveContainer width="100%" height={200} minWidth={0} debounce={16}>
                 <AreaChart data={txnStats.monthlyData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gNet" x1="0" y1="0" x2="0" y2="1">
@@ -678,8 +677,8 @@ export default function DashboardPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), 'Net Savings']} />
-                  <Area type="monotone" dataKey="net" stroke="#ea580c" strokeWidth={2} fill="url(#gNet)" />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v)), 'Net Savings']} />
+                  <Area type="monotone" dataKey="net" stroke="#ea580c" strokeWidth={2} fill="url(#gNet)" {...FAST_CHART_ANIM} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -1011,12 +1010,12 @@ export default function DashboardPage() {
         <div className="panel" style={{ padding: 20 }}>
           <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Expense Breakdown (Profile Data)</h3>
           <div style={{ width: '100%', height: 200, minWidth: 0 }}>
-            <ResponsiveContainer width="100%" height={200} minWidth={0}>
+            <ResponsiveContainer width="100%" height={200} minWidth={0} debounce={16}>
               <PieChart>
-                <Pie data={pieData} dataKey="value" innerRadius={48} outerRadius={76} paddingAngle={4} strokeWidth={0}>
+                <Pie data={pieData} dataKey="value" innerRadius={48} outerRadius={76} paddingAngle={4} strokeWidth={0} {...FAST_CHART_ANIM}>
                   {pieData.map(e => <Cell key={e.name} fill={e.color} />)}
                 </Pie>
-                <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), '']} />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v)), '']} />
               </PieChart>
             </ResponsiveContainer>
           </div>

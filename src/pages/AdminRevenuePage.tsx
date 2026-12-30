@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { CreditCard, DollarSign, TrendingUp, ArrowUpRight } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
+import { FAST_CHART_ANIM, FAST_TOOLTIP_PROPS, CHART_TOOLTIP_STYLE } from '../utils/chartConfig';
 
 
 
@@ -31,8 +32,6 @@ export default function AdminRevenuePage() {
       date: 'Subscription Payment',
       status: 'Success'
     }));
-
-  const tooltipStyle = { background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 13, color: 'var(--text)', boxShadow: 'var(--shadow)' };
 
   return (
     <div className="page-enter" style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -66,7 +65,7 @@ export default function AdminRevenuePage() {
         <div className="panel col-8" style={{ padding: 24 }}>
           <h3 className="type-h3" style={{ marginBottom: 20 }}>Revenue vs Expenses</h3>
           <div style={{ width: '100%', height: 300, minWidth: 0 }}>
-            <ResponsiveContainer width="100%" height={300} minWidth={0}>
+            <ResponsiveContainer width="100%" height={300} minWidth={0} debounce={16}>
               <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
@@ -83,9 +82,9 @@ export default function AdminRevenuePage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => `₹${v}`} />
-                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'var(--text)' }} cursor={{ stroke: 'var(--border)' }} />
-                <Area type="monotone" dataKey="revenue" stroke="#f97316" strokeWidth={2.5} fill="url(#revGrad)" name="Revenue" />
-                <Area type="monotone" dataKey="expenses" stroke="#f87171" strokeWidth={2.5} fill="url(#expGrad)" name="Expenses" />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} itemStyle={{ color: 'var(--text)' }} cursor={{ stroke: 'var(--border)' }} />
+                <Area type="monotone" dataKey="revenue" stroke="#f97316" strokeWidth={2.5} fill="url(#revGrad)" name="Revenue" {...FAST_CHART_ANIM} />
+                <Area type="monotone" dataKey="expenses" stroke="#f87171" strokeWidth={2.5} fill="url(#expGrad)" name="Expenses" {...FAST_CHART_ANIM} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -26,7 +26,7 @@ import {
   FileText
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useFinance } from '../context/FinanceContext';
+import { useFinance, useSessionTimeLeft } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { api } from '../services/api';
 import PageHero from '../components/PageHero';
@@ -71,7 +71,8 @@ const FINANCIAL_FOCUSES = [
 
 export default function ProfilePage() {
   const nav = useNavigate();
-  const { data, setData, reset, clearAllData, logoutUser, sessionTimeLeft, sessionRemembered } = useFinance();
+  const { data, setData, reset, clearAllData, logoutUser, sessionRemembered } = useFinance();
+  const sessionTimeLeft = useSessionTimeLeft();
   const [activeTab, setActiveTab] = useState<'identity' | 'risk' | 'security' | 'preferences' | 'subscription' | 'legal' | 'session'>('identity');
 
   const handleLogout = () => {

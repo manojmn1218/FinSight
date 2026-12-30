@@ -20,7 +20,7 @@ import {
   LogOut,
   ChevronRight,
 } from 'lucide-react';
-import { useFinance } from '../context/FinanceContext';
+import { useFinance, useSessionTimeLeft } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { useThemeSync } from '../utils/theme';
 import FinSightLogo from './FinSightLogo';
@@ -47,7 +47,8 @@ const ACCOUNT_EXTRA_NAV = [
 export default function HamburgerMenu() {
   const loc = useLocation();
   const nav = useNavigate();
-  const { data, setData, logoutUser, sessionTimeLeft } = useFinance();
+  const { data, setData, logoutUser } = useFinance();
+  const sessionTimeLeft = useSessionTimeLeft();
   const [theme] = useThemeSync();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);

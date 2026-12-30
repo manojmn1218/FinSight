@@ -697,6 +697,11 @@ textarea:focus-visible {
   color: var(--text) !important;
 }
 
+.recharts-tooltip-wrapper {
+  transition: transform 60ms ease-out !important;
+  will-change: transform;
+}
+
 /* ═══════════════════════════════════════════════
    UPLOAD ZONE
    ═══════════════════════════════════════════════ */

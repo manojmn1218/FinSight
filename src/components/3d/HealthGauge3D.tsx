@@ -57,7 +57,7 @@ export default function HealthGauge3D({ score, label, size = 150 }: HealthGauge3
           strokeDashoffset={offset}
           strokeLinecap="round"
           style={{
-            transition: 'stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease',
+            transition: 'stroke-dashoffset 0.26s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.2s ease',
           }}
         />
       </svg>

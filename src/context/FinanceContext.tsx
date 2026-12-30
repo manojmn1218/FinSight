@@ -83,7 +83,7 @@ interface FinCtx {
   requestForgotPasswordOtp: (email: string) => Promise<{ success: boolean; message?: string; otpPreview?: string; error?: string }>;
   resetPasswordWithOtp: (email: string, otp: string, newPassword: string) => Promise<{ success: boolean; message?: string; error?: string }>;
   logoutUser: () => void;
-  sessionTimeLeft: number;
+  sessionExpiresAt: number | null;
   sessionRemembered: boolean;
   refreshUserData: () => Promise<void>;
   // Transaction methods
@@ -152,6 +152,7 @@ const INIT: FinData = {
 };
 
 const Ctx = createContext<FinCtx | null>(null);
+const SessionExpiryCtx = createContext<number | null>(null);
 
 function profileToFinData(profile: UserProfile, txns: Transaction[] = [], goals: FinancialGoal[] = []): FinData {
   return {
@@ -205,17 +206,13 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     return localStorage.getItem(SESSION_REMEMBER_KEY) === 'true';
   });
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(() => readStoredSessionExpiry());
-  const [sessionTimeLeft, setSessionTimeLeft] = useState<number>(() => {
-    const exp = readStoredSessionExpiry();
-    return exp ? Math.max(0, exp - Date.now()) : SESSION_TIMEOUT_MS;
-  });
 
   const isAuthenticated = useMemo(() => {
     if (!currentUserEmail) return false;
     if (!sessionExpiresAt) return false;
-    if (sessionTimeLeft <= 0) return false;
+    if (sessionExpiresAt <= Date.now()) return false;
     return true;
-  }, [currentUserEmail, sessionExpiresAt, sessionTimeLeft]);
+  }, [currentUserEmail, sessionExpiresAt]);
 
   const logoutUser = useCallback(() => {
     api.setToken(null);
@@ -228,19 +225,18 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     setAdminUsersList([]);
   }, []);
 
-  // Session countdown timer
+  // Single expiration timer (avoids re-rendering all FinanceContext chart pages every second)
   useEffect(() => {
     if (!sessionExpiresAt || !currentUserEmail) return;
-    const tick = () => {
-      const remaining = Math.max(0, sessionExpiresAt - Date.now());
-      setSessionTimeLeft(remaining);
-      if (remaining <= 0) {
-        logoutUser();
-      }
-    };
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
+    const remaining = sessionExpiresAt - Date.now();
+    if (remaining <= 0) {
+      logoutUser();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      logoutUser();
+    }, remaining);
+    return () => window.clearTimeout(timer);
   }, [sessionExpiresAt, currentUserEmail, logoutUser]);
 
   // Load user data from backend API
@@ -271,7 +267,6 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       persistSessionMeta(effectiveExp, remembered);
       setSessionRemembered(remembered);
       setSessionExpiresAt(effectiveExp);
-      setSessionTimeLeft(Math.max(0, effectiveExp - Date.now()));
 
       // If user is admin, also load all platform users
       if (finData.isAdmin) {
@@ -303,9 +298,21 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const checkDatabaseStatus = useCallback(async () => {
     try {
       const res = await api.getHealth();
-      setDatabaseStatus(res.database);
+      setDatabaseStatus(prev => {
+        const next = res.database;
+        if (
+          prev &&
+          prev.connected === next.connected &&
+          prev.mode === next.mode &&
+          prev.storageFile === next.storageFile &&
+          prev.error === next.error
+        ) {
+          return prev;
+        }
+        return next;
+      });
     } catch {
-      setDatabaseStatus(null);
+      setDatabaseStatus(prev => (prev === null ? prev : null));
     }
   }, []);
 
@@ -332,7 +339,6 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       persistSessionMeta(effectiveExp, rememberMe);
       setSessionRemembered(rememberMe);
       setSessionExpiresAt(effectiveExp);
-      setSessionTimeLeft(Math.max(0, effectiveExp - Date.now()));
 
       if (finData.isAdmin) {
         api.getAdminUsers()
@@ -513,7 +519,6 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     persistSessionMeta(expiresAt, false);
     setSessionRemembered(false);
     setSessionExpiresAt(expiresAt);
-    setSessionTimeLeft(SESSION_TIMEOUT_MS);
   }, []);
 
   const setData = useCallback(async (d: Partial<FinData>) => {
@@ -752,46 +757,106 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     return formatCurrency(amount, !!data.stealthMode, options);
   }, [data.stealthMode]);
 
+  const contextValue = useMemo<FinCtx>(
+    () => ({
+      data,
+      setData,
+      reset,
+      clearAllData,
+      totalExpenses,
+      savingsAmount,
+      budget,
+      allUsers,
+      isAuthenticated,
+      isLoading,
+      databaseStatus,
+      checkDatabaseStatus,
+      formatMoney,
+      loginAs,
+      loginWithPassword,
+      loginWithGoogle,
+      registerUser,
+      verifyOtpAndLogin,
+      resendOtp,
+      requestForgotPasswordOtp,
+      resetPasswordWithOtp,
+      logoutUser,
+      sessionExpiresAt,
+      sessionRemembered,
+      refreshUserData,
+      addTransactions,
+      updateTransaction,
+      deleteTransaction,
+      clearTransactions,
+      addGoal,
+      updateGoal,
+      deleteGoal,
+    }),
+    [
+      data,
+      setData,
+      reset,
+      clearAllData,
+      totalExpenses,
+      savingsAmount,
+      budget,
+      allUsers,
+      isAuthenticated,
+      isLoading,
+      databaseStatus,
+      checkDatabaseStatus,
+      formatMoney,
+      loginAs,
+      loginWithPassword,
+      loginWithGoogle,
+      registerUser,
+      verifyOtpAndLogin,
+      resendOtp,
+      requestForgotPasswordOtp,
+      resetPasswordWithOtp,
+      logoutUser,
+      sessionExpiresAt,
+      sessionRemembered,
+      refreshUserData,
+      addTransactions,
+      updateTransaction,
+      deleteTransaction,
+      clearTransactions,
+      addGoal,
+      updateGoal,
+      deleteGoal,
+    ]
+  );
+
   return (
-    <Ctx.Provider
-      value={{
-        data,
-        setData,
-        reset,
-        clearAllData,
-        totalExpenses,
-        savingsAmount,
-        budget,
-        allUsers,
-        isAuthenticated,
-        isLoading,
-        databaseStatus,
-        checkDatabaseStatus,
-        formatMoney,
-        loginAs,
-        loginWithPassword,
-        loginWithGoogle,
-        registerUser,
-        verifyOtpAndLogin,
-        resendOtp,
-        requestForgotPasswordOtp,
-        resetPasswordWithOtp,
-        logoutUser,
-        sessionTimeLeft,
-        sessionRemembered,
-        refreshUserData,
-        addTransactions,
-        updateTransaction,
-        deleteTransaction,
-        clearTransactions,
-        addGoal,
-        updateGoal,
-        deleteGoal,
-      }}
-    >
-      {children}
+    <Ctx.Provider value={contextValue}>
+      <SessionExpiryCtx.Provider value={sessionExpiresAt}>
+        {children}
+      </SessionExpiryCtx.Provider>
     </Ctx.Provider>
   );
+}
+
+/**
+ * Isolated 1-second countdown hook so only session-timer badges tick every second
+ * without forcing dashboard charts or workspace pages to re-render.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSessionTimeLeft(): number {
+  const expiresAt = useContext(SessionExpiryCtx);
+  const [timeLeft, setTimeLeft] = useState<number>(() =>
+    expiresAt ? Math.max(0, expiresAt - Date.now()) : SESSION_TIMEOUT_MS
+  );
+
+  useEffect(() => {
+    if (!expiresAt) return;
+    const sync = () => setTimeLeft(Math.max(0, expiresAt - Date.now()));
+    sync();
+    const interval = window.setInterval(sync, 1000);
+    return () => window.clearInterval(interval);
+  }, [expiresAt]);
+
+  return expiresAt ? timeLeft : 0;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

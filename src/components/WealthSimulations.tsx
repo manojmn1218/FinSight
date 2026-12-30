@@ -24,6 +24,7 @@ import {
 } from '../services/api';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency } from '../utils/format';
+import { FAST_CHART_ANIM, FAST_TOOLTIP_PROPS, CHART_TOOLTIP_STYLE } from '../utils/chartConfig';
 
 interface WealthSimulationsProps {
   initialNetWorth?: number;
@@ -463,7 +464,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                 </div>
 
                 <div style={{ width: '100%', height: 360, minWidth: 0 }}>
-                  <ResponsiveContainer width="100%" height={360} minWidth={0}>
+                  <ResponsiveContainer width="100%" height={360} minWidth={0} debounce={16}>
                     <AreaChart data={mcData.trajectory} margin={{ top: 10, right: 20, left: 20, bottom: 0 }}>
                       <defs>
                         <linearGradient id="p90Grad" x1="0" y1="0" x2="0" y2="1">
@@ -488,13 +489,8 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                         tickFormatter={val => data.stealthMode ? '••' : `₹${(val / 100000).toFixed(0)}L`}
                       />
                       <Tooltip
-                        contentStyle={{
-                          background: 'var(--surface)',
-                          borderColor: 'var(--border)',
-                          borderRadius: 10,
-                          fontSize: 12,
-                          color: 'var(--text)',
-                        }}
+                        contentStyle={CHART_TOOLTIP_STYLE}
+                        {...FAST_TOOLTIP_PROPS}
                         formatter={(val: unknown) => [fmt(Number(val ?? 0)), '']}
                         labelFormatter={label => `Year ${label}`}
                       />
@@ -506,6 +502,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                         stroke="#ff6b35"
                         fill="url(#p90Grad)"
                         strokeWidth={2}
+                        {...FAST_CHART_ANIM}
                       />
                       <Area
                         type="monotone"
@@ -514,6 +511,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                         stroke="#15803d"
                         fill="url(#p50Grad)"
                         strokeWidth={2.5}
+                        {...FAST_CHART_ANIM}
                       />
                       <Line
                         type="monotone"
@@ -523,6 +521,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                         strokeWidth={1.5}
                         strokeDasharray="4 4"
                         dot={false}
+                        {...FAST_CHART_ANIM}
                       />
                       <Line
                         type="monotone"
@@ -531,6 +530,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                         stroke="var(--text3)"
                         strokeWidth={1.5}
                         dot={false}
+                        {...FAST_CHART_ANIM}
                       />
                     </AreaChart>
                   </ResponsiveContainer>

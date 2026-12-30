@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ShieldAlert, LayoutDashboard, Users, CreditCard, Settings, Timer, Database, ArrowLeft, Menu, X } from 'lucide-react';
-import { useFinance } from '../context/FinanceContext';
+import { useFinance, useSessionTimeLeft } from '../context/FinanceContext';
 import { formatSessionDuration } from '../utils/format';
 import { useRubberbandOverscroll } from '../utils/useRubberband';
 
@@ -15,7 +15,8 @@ const NAV_ITEMS = [
 ];
 
 export default function AdminLayout() {
-  const { logoutUser, sessionTimeLeft } = useFinance();
+  const { logoutUser } = useFinance();
+  const sessionTimeLeft = useSessionTimeLeft();
   const nav = useNavigate();
   const loc = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);

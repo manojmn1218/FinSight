@@ -18,6 +18,7 @@ import CarouselDepth from '../components/motion/CarouselDepth';
 import AnimatedCheckmark from '../components/motion/AnimatedCheckmark';
 import SkeletonHandoff from '../components/motion/SkeletonHandoff';
 import { pushToast } from '../utils/toast';
+import { FAST_CHART_ANIM, FAST_TOOLTIP_PROPS, CHART_TOOLTIP_STYLE } from '../utils/chartConfig';
 
 const ADVISORY_DESK = [
   { id: 'cfp1', name: 'Aarav Kulkarni', role: 'Lead CFP', initials: 'AK', accent: '#f97316' },
@@ -413,8 +414,7 @@ export default function PortfolioPage() {
     };
   }, [fetchLiveQuotes, isWealth]);
 
-  const tooltipStyle = { background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 13, color: 'var(--text)', boxShadow: 'var(--shadow)' };
-  const an = (i: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } });
+  const an = (i: number) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.015, duration: 0.16, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } });
 
   // ═══════════════════════════════════════════════
   // GATED / LOCKED STATE: Not on Wealth Plan
@@ -515,7 +515,7 @@ export default function PortfolioPage() {
             <LineChart size={18} color="var(--pop)" /> Net Worth growth (statement balance)
           </h3>
           <div style={{ width: '100%', height: 260, minWidth: 0 }}>
-            <ResponsiveContainer width="100%" height={260} minWidth={0}>
+            <ResponsiveContainer width="100%" height={260} minWidth={0} debounce={16}>
               <AreaChart data={netWorthTimeline} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="netWorthGrad" x1="0" y1="0" x2="0" y2="1">
@@ -526,8 +526,8 @@ export default function PortfolioPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="month" stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text3)', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
-                <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), 'Net Worth']} />
-                <Area type="monotone" dataKey="worth" stroke="#f97316" strokeWidth={2.5} fill="url(#netWorthGrad)" />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v)), 'Net Worth']} />
+                <Area type="monotone" dataKey="worth" stroke="#f97316" strokeWidth={2.5} fill="url(#netWorthGrad)" {...FAST_CHART_ANIM} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -539,12 +539,12 @@ export default function PortfolioPage() {
           {categoryTotals.length > 0 ? (
             <>
               <div style={{ width: '100%', height: 160, minWidth: 0 }}>
-                <ResponsiveContainer width="100%" height={160} minWidth={0}>
+                <ResponsiveContainer width="100%" height={160} minWidth={0} debounce={16}>
                   <PieChart>
-                    <Pie data={categoryTotals} dataKey="value" innerRadius={42} outerRadius={68} paddingAngle={4} strokeWidth={0}>
+                    <Pie data={categoryTotals} dataKey="value" innerRadius={42} outerRadius={68} paddingAngle={4} strokeWidth={0} {...FAST_CHART_ANIM}>
                       {categoryTotals.map(c => <Cell key={c.name} fill={c.color} />)}
                     </Pie>
-                    <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), '']} />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v)), '']} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>

@@ -9,6 +9,7 @@ import type { Category } from '../utils/types';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../utils/format';
 import PageHero from '../components/PageHero';
+import { FAST_CHART_ANIM, FAST_TOOLTIP_PROPS, CHART_TOOLTIP_STYLE } from '../utils/chartConfig';
 
 export default function AnalyticsPage() {
   const { data } = useFinance();
@@ -94,8 +95,7 @@ export default function AnalyticsPage() {
     return recs;
   }, [txns, catTotals, recurringGroups, totalRecurringAnnual, highCostCount, fmt]);
 
-  const tooltipStyle = { background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 13, color: 'var(--text)', boxShadow: 'var(--shadow)' };
-  const an = (i: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.06, duration: 0.4, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } });
+  const an = (i: number) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.015, duration: 0.16, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } });
 
   if (txns.length === 0) {
     return (
@@ -144,15 +144,15 @@ export default function AnalyticsPage() {
             <TrendingUp size={18} color="var(--pop)" /> Monthly Income vs Expenses
           </h3>
           <div style={{ width: '100%', height: 280, minWidth: 0 }}>
-            <ResponsiveContainer width="100%" height={280} minWidth={0}>
+            <ResponsiveContainer width="100%" height={280} minWidth={0} debounce={16}>
               <BarChart data={summaries} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="label" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
-                <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v || 0)), '']} />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v || 0)), '']} />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-                <Bar dataKey="totalIncome" name="Income" fill="#CBD5E1" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="totalExpenses" name="Expenses" fill="#f97316" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="totalIncome" name="Income" fill="#CBD5E1" radius={[6, 6, 0, 0]} {...FAST_CHART_ANIM} />
+                <Bar dataKey="totalExpenses" name="Expenses" fill="#f97316" radius={[6, 6, 0, 0]} {...FAST_CHART_ANIM} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -164,12 +164,12 @@ export default function AnalyticsPage() {
           {catTotals.length > 0 ? (
             <>
               <div style={{ width: '100%', height: 180, minWidth: 0 }}>
-                <ResponsiveContainer width="100%" height={180} minWidth={0}>
+                <ResponsiveContainer width="100%" height={180} minWidth={0} debounce={16}>
                   <PieChart>
-                    <Pie data={catTotals} dataKey="value" innerRadius={46} outerRadius={72} paddingAngle={3} strokeWidth={0}>
+                    <Pie data={catTotals} dataKey="value" innerRadius={46} outerRadius={72} paddingAngle={3} strokeWidth={0} {...FAST_CHART_ANIM}>
                       {catTotals.map(e => <Cell key={e.name} fill={e.color} />)}
                     </Pie>
-                    <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), '']} />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v)), '']} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -202,7 +202,7 @@ export default function AnalyticsPage() {
           )}
           <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 20 }}>Cumulative Savings Trend</h3>
           <div style={{ width: '100%', height: 240, minWidth: 0 }}>
-            <ResponsiveContainer width="100%" height={240} minWidth={0}>
+            <ResponsiveContainer width="100%" height={240} minWidth={0} debounce={16}>
               <AreaChart data={savingsTimeline} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="savGrad" x1="0" y1="0" x2="0" y2="1">
@@ -214,8 +214,8 @@ export default function AnalyticsPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="name" stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="var(--text3)" tick={{ fill: 'var(--text2)', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={v => data.stealthMode ? '••' : `₹${(v / 1000).toFixed(0)}k`} />
-                <Tooltip contentStyle={tooltipStyle} formatter={(v: unknown) => [fmt(Number(v)), 'Net Savings']} />
-                <Area type="monotone" dataKey="savings" stroke="#f97316" strokeWidth={2.5} fill="url(#savGrad)" />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} {...FAST_TOOLTIP_PROPS} formatter={(v: unknown) => [fmt(Number(v)), 'Net Savings']} />
+                <Area type="monotone" dataKey="savings" stroke="#f97316" strokeWidth={2.5} fill="url(#savGrad)" {...FAST_CHART_ANIM} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
