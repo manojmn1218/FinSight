@@ -1,7 +1,13 @@
 import fs from 'fs';
 import path from 'path';
 import Redis from 'ioredis';
-import { Redis as UpstashRedis } from '@upstash/redis';
+import type { Redis as UpstashRedis } from '@upstash/redis';
+import {
+  chatKey,
+  getChatRetentionConfig,
+  getRedis,
+  hasUpstashCredentials,
+} from '../../lib/redis';
 
 export interface ChatMessageRecord {
   id: string;
@@ -20,23 +26,11 @@ export interface RedisChatStatus {
   maxMessages: number;
 }
 
-const DEFAULT_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const DEFAULT_MAX_MESSAGES = 50;
 const FALLBACK_DIR = path.resolve(process.cwd(), 'server', 'data');
 const FALLBACK_FILE = path.join(FALLBACK_DIR, 'finsight_chat_db.json');
 
-const getTtlSeconds = (): number => {
-  const parsed = Number(process.env.REDIS_CHAT_TTL_SECONDS);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : DEFAULT_TTL_SECONDS;
-};
-
-const getMaxMessages = (): number => {
-  const parsed = Number(process.env.REDIS_CHAT_MAX_MESSAGES);
-  return Number.isFinite(parsed) && parsed >= 5 ? Math.floor(parsed) : DEFAULT_MAX_MESSAGES;
-};
-
-const chatKey = (email: string): string =>
-  `finsight:chat:history:${email.trim().toLowerCase()}`;
+const getTtlSeconds = (): number => getChatRetentionConfig().ttlSeconds;
+const getMaxMessages = (): number => getChatRetentionConfig().maxMessages;
 
 let upstashClient: UpstashRedis | null = null;
 let ioRedisClient: Redis | null = null;
@@ -94,24 +88,24 @@ function parseEntry(entry: unknown): ChatMessageRecord | null {
 }
 
 /**
- * Initializes Upstash REST Redis or standard IORedis from environment variables,
+ * Initializes Upstash REST Redis (via shared `lib/redis.ts`) or standard IORedis from environment variables,
  * falling back cleanly to disk-backed JSON if neither is reachable.
  */
 export async function initRedisChatStore(): Promise<void> {
-  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   const redisUrl = process.env.REDIS_URL?.trim();
 
-  if (upstashUrl && upstashToken) {
+  if (hasUpstashCredentials()) {
     try {
-      const client = new UpstashRedis({ url: upstashUrl, token: upstashToken });
-      await client.ping();
-      upstashClient = client;
-      activeMode = 'upstash-redis';
-      isConnected = true;
-      statusDetail = 'Connected to Upstash Redis REST API';
-      console.log('✅ [Redis Chat DB] Connected via Upstash Redis REST API.');
-      return;
+      const client = getRedis();
+      if (client) {
+        await client.ping();
+        upstashClient = client;
+        activeMode = 'upstash-redis';
+        isConnected = true;
+        statusDetail = 'Connected to Upstash Redis REST API';
+        console.log('✅ [Redis Chat DB] Connected via Upstash Redis REST API.');
+        return;
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn(`⚠️ [Redis Chat DB] Upstash connection failed (${msg}). Falling back cleanly.`);

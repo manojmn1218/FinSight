@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticateToken, type AuthenticatedRequest } from '../middleware/auth';
 import { db } from '../config/db';
+import { getChatRateLimiter } from '../../lib/redis';
 import {
   appendChatMessages,
   clearChatHistory,
@@ -23,6 +24,25 @@ router.get('/history', authenticateToken, async (req: AuthenticatedRequest, res)
       res.status(401).json({ error: 'User not authenticated' });
       return;
     }
+
+    // Apply Upstash sliding-window rate limiting per user when Upstash Redis is active
+    const limiter = getChatRateLimiter();
+    if (limiter) {
+      try {
+        const { success, limit, remaining, reset } = await limiter.limit(user.email);
+        res.setHeader('X-RateLimit-Limit', String(limit));
+        res.setHeader('X-RateLimit-Remaining', String(remaining));
+        res.setHeader('X-RateLimit-Reset', String(reset));
+        if (!success) {
+          res.status(429).json({
+            error: 'Too many AI chat requests. Please wait a moment before sending another message.',
+          });
+          return;
+        }
+      } catch (rlErr) {
+        console.warn('[Chatbot RateLimit] Skipped rate limit check:', rlErr);
+      }
+    }
     const messages = await getChatHistory(user.email);
     res.json({
       messages,
@@ -40,6 +60,25 @@ router.delete('/history', authenticateToken, async (req: AuthenticatedRequest, r
     if (!user) {
       res.status(401).json({ error: 'User not authenticated' });
       return;
+    }
+
+    // Apply Upstash sliding-window rate limiting per user when Upstash Redis is active
+    const limiter = getChatRateLimiter();
+    if (limiter) {
+      try {
+        const { success, limit, remaining, reset } = await limiter.limit(user.email);
+        res.setHeader('X-RateLimit-Limit', String(limit));
+        res.setHeader('X-RateLimit-Remaining', String(remaining));
+        res.setHeader('X-RateLimit-Reset', String(reset));
+        if (!success) {
+          res.status(429).json({
+            error: 'Too many AI chat requests. Please wait a moment before sending another message.',
+          });
+          return;
+        }
+      } catch (rlErr) {
+        console.warn('[Chatbot RateLimit] Skipped rate limit check:', rlErr);
+      }
     }
     await clearChatHistory(user.email);
     res.json({
@@ -64,6 +103,25 @@ router.post('/message', authenticateToken, async (req: AuthenticatedRequest, res
     if (!user) {
       res.status(401).json({ error: 'User not authenticated' });
       return;
+    }
+
+    // Apply Upstash sliding-window rate limiting per user when Upstash Redis is active
+    const limiter = getChatRateLimiter();
+    if (limiter) {
+      try {
+        const { success, limit, remaining, reset } = await limiter.limit(user.email);
+        res.setHeader('X-RateLimit-Limit', String(limit));
+        res.setHeader('X-RateLimit-Remaining', String(remaining));
+        res.setHeader('X-RateLimit-Reset', String(reset));
+        if (!success) {
+          res.status(429).json({
+            error: 'Too many AI chat requests. Please wait a moment before sending another message.',
+          });
+          return;
+        }
+      } catch (rlErr) {
+        console.warn('[Chatbot RateLimit] Skipped rate limit check:', rlErr);
+      }
     }
 
     // Fetch up-to-date user context from database
