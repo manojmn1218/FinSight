@@ -184,7 +184,9 @@
 :root[data-theme="light"] .topbar-utility-btn:hover,
 :root[data-theme="light"] .topbar-profile-pill:hover,
 :root[data-theme="light"] .hamburger-footer-btn:not(.active):hover,
-:root[data-theme="light"] .hamburger-item:not(.active):hover {
+:root[data-theme="light"] .hamburger-item:not(.active):hover,
+:root[data-theme="light"] .dock-name-pill-main:hover,
+:root[data-theme="light"] .dock-name-pill-progress:hover {
   background: rgba(15, 23, 42, 0.07);
 }
 
@@ -1305,6 +1307,7 @@ textarea:focus-visible {
 }
 
 @media print {
+  .liquid-glass-dock-anchor,
   .liquid-glass-dock,
   .workspace-topbar,
   .hamburger-backdrop,
@@ -2105,17 +2108,25 @@ textarea:focus-visible {
 /* ═══════════════════════════════════════════════
    LIQUID GLASS CONTROL DOCK (IMPORTANT TAB BAR)
    ═══════════════════════════════════════════════ */
-.liquid-glass-dock {
+.liquid-glass-dock-anchor {
   position: fixed;
   bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   z-index: 95;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.liquid-glass-dock {
+  position: relative;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   padding: 7px 10px;
-  max-width: calc(100vw - 24px);
+  max-width: 100%;
   border-radius: 999px;
   background: linear-gradient(
     180deg,
@@ -2133,6 +2144,121 @@ textarea:focus-visible {
     0 20px 50px -10px rgba(2, 5, 16, 0.9),
     0 6px 16px -4px rgba(2, 5, 16, 0.7);
   transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.liquid-glass-dock--compact {
+  padding: 6px 10px;
+  overflow: hidden;
+}
+
+.dock-expanded-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-name-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-name-pill-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--transition);
+}
+
+.dock-name-pill-main:hover {
+  background: var(--surface-hover);
+}
+
+.dock-name-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pop);
+}
+
+.dock-name-pill-text {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.dock-name-pill-chevron {
+  color: var(--text3);
+  margin-left: 2px;
+}
+
+.dock-name-pill-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--transition), color var(--transition);
+}
+
+.dock-name-pill-progress:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.dock-progress-ring-wrap {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-progress-ring {
+  display: block;
+}
+
+.dock-progress-arrow {
+  position: absolute;
+  color: var(--text);
+}
+
+.dock-name-pill-pct {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 30px;
+  text-align: right;
+  color: var(--text);
+}
+
+.dock-name-pill-track {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--pop);
+  transform-origin: left center;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .dock-divider {
@@ -2324,12 +2450,14 @@ textarea:focus-visible {
 }
 
 @media (max-width: 768px) {
-  .liquid-glass-dock {
-    left: 50%;
+  .liquid-glass-dock-anchor {
     bottom: 14px;
-    gap: 4px;
+  }
+  .liquid-glass-dock {
     padding: 6px 8px;
-    max-width: calc(100vw - 24px);
+  }
+  .dock-expanded-group {
+    gap: 4px;
   }
   .dock-item {
     width: 36px;

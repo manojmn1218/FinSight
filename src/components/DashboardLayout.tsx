@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useRubberbandOverscroll } from '../utils/useRubberband';
 import FinSightChatbot from './FinSightChatbot';
@@ -12,6 +12,12 @@ import HamburgerMenu from './HamburgerMenu';
 export default function DashboardLayout() {
   const loc = useLocation();
   const { scrollRef, contentRef } = useRubberbandOverscroll<HTMLElement, HTMLDivElement>();
+
+  useEffect(() => {
+    if (!loc.hash && scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [loc.pathname, loc.hash, scrollRef]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100svh', overflow: 'hidden', position: 'relative' }}>
