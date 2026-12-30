@@ -1,9 +1,56 @@
 import { Router } from 'express';
 import { authenticateToken, type AuthenticatedRequest } from '../middleware/auth';
 import { db } from '../config/db';
+import {
+  appendChatMessages,
+  clearChatHistory,
+  getChatHistory,
+  getRedisChatStatus,
+  type ChatMessageRecord,
+} from '../services/redisChatStore';
 
 const router = Router();
 const PYTHON_CHATBOT_URL = process.env.PYTHON_CHATBOT_URL || 'http://127.0.0.1:5005';
+
+router.get('/status', authenticateToken, (_req, res) => {
+  res.json(getRedisChatStatus());
+});
+
+router.get('/history', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      res.status(401).json({ error: 'User not authenticated' });
+      return;
+    }
+    const messages = await getChatHistory(user.email);
+    res.json({
+      messages,
+      storage: getRedisChatStatus(),
+    });
+  } catch (err: unknown) {
+    console.error('[Chatbot History Error]:', err);
+    res.status(500).json({ error: 'Failed to load chat history' });
+  }
+});
+
+router.delete('/history', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      res.status(401).json({ error: 'User not authenticated' });
+      return;
+    }
+    await clearChatHistory(user.email);
+    res.json({
+      cleared: true,
+      storage: getRedisChatStatus(),
+    });
+  } catch (err: unknown) {
+    console.error('[Chatbot Clear Error]:', err);
+    res.status(500).json({ error: 'Failed to clear chat history' });
+  }
+});
 
 router.post('/message', authenticateToken, async (req: AuthenticatedRequest, res) => {
   try {
@@ -131,6 +178,43 @@ router.post('/message', authenticateToken, async (req: AuthenticatedRequest, res
       })),
     };
 
+    const saveAndRespond = async (
+      reply: string,
+      provider: string,
+      isOutOfScope = false
+    ) => {
+      const nowIso = new Date().toISOString();
+      const entries: ChatMessageRecord[] = [
+        {
+          id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          role: 'user',
+          text: message.trim(),
+          timestamp: nowIso,
+        },
+        {
+          id: `ai-${Date.now() + 1}-${Math.random().toString(36).slice(2, 6)}`,
+          role: 'assistant',
+          text: reply,
+          timestamp: nowIso,
+          provider,
+          isOutOfScope,
+        },
+      ];
+      await appendChatMessages(user.email, entries);
+      res.json({
+        reply,
+        provider,
+        isOutOfScope,
+        timestamp: nowIso,
+        storage: getRedisChatStatus(),
+      });
+    };
+
+    const persistedHistory = await getChatHistory(user.email, 12);
+    const mergedHistory = persistedHistory.length > 0
+      ? persistedHistory.map(m => ({ role: m.role, text: m.text }))
+      : (Array.isArray(conversationHistory) ? conversationHistory : []);
+
     // Forward to Python microservice
     try {
       const response = await fetch(`${PYTHON_CHATBOT_URL}/chat`, {
@@ -138,7 +222,7 @@ router.post('/message', authenticateToken, async (req: AuthenticatedRequest, res
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: message.trim(),
-          conversationHistory: conversationHistory || [],
+          conversationHistory: mergedHistory,
           userContext,
         }),
       });
@@ -148,12 +232,11 @@ router.post('/message', authenticateToken, async (req: AuthenticatedRequest, res
       }
 
       const data = await response.json();
-      res.json({
-        reply: data.reply,
-        provider: data.provider,
-        isOutOfScope: data.isOutOfScope,
-        timestamp: new Date().toISOString(),
-      });
+      await saveAndRespond(
+        data.reply,
+        data.provider || 'python-chatbot',
+        Boolean(data.isOutOfScope)
+      );
     } catch (pythonErr) {
       console.warn('[Chatbot Route] Python service unreachable, using local fallback:', pythonErr);
       const lowerMsg = message.toLowerCase();
@@ -205,12 +288,7 @@ router.post('/message', authenticateToken, async (req: AuthenticatedRequest, res
 
       const isOut = fallbackReply.startsWith('I cannot') || fallbackReply.startsWith("I don't");
 
-      res.json({
-        reply: fallbackReply,
-        provider: 'express-local-fallback',
-        isOutOfScope: isOut,
-        timestamp: new Date().toISOString(),
-      });
+      await saveAndRespond(fallbackReply, 'express-local-fallback', isOut);
     }
   } catch (err: unknown) {
     console.error('[Chatbot Route Error]:', err);

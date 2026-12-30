@@ -21,11 +21,22 @@ const SUGGESTED_PROMPTS = [
   'How is my budget health calculated?',
 ];
 
+const formatChatTime = (ts: string): string => {
+  const parsed = new Date(ts);
+  if (!Number.isNaN(parsed.getTime()) && ts.includes('T')) {
+    return parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  return ts;
+};
+
 export default function FinSightChatbot() {
   const { data } = useFinance();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [storageLabel, setStorageLabel] = useState<string>('Redis Memory');
+  const [storageConnected, setStorageConnected] = useState<boolean>(false);
+  const hydratedEmailRef = useRef<string>('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     return [
       {
@@ -56,8 +67,32 @@ export default function FinSightChatbot() {
     if (isOpen) {
       scrollToBottom();
       setTimeout(() => inputRef.current?.focus(), 150);
+
+      const userKey = data.userEmail || 'guest';
+      if (hydratedEmailRef.current !== userKey) {
+        hydratedEmailRef.current = userKey;
+        api.getChatbotHistory()
+          .then(res => {
+            if (res.storage) {
+              setStorageConnected(res.storage.connected);
+              setStorageLabel(res.storage.connected ? 'Redis Active' : 'Local Chat DB');
+            }
+            if (Array.isArray(res.messages) && res.messages.length > 0) {
+              setMessages(
+                res.messages.map(m => ({
+                  ...m,
+                  timestamp: formatChatTime(m.timestamp),
+                }))
+              );
+            }
+          })
+          .catch(() => {
+            setStorageConnected(false);
+            setStorageLabel('Session Memory');
+          });
+      }
     }
-  }, [isOpen, messages]);
+  }, [isOpen, messages, data.userEmail]);
 
   const handleSend = async (textToSend?: string) => {
     const query = (textToSend || input).trim();
@@ -82,11 +117,16 @@ export default function FinSightChatbot() {
 
       const res = await api.sendChatbotMessage(query, history);
 
+      if (res.storage) {
+        setStorageConnected(res.storage.connected);
+        setStorageLabel(res.storage.connected ? 'Redis Active' : 'Local Chat DB');
+      }
+
       const aiMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         role: 'assistant',
         text: res.reply || "Ask about your balances, recent transactions, or savings goals.",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: formatChatTime(res.timestamp),
         provider: res.provider,
         isOutOfScope: res.isOutOfScope,
       };
@@ -114,7 +154,8 @@ export default function FinSightChatbot() {
     }
   };
 
-  const clearChat = () => {
+  const clearChat = async () => {
+    await api.clearChatbotHistory().catch(() => undefined);
     setMessages([
       {
         id: `welcome-${Date.now()}`,
@@ -197,7 +238,7 @@ export default function FinSightChatbot() {
               <div
                 style={{
                   padding: '14px 18px',
-                  background: 'linear-gradient(135deg, rgba(249, 115, 22, 0.12), rgba(15, 19, 28, 0.96))',
+                  background: 'linear-gradient(135deg, rgba(249, 115, 22, 0.12), var(--bg2))',
                   borderBottom: '1px solid var(--border)',
                   display: 'flex',
                   alignItems: 'center',
@@ -267,21 +308,38 @@ export default function FinSightChatbot() {
                 </div>
               </div>
 
-              {/* Guardrail Scope Notice Badge */}
+              {/* Guardrail & Storage Scope Notice Badge */}
               <div
                 style={{
                   padding: '8px 14px',
-                  background: 'rgba(218, 228, 248, 0.05)',
+                  background: 'var(--surface)',
                   borderBottom: '1px solid var(--border)',
                   fontSize: 12,
                   color: 'var(--text2)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 6,
+                  justifyContent: 'space-between',
+                  gap: 8,
                 }}
               >
-                <ShieldCheck size={13} color="var(--green)" />
-                <span>Exclusively answers FinSight & your account data.</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <ShieldCheck size={13} color="var(--green)" />
+                  <span>FinSight &amp; account scope</span>
+                </span>
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: 999,
+                    background: storageConnected ? 'rgba(52, 211, 153, 0.14)' : 'var(--bg3)',
+                    color: storageConnected ? 'var(--green)' : 'var(--text3)',
+                    border: `1px solid ${storageConnected ? 'rgba(52, 211, 153, 0.3)' : 'var(--border)'}`,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {storageLabel}
+                </span>
               </div>
 
               {/* Messages Body */}

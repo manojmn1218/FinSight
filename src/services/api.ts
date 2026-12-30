@@ -434,12 +434,52 @@ class ApiService {
     });
   }
 
+  async getChatbotHistory() {
+    return this.request<{
+      messages: Array<{
+        id: string;
+        role: 'user' | 'assistant';
+        text: string;
+        timestamp: string;
+        provider?: string;
+        isOutOfScope?: boolean;
+      }>;
+      storage?: {
+        mode: 'upstash-redis' | 'ioredis' | 'local-fallback';
+        connected: boolean;
+        detail: string;
+        ttlSeconds: number;
+        maxMessages: number;
+      };
+    }>('/api/chatbot/history', {
+      method: 'GET',
+    });
+  }
+
+  async clearChatbotHistory() {
+    return this.request<{
+      cleared: boolean;
+      storage?: {
+        mode: 'upstash-redis' | 'ioredis' | 'local-fallback';
+        connected: boolean;
+        detail: string;
+      };
+    }>('/api/chatbot/history', {
+      method: 'DELETE',
+    });
+  }
+
   async sendChatbotMessage(message: string, conversationHistory?: Array<{ role: 'user' | 'assistant'; text: string }>) {
     return this.request<{
       reply: string;
       provider: string;
       isOutOfScope?: boolean;
       timestamp: string;
+      storage?: {
+        mode: 'upstash-redis' | 'ioredis' | 'local-fallback';
+        connected: boolean;
+        detail: string;
+      };
     }>('/api/chatbot/message', {
       method: 'POST',
       body: JSON.stringify({ message, conversationHistory }),

@@ -516,6 +516,15 @@ def chat():
     # 2. Attempt Google Gemini Generation if client is available
     if genai_client:
         user_context_str = build_user_context_str(user_context)
+        history_lines = []
+        if isinstance(conversation_history, list):
+            for entry in conversation_history[-10:]:
+                if isinstance(entry, dict):
+                    role = "User" if entry.get("role") == "user" else "Assistant"
+                    text = str(entry.get("text", "")).strip()
+                    if text:
+                        history_lines.append(f"{role}: {text}")
+        history_block = "\n".join(history_lines) if history_lines else "No prior messages in this thread."
 
         prompt = f"""{FINSIGHT_SYSTEM_KNOWLEDGE}
 
@@ -523,6 +532,11 @@ def chat():
 AUTHENTICATED USER CONTEXT (REAL-TIME DATA):
 ═══════════════════════════════════════════════
 {user_context_str}
+
+═══════════════════════════════════════════════
+RECENT CONVERSATION HISTORY (FROM REDIS MEMORY):
+═══════════════════════════════════════════════
+{history_block}
 
 ═══════════════════════════════════════════════
 USER'S QUESTION:

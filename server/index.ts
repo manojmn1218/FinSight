@@ -13,6 +13,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { initDatabase, db } from './config/db';
+import { initRedisChatStore, getRedisChatStatus } from './services/redisChatStore';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import transactionRoutes from './routes/transactionRoutes';
@@ -151,6 +152,7 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString(),
     uptime: Math.floor(process.uptime()),
     database: db.getStatus(),
+    chatDatabase: getRedisChatStatus(),
     security: {
       httpsEnforced: isHttpsEnforced,
       hsts: isHttpsEnforced,
@@ -187,6 +189,7 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
 // Start Server
 async function start() {
   await initDatabase();
+  await initRedisChatStore();
 
   const serverPort = Number(PORT);
   const sslKeyPath = process.env.SSL_KEY_PATH;
