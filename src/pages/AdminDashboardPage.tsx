@@ -57,7 +57,7 @@ export default function AdminDashboardPage() {
                 <span className="type-overline">{k.label}</span>
                 <span style={{ fontSize: 12, fontWeight: 600, color: k.clr }}>{k.trend}</span>
               </div>
-              <h2 className="type-h1 tnum" style={{ color: 'var(--text)' }}>{k.value}</h2>
+              <h2 className="type-metric" style={{ color: 'var(--text)' }}>{k.value}</h2>
             </div>
           ))}
         </div>

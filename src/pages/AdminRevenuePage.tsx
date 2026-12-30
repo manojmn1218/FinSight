@@ -57,7 +57,7 @@ export default function AdminRevenuePage() {
               </span>
             </div>
             <p style={{ fontSize: 13, color: 'var(--text2)', fontWeight: 500, marginBottom: 4 }}>{k.label}</p>
-            <h2 className="tnum" style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>{k.value}</h2>
+            <h2 className="type-metric" style={{ margin: 0 }}>{k.value}</h2>
           </div>
         ))}
       </div>

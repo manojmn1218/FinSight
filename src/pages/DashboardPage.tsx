@@ -496,23 +496,23 @@ export default function DashboardPage() {
               <div className="type-overline" style={{ color: 'var(--text3)' }}>
                 {txnStats.isStatementBalance ? 'Closing Statement Liquidity' : 'Net Ledger Balance'}
               </div>
-              <div className="type-monumental" style={{ color: 'var(--text)' }}>
+              <div className="type-metric" style={{ color: 'var(--text)' }}>
                 <OdometerNumber value={fmt(txnStats.currentBalance)} />
               </div>
-              <div style={{ display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--border)', maxWidth: 540 }}>
+              <div style={{ display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--border)', maxWidth: 620 }}>
                 <div>
                   <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Daily Burn</span>
-                  <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}/day</span>
+                  <span className="type-metric" style={{ color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}/day</span>
                 </div>
                 <div>
                   <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Net Cash Flow</span>
-                  <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                  <span className="type-metric" style={{ color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>
                     {fmt(txnStats.netCashFlow)}
                   </span>
                 </div>
                 <div>
                   <span className="type-overline" style={{ display: 'block', marginBottom: 2 }}>Capital Saved</span>
-                  <span className="tnum" style={{ fontSize: 16, fontWeight: 700, color: 'var(--green)' }}>{txnStats.savingsRate}%</span>
+                  <span className="type-metric" style={{ color: 'var(--green)' }}>{txnStats.savingsRate}%</span>
                 </div>
               </div>
             </div>
@@ -536,7 +536,7 @@ export default function DashboardPage() {
                   </span>
                 )}
               </div>
-              <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>
+              <p className="type-metric" style={{ color: 'var(--text)' }}>
                 <OdometerNumber value={s.value} />
               </p>
             </div>
@@ -572,11 +572,11 @@ export default function DashboardPage() {
                 transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
               }} />
             </div>
-            <div style={{ display: 'flex', gap: 24, fontSize: 12, color: 'var(--text2)', flexWrap: 'wrap' }}>
-              <span>Income: <strong style={{ color: 'var(--green)' }}>{fmt(txnStats.totalIncome)}</strong></span>
-              <span>Expenses: <strong style={{ color: 'var(--pink)' }}>{fmt(txnStats.totalExpenses)}</strong></span>
-              <span>Saved: <strong style={{ color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>{fmt(txnStats.netCashFlow)}</strong></span>
-              <span>Avg daily: <strong style={{ color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}</strong></span>
+            <div style={{ display: 'flex', gap: 24, fontSize: 13, color: 'var(--text2)', flexWrap: 'wrap' }}>
+              <span>Income: <strong className="type-amount" style={{ color: 'var(--green)' }}>{fmt(txnStats.totalIncome)}</strong></span>
+              <span>Expenses: <strong className="type-amount" style={{ color: 'var(--pink)' }}>{fmt(txnStats.totalExpenses)}</strong></span>
+              <span>Saved: <strong className="type-amount" style={{ color: txnStats.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)' }}>{fmt(txnStats.netCashFlow)}</strong></span>
+              <span>Avg daily: <strong className="type-amount" style={{ color: 'var(--text)' }}>{fmt(txnStats.avgDailySpending)}</strong></span>
             </div>
           </div>
 
@@ -641,8 +641,8 @@ export default function DashboardPage() {
                       <div key={d.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                         <div style={{ width: 8, height: 8, borderRadius: '50%', background: d.color, flexShrink: 0 }} />
                         <span style={{ flex: 1, color: 'var(--text2)' }}>{d.name}</span>
-                        <span style={{ fontSize: 11, color: 'var(--text3)', marginRight: 4 }}>{pct}%</span>
-                        <span style={{ fontWeight: 600, fontSize: 12 }}>{fmt(d.value)}</span>
+                        <span className="type-amount" style={{ color: 'var(--text3)', marginRight: 4, fontWeight: 500 }}>{pct}%</span>
+                        <span className="type-amount">{fmt(d.value)}</span>
                       </div>
                     );
                   })}
@@ -760,8 +760,8 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 700 }}>{fmt(rg.avgAmount)}<span style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 500 }}>/ea</span></div>
-                      <div style={{ fontSize: 11, color: 'var(--text3)' }}>~{fmt(rg.estimatedAnnualCost)}/yr</div>
+                      <div className="type-amount" style={{ fontWeight: 700 }}>{fmt(rg.avgAmount)}<span style={{ fontSize: 12, color: 'var(--text3)', fontWeight: 500 }}>/ea</span></div>
+                      <div className="type-amount" style={{ color: 'var(--text3)', fontWeight: 500 }}>~{fmt(rg.estimatedAnnualCost)}/yr</div>
                     </div>
                   </div>
                 );
@@ -795,7 +795,7 @@ export default function DashboardPage() {
                         </div>
                       </div>
                     </div>
-                    <span style={{ fontWeight: 600, fontSize: 13, fontVariantNumeric: 'tabular-nums', color: 'var(--pink)' }}>
+                    <span className="type-amount" style={{ color: 'var(--pink)' }}>
                       {fmt(tx.amount)}
                     </span>
                   </div>
@@ -821,7 +821,7 @@ export default function DashboardPage() {
                         <div style={{ fontSize: 11, color: 'var(--text3)' }}>{new Date(tx.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</div>
                       </div>
                     </div>
-                    <span style={{ fontWeight: 600, fontSize: 13, fontVariantNumeric: 'tabular-nums', color: tx.amount >= 0 ? 'var(--green)' : 'var(--text)' }}>
+                    <span className="type-amount" style={{ color: tx.amount >= 0 ? 'var(--green)' : 'var(--text)' }}>
                       {tx.amount >= 0 ? '+' : ''}{fmt(tx.amount)}
                     </span>
                   </div>
@@ -857,13 +857,13 @@ export default function DashboardPage() {
                     return (
                       <tr key={s.month}>
                         <td style={{ fontWeight: 600 }}>{s.label}</td>
-                        <td style={{ color: 'var(--green)' }}>{fmt(s.totalIncome)}</td>
-                        <td style={{ color: 'var(--pink)' }}>{fmt(s.totalExpenses)}</td>
-                        <td style={{ color: s.netSavings >= 0 ? 'var(--green)' : 'var(--red)', fontWeight: 600 }}>
+                        <td className="type-amount" style={{ color: 'var(--green)' }}>{fmt(s.totalIncome)}</td>
+                        <td className="type-amount" style={{ color: 'var(--pink)' }}>{fmt(s.totalExpenses)}</td>
+                        <td className="type-amount" style={{ color: s.netSavings >= 0 ? 'var(--green)' : 'var(--red)' }}>
                           {s.netSavings >= 0 ? '+' : ''}{fmt(s.netSavings)}
                         </td>
                         <td>
-                          <span className="badge" style={{
+                          <span className="badge type-amount" style={{
                             background: sRate >= 20 ? 'rgba(52,211,153,0.1)' : sRate >= 0 ? 'rgba(251,191,36,0.1)' : 'rgba(248,113,113,0.1)',
                             color: sRate >= 20 ? '#34d399' : sRate >= 0 ? '#f0b429' : '#f87171',
                           }}>
@@ -872,10 +872,10 @@ export default function DashboardPage() {
                         </td>
                         <td>
                           {topCat ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13 }}>
                               <span>{topCatCfg?.icon || '📌'}</span>
                               {topCat[0]}
-                              <span style={{ color: 'var(--text3)', marginLeft: 4 }}>{fmt(topCat[1] as number)}</span>
+                              <span className="type-amount" style={{ color: 'var(--text3)', marginLeft: 4 }}>{fmt(topCat[1] as number)}</span>
                             </span>
                           ) : '—'}
                         </td>
@@ -944,7 +944,7 @@ export default function DashboardPage() {
         <div className="swiss-hero-stage">
           <div className="swiss-hero-type-layer">
             <div className="type-overline" style={{ color: 'var(--text3)' }}>Configured Account Liquidity</div>
-            <div className="type-monumental" style={{ color: 'var(--text)' }}>
+            <div className="type-metric" style={{ color: 'var(--text)' }}>
               <OdometerNumber value={fmt(data.totalBalance)} />
             </div>
             <p className="type-body" style={{ maxWidth: 440 }}>
@@ -976,7 +976,7 @@ export default function DashboardPage() {
                 </span>
               )}
             </div>
-            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}><OdometerNumber value={s.value} /></p>
+            <p className="type-metric" style={{ color: 'var(--text)' }}><OdometerNumber value={s.value} /></p>
           </div>
         ))}
       </div>

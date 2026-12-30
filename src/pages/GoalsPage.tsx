@@ -140,15 +140,15 @@ export default function GoalsPage() {
                   </div>
 
                   {/* Stats row */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text2)', marginBottom: 16 }}>
-                    <span className="tnum">{fmt(g.currentAmount)} <span style={{ color: 'var(--text3)' }}>of {fmt(g.targetAmount)}</span></span>
-                    <span className="tnum" style={{ fontWeight: 700, color: pct >= 100 ? 'var(--green)' : g.color }}>{pct}%</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14, color: 'var(--text2)', marginBottom: 16 }}>
+                    <span className="type-amount">{fmt(g.currentAmount)} <span style={{ color: 'var(--text3)', fontWeight: 500 }}>of {fmt(g.targetAmount)}</span></span>
+                    <span className="type-amount" style={{ fontWeight: 700, color: pct >= 100 ? 'var(--green)' : g.color }}>{pct}%</span>
                   </div>
 
                   {/* Monthly needed */}
                   {pct < 100 && monthlyNeeded > 0 && (
-                    <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 16, padding: '8px 12px', background: 'var(--bg2)', borderRadius: 8 }}>
-                      Save <strong className="tnum" style={{ color: 'var(--text)' }}>{fmt(monthlyNeeded)}/month</strong> to reach your goal on time.
+                    <div style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 16, padding: '8px 12px', background: 'var(--bg2)', borderRadius: 8 }}>
+                      Save <strong className="type-amount" style={{ color: 'var(--text)' }}>{fmt(monthlyNeeded)}/month</strong> to reach your goal on time.
                     </div>
                   )}
 

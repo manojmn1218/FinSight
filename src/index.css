@@ -58,8 +58,10 @@
   --main-pad-y: 32px;
   --main-pad-x: 40px;
 
-  /* ─── Modular & Monumental Type Scale (No Thin Sub-12px Micro Labels) ─── */
-  --text-monumental: clamp(1.75rem, 2.6vw, 2.375rem);
+  /* ─── Modular & Monumental Type Scale (Unified Metric & Amount Tokens) ─── */
+  --text-monumental: 1.375rem;
+  --text-metric: 1.375rem;
+  --text-amount: 0.875rem;
   --text-display: clamp(2.125rem, 3.8vw, 3.25rem);
   --text-h1: clamp(1.5rem, 2.2vw, 2rem);
   --text-h2: 1.5rem;
@@ -920,7 +922,7 @@ textarea:focus-visible {
 }
 
 .tx-grid-amount-val {
-  font-size: 15px;
+  font-size: var(--text-amount);
   font-weight: 700;
   letter-spacing: -0.2px;
 }
@@ -1333,12 +1335,28 @@ textarea:focus-visible {
    MONUMENTAL & MODULAR TYPE SCALE + TABULAR NUMERALS
    ═══════════════════════════════════════════════ */
 .type-monumental {
-  font-size: var(--text-monumental);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: var(--text-metric);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   margin: 0;
+}
+
+.type-metric {
+  font-size: var(--text-metric);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.type-amount {
+  font-size: var(--text-amount);
+  font-weight: 650;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
 }
 
 .type-editorial-display {

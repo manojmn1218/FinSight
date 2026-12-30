@@ -119,17 +119,17 @@ export default function AnalyticsPage() {
         <div className="kpi-strip kpi-strip--3">
           <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 0 } as React.CSSProperties}>
             <span className="type-overline">Top Expense Driver</span>
-            <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals[0]?.name || 'None'}</p>
-            <p className="type-caption tnum" style={{ marginTop: 2 }}>{catTotals[0] ? fmt(catTotals[0].value) : 'No expenses'}</p>
+            <p className="type-metric" style={{ marginTop: 4 }}>{catTotals[0]?.name || 'None'}</p>
+            <p className="type-amount" style={{ marginTop: 2, color: 'var(--text2)', fontWeight: 500 }}>{catTotals[0] ? fmt(catTotals[0].value) : 'No expenses'}</p>
           </div>
           <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 1 } as React.CSSProperties}>
             <span className="type-overline">Active Categories</span>
-            <p className="type-h2 tnum" style={{ marginTop: 4 }}>{catTotals.length}</p>
+            <p className="type-metric" style={{ marginTop: 4 }}>{catTotals.length}</p>
             <p className="type-caption" style={{ marginTop: 2 }}>Categorized ledger streams</p>
           </div>
           <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 2 } as React.CSSProperties}>
             <span className="type-overline">Recurring Burden</span>
-            <p className="type-h2 tnum" style={{ marginTop: 4, color: highCostCount > 0 ? 'var(--pop)' : 'var(--text)' }}>
+            <p className="type-metric" style={{ marginTop: 4, color: highCostCount > 0 ? 'var(--pop)' : 'var(--text)' }}>
               ~{fmt(totalRecurringAnnual)}/yr
             </p>
             <p className="type-caption" style={{ marginTop: 2 }}>{recurringGroups.length} detected subscriptions</p>
@@ -175,10 +175,10 @@ export default function AnalyticsPage() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8 }}>
                 {catTotals.slice(0, 6).map(d => (
-                  <div key={d.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
+                  <div key={d.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                     <div style={{ width: 8, height: 8, borderRadius: '50%', background: d.color, flexShrink: 0 }} />
                     <span style={{ flex: 1, color: 'var(--text2)' }}>{d.name}</span>
-                    <span style={{ fontWeight: 600 }}>{fmt(d.value)}</span>
+                    <span className="type-amount">{fmt(d.value)}</span>
                   </div>
                 ))}
               </div>
@@ -284,7 +284,7 @@ export default function AnalyticsPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 0 6px', borderBottom: '1px solid var(--border)' }}>
                       <span style={{ fontSize: 14 }}>{cfg?.icon || '📌'}</span>
                       <span style={{ fontSize: 12, fontWeight: 600, color: cfg?.color || 'var(--text2)' }}>{category}</span>
-                      <span style={{ fontSize: 11, color: 'var(--text3)', marginLeft: 'auto' }}>~{fmt(total)}/yr</span>
+                      <span className="type-amount" style={{ color: 'var(--text3)', marginLeft: 'auto', fontWeight: 500 }}>~{fmt(total)}/yr</span>
                     </div>
 
                     {/* Items */}
@@ -299,13 +299,13 @@ export default function AnalyticsPage() {
                               <CheckCircle2 size={12} color="var(--green)" style={{ flexShrink: 0 }} />
                             )}
                           </div>
-                          <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>
+                          <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>
                             {rg.frequency}, {rg.occurrences}x, last {new Date(rg.lastDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                           </div>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: 12 }}>
-                          <div style={{ fontSize: 13, fontWeight: 700 }}>{fmt(rg.avgAmount)}</div>
-                          <div style={{ fontSize: 10, color: 'var(--text3)' }}>{fmt(rg.estimatedAnnualCost)}/yr</div>
+                          <div className="type-amount" style={{ fontWeight: 700 }}>{fmt(rg.avgAmount)}</div>
+                          <div className="type-amount" style={{ color: 'var(--text3)', fontWeight: 500 }}>{fmt(rg.estimatedAnnualCost)}/yr</div>
                         </div>
                       </div>
                     ))}

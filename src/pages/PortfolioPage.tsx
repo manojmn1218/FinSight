@@ -485,14 +485,14 @@ export default function PortfolioPage() {
         <div className="kpi-strip kpi-strip--3">
           <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 0 } as React.CSSProperties}>
             <span className="type-overline">Total Assets Valuation</span>
-            <p className="type-display tnum" style={{ color: 'var(--text)', marginTop: 4 }}>
+            <p className="type-metric" style={{ color: 'var(--text)', marginTop: 4 }}>
               <OdometerNumber value={fmt(totalPortfolioValue)} />
             </p>
           </div>
 
           <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 1 } as React.CSSProperties}>
             <span className="type-overline">Asset Classes</span>
-            <p className="type-h1 tnum" style={{ color: 'var(--text)' }}>{categoryTotals.length} categories</p>
+            <p className="type-metric" style={{ color: 'var(--text)', marginTop: 4 }}>{categoryTotals.length} categories</p>
           </div>
 
           <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 2 } as React.CSSProperties}>
@@ -552,8 +552,8 @@ export default function PortfolioPage() {
                     <div key={c.name} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
                       <div style={{ width: 8, height: 8, borderRadius: '50%', background: c.color, flexShrink: 0 }} />
                       <span style={{ flex: 1, color: 'var(--text2)' }}>{c.name}</span>
-                      <span style={{ fontSize: 11, color: 'var(--text3)', marginRight: 4 }}>{pct}%</span>
-                      <span style={{ fontWeight: 650 }}>{fmt(c.value)}</span>
+                      <span className="type-amount" style={{ color: 'var(--text3)', marginRight: 4, fontWeight: 500 }}>{pct}%</span>
+                      <span className="type-amount">{fmt(c.value)}</span>
                     </div>
                   );
                 })}
@@ -602,7 +602,7 @@ export default function PortfolioPage() {
                         {a.category}
                       </span>
                     </td>
-                    <td style={{ fontWeight: 650, fontVariantNumeric: 'tabular-nums' }}>{fmt(a.value)}</td>
+                    <td className="type-amount">{fmt(a.value)}</td>
                     <td>
                       {!a.isAutoDetected && a.id !== 'real_bank_bal' ? (
                         <button className="btn-ghost danger" onClick={() => deleteAsset(a.id)} style={{ padding: 6 }}>
@@ -795,7 +795,7 @@ export default function PortfolioPage() {
                         if (quotesLoading && !quote) return <span style={{ color: 'var(--text3)', fontSize: 12 }}>Loading...</span>;
                         if (!quote) return <span style={{ color: 'var(--text3)', fontSize: 11 }}>—</span>;
                         return (
-                          <span style={{ fontWeight: 700, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
+                          <span className="type-amount" style={{ fontWeight: 700 }}>
                             {fmt(quote.price)}
                           </span>
                         );
@@ -807,8 +807,7 @@ export default function PortfolioPage() {
                         if (!quote) return <span style={{ color: 'var(--text3)', fontSize: 11 }}>—</span>;
                         const isUp = quote.changePercent >= 0;
                         return (
-                          <span style={{
-                            fontSize: 12, fontWeight: 650,
+                          <span className="type-amount" style={{
                             color: isUp ? '#34d399' : '#f87171',
                             display: 'flex', alignItems: 'center', gap: 2,
                           }}>
@@ -828,7 +827,7 @@ export default function PortfolioPage() {
                       </span>
                     </td>
                     <td>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 650, fontSize: 13, color: '#34d399' }}>
+                      <span className="type-amount" style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#34d399' }}>
                         <ArrowUpRight size={14} /> {stock.returnRange}
                       </span>
                     </td>
@@ -855,7 +854,7 @@ export default function PortfolioPage() {
                             transition={{ delay: 0.6 + i * 0.04, duration: 0.6, ease: 'easeOut' }}
                           />
                         </div>
-                        <span className="tnum" style={{ fontSize: 11.5, color: 'var(--text2)', fontWeight: 600, minWidth: 28, textAlign: 'right' }}>
+                        <span className="type-amount" style={{ color: 'var(--text2)', minWidth: 34, textAlign: 'right' }}>
                           {stock.returnMax}%
                         </span>
                       </div>
@@ -935,7 +934,7 @@ export default function PortfolioPage() {
                       transition={{ delay: 0.8, duration: 0.8, ease: 'easeOut' }}
                     />
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: a.color, minWidth: 30, textAlign: 'right' }}>{a.pct}%</span>
+                  <span className="type-amount" style={{ color: a.color, minWidth: 34, textAlign: 'right' }}>{a.pct}%</span>
                 </div>
               ))}
             </div>
@@ -972,11 +971,11 @@ export default function PortfolioPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                 <div>
                   <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 2 }}>Monthly SIP</div>
-                  <div className="tnum" style={{ fontSize: 20, fontWeight: 800, color: sip.color }}>{fmt(sip.sipAmount)}</div>
+                  <div className="type-metric" style={{ color: sip.color }}>{fmt(sip.sipAmount)}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 2 }}>Expected CAGR</div>
-                  <div className="tnum" style={{ fontSize: 14, fontWeight: 700, color: '#34d399' }}>{sip.expectedCAGR}</div>
+                  <div className="type-amount" style={{ fontWeight: 700, color: '#34d399' }}>{sip.expectedCAGR}</div>
                 </div>
               </div>
             </div>

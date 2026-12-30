@@ -193,7 +193,7 @@ export default function ReportsPage() {
                 ].map(row => (
                   <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)', fontSize: 14 }}>
                     <span style={{ color: 'var(--text2)' }}>{row.label}</span>
-                    <span style={{ color: row.color, fontWeight: row.bold ? 700 : 600 }}>{fmt(row.value)}</span>
+                    <span className="type-amount" style={{ color: row.color, fontWeight: row.bold ? 700 : 600 }}>{fmt(row.value)}</span>
                   </div>
                 ))}
               </div>
@@ -205,21 +205,21 @@ export default function ReportsPage() {
                 <Scale size={15} /> Liquidity & Ratios Audit
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
                   <span style={{ color: 'var(--text2)' }}>Savings Rate</span>
-                  <span style={{ fontWeight: 650 }}>{savingsRate}%</span>
+                  <span className="type-amount">{savingsRate}%</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
                   <span style={{ color: 'var(--text2)' }}>Fixed Expenses %</span>
-                  <span style={{ fontWeight: 650 }}>{healthRatios.fixedPct}%</span>
+                  <span className="type-amount">{healthRatios.fixedPct}%</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
                   <span style={{ color: 'var(--text2)' }}>Discretionary %</span>
-                  <span style={{ fontWeight: 650 }}>{healthRatios.discretionaryPct}%</span>
+                  <span className="type-amount">{healthRatios.discretionaryPct}%</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
                   <span style={{ color: 'var(--text2)' }}>Survival Runway</span>
-                  <span style={{ fontWeight: 650, color: Number(healthRatios.survivalRunway) > 3 ? 'var(--green)' : 'var(--amber)' }}>
+                  <span className="type-amount" style={{ color: Number(healthRatios.survivalRunway) > 3 ? 'var(--green)' : 'var(--amber)' }}>
                     {healthRatios.survivalRunway} months
                   </span>
                 </div>
@@ -255,12 +255,12 @@ export default function ReportsPage() {
                           <span style={{ marginRight: 6 }}>{cfg?.icon || '📌'}</span>
                           {v.category}
                         </td>
-                        <td>{v.budget > 0 ? fmt(v.budget) : '—'}</td>
-                        <td style={{ fontWeight: 500 }}>{fmt(v.actual)}</td>
-                        <td style={{ color: v.variance >= 0 ? 'var(--green)' : 'var(--red)', fontWeight: 600 }}>
+                        <td className="type-amount">{v.budget > 0 ? fmt(v.budget) : '—'}</td>
+                        <td className="type-amount" style={{ fontWeight: 500 }}>{fmt(v.actual)}</td>
+                        <td className="type-amount" style={{ color: v.variance >= 0 ? 'var(--green)' : 'var(--red)' }}>
                           {v.variance >= 0 ? '+' : ''}{fmt(v.variance)}
                         </td>
-                        <td style={{ fontVariantNumeric: 'tabular-nums' }}>{v.pctUsed}%</td>
+                        <td className="type-amount">{v.pctUsed}%</td>
                         <td>
                           <span className="badge" style={{
                             background: v.status === 'under' ? 'rgba(52,211,153,0.1)' : 'rgba(248,113,113,0.1)',
@@ -305,13 +305,13 @@ export default function ReportsPage() {
                     return (
                       <tr key={s.month}>
                         <td style={{ fontWeight: 600 }}>{s.label}</td>
-                        <td style={{ color: 'var(--green)' }}>{fmt(s.totalIncome)}</td>
-                        <td style={{ color: 'var(--pink)' }}>{fmt(s.totalExpenses)}</td>
-                        <td style={{ color: s.netSavings >= 0 ? 'var(--green)' : 'var(--red)', fontWeight: 650 }}>
+                        <td className="type-amount" style={{ color: 'var(--green)' }}>{fmt(s.totalIncome)}</td>
+                        <td className="type-amount" style={{ color: 'var(--pink)' }}>{fmt(s.totalExpenses)}</td>
+                        <td className="type-amount" style={{ color: s.netSavings >= 0 ? 'var(--green)' : 'var(--red)' }}>
                           {s.netSavings >= 0 ? '+' : ''}{fmt(s.netSavings)}
                         </td>
                         <td>
-                          <span className="badge" style={{
+                          <span className="badge type-amount" style={{
                             background: sRate >= 20 ? 'rgba(52,211,153,0.1)' : 'rgba(251,191,36,0.1)',
                             color: sRate >= 20 ? 'var(--green)' : 'var(--amber)',
                           }}>
@@ -322,7 +322,7 @@ export default function ReportsPage() {
                           {topCat ? (
                             <span style={{ fontSize: 13 }}>
                               <span style={{ marginRight: 4 }}>{topCatCfg?.icon || '📌'}</span>
-                              {topCat[0]} ({fmt(topCat[1] as number)})
+                              {topCat[0]} (<span className="type-amount">{fmt(topCat[1] as number)}</span>)
                             </span>
                           ) : '—'}
                         </td>

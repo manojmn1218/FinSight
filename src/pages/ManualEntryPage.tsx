@@ -470,13 +470,13 @@ export default function ManualEntryPage() {
         <div className="kpi-strip">
           <div className="kpi-cell">
             <span className="type-overline">Manual Records</span>
-            <p className="type-h2 tnum" style={{ margin: '4px 0 0' }}>{allManualTxns.length}</p>
+            <p className="type-metric" style={{ margin: '4px 0 0' }}>{allManualTxns.length}</p>
             <p className="type-caption" style={{ marginTop: 2 }}>Total manual ledger entries</p>
           </div>
 
           <div className="kpi-cell">
             <span className="type-overline">Manual Inflow</span>
-            <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: '4px 0 0' }}>
+            <p className="type-metric" style={{ color: 'var(--green)', margin: '4px 0 0' }}>
               +{fmt(totalManualInflow)}
             </p>
             <p className="type-caption" style={{ marginTop: 2 }}>Recorded earnings & credits</p>
@@ -484,7 +484,7 @@ export default function ManualEntryPage() {
 
           <div className="kpi-cell">
             <span className="type-overline">Manual Outflow</span>
-            <p className="type-h2 tnum" style={{ color: 'var(--red)', margin: '4px 0 0' }}>
+            <p className="type-metric" style={{ color: 'var(--red)', margin: '4px 0 0' }}>
               -{fmt(totalManualOutflow)}
             </p>
             <p className="type-caption" style={{ marginTop: 2 }}>Recorded expenses & debits</p>
@@ -492,7 +492,7 @@ export default function ManualEntryPage() {
 
           <div className="kpi-cell">
             <span className="type-overline">Offline Assets Tracked</span>
-            <p className="type-h2 tnum" style={{ color: 'var(--amber)', margin: '4px 0 0' }}>
+            <p className="type-metric" style={{ color: 'var(--amber)', margin: '4px 0 0' }}>
               {fmt(totalAssetValue)}
             </p>
             <p className="type-caption" style={{ marginTop: 2 }}>{manualAssets.length} asset holdings logged</p>
@@ -849,9 +849,9 @@ export default function ManualEntryPage() {
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                         <p
+                          className="type-amount"
                           style={{
-                            fontWeight: 800,
-                            fontSize: 16,
+                            fontWeight: 700,
                             margin: 0,
                             color: isCredit ? 'var(--green)' : 'var(--red)',
                             textAlign: 'right',
@@ -995,19 +995,19 @@ export default function ManualEntryPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
                 <div>
                   <p style={{ fontSize: 12, color: 'var(--text2)', margin: '0 0 4px 0' }}>Total Portfolio Worth</p>
-                  <p style={{ fontSize: 22, fontWeight: 800, margin: 0, color: 'var(--amber)' }}>
+                  <p className="type-metric" style={{ color: 'var(--amber)' }}>
                     {fmt(totalAssetValue)}
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: 12, color: 'var(--text2)', margin: '0 0 4px 0' }}>Total Cost Basis</p>
-                  <p style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>
+                  <p className="type-metric">
                     {fmt(totalAssetCost)}
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: 12, color: 'var(--text2)', margin: '0 0 4px 0' }}>Unrealized Gain / Loss</p>
-                  <p style={{ fontSize: 22, fontWeight: 800, margin: 0, color: assetGain >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                  <p className="type-metric" style={{ color: assetGain >= 0 ? 'var(--green)' : 'var(--red)' }}>
                     {assetGain >= 0 ? '+' : ''}{fmt(assetGain)} ({assetGainPercent.toFixed(1)}%)
                   </p>
                 </div>
@@ -1062,10 +1062,10 @@ export default function ManualEntryPage() {
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                         <div style={{ textAlign: 'right' }}>
-                          <p style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>
+                          <p className="type-amount" style={{ fontWeight: 700, margin: 0 }}>
                             {fmt(asset.currentValue)}
                           </p>
-                          <p style={{ fontSize: 12, fontWeight: 600, margin: '2px 0 0 0', color: gain >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                          <p className="type-amount" style={{ fontWeight: 600, margin: '2px 0 0 0', color: gain >= 0 ? 'var(--green)' : 'var(--red)' }}>
                             {gain >= 0 ? '+' : ''}{fmt(gain)} ({pct.toFixed(1)}%)
                           </p>
                         </div>
@@ -1228,19 +1228,19 @@ export default function ManualEntryPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
                 <div>
                   <p style={{ fontSize: 12, color: 'var(--text2)', margin: '0 0 4px 0' }}>Total Outstanding Debt</p>
-                  <p style={{ fontSize: 22, fontWeight: 800, margin: 0, color: 'var(--red)' }}>
+                  <p className="type-metric" style={{ color: 'var(--red)' }}>
                     {fmt(totalOutstandingDebt)}
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: 12, color: 'var(--text2)', margin: '0 0 4px 0' }}>Monthly EMI Burden</p>
-                  <p style={{ fontSize: 22, fontWeight: 800, margin: 0, color: 'var(--pop)' }}>
+                  <p className="type-metric" style={{ color: 'var(--pop)' }}>
                     {fmt(totalMonthlyEmi)} / mo
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: 12, color: 'var(--text2)', margin: '0 0 4px 0' }}>Active Commitments</p>
-                  <p style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>
+                  <p className="type-metric">
                     {manualLiabilities.length} Loan(s)
                   </p>
                 </div>
@@ -1293,10 +1293,10 @@ export default function ManualEntryPage() {
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                           <div style={{ textAlign: 'right' }}>
-                            <p style={{ fontSize: 16, fontWeight: 800, margin: 0, color: 'var(--red)' }}>
+                            <p className="type-amount" style={{ fontWeight: 700, margin: 0, color: 'var(--red)' }}>
                               {fmt(liab.outstandingBalance)} left
                             </p>
-                            <p style={{ fontSize: 12, color: 'var(--text2)', margin: '2px 0 0 0' }}>
+                            <p className="type-amount" style={{ color: 'var(--text2)', margin: '2px 0 0 0', fontWeight: 500 }}>
                               EMI: {fmt(liab.monthlyEmi)}/mo
                             </p>
                           </div>
@@ -1459,9 +1459,9 @@ export default function ManualEntryPage() {
                       </div>
                     </div>
                     <span
+                      className="type-amount"
                       style={{
-                        fontSize: 15,
-                        fontWeight: 800,
+                        fontWeight: 700,
                         color: isCredit ? 'var(--green)' : 'var(--red)',
                       }}
                     >

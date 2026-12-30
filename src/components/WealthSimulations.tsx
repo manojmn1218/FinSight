@@ -401,11 +401,11 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     Median Projected Wealth (P50)
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--pop)' }}>
+                  <div className="type-metric" style={{ color: 'var(--pop)' }}>
                     {fmt(mcData.summary.medianFinalWealth)}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
-                    Compounded Gain: <strong style={{ color: 'var(--green)' }}>+{fmt(mcData.summary.expectedGainMedian)}</strong>
+                  <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 4 }}>
+                    Compounded Gain: <strong className="type-amount" style={{ color: 'var(--green)' }}>+{fmt(mcData.summary.expectedGainMedian)}</strong>
                   </div>
                 </div>
 
@@ -413,11 +413,11 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     Probability of Hitting Goal
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: mcData.summary.probabilityOfSuccessPct >= 70 ? 'var(--green)' : 'var(--amber)' }}>
+                  <div className="type-metric" style={{ color: mcData.summary.probabilityOfSuccessPct >= 70 ? 'var(--green)' : 'var(--amber)' }}>
                     {mcData.summary.probabilityOfSuccessPct}%
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
-                    Target: {fmt(mcData.summary.targetGoal || 0)}
+                  <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 4 }}>
+                    Target: <span className="type-amount">{fmt(mcData.summary.targetGoal || 0)}</span>
                   </div>
                 </div>
 
@@ -425,7 +425,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     Bear Market Protection (P10)
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--text)' }}>
+                  <div className="type-metric" style={{ color: 'var(--text)' }}>
                     {fmt(mcData.summary.bearMarketP10)}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
@@ -437,7 +437,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     Bull Market Upside (P90)
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--text)' }}>
+                  <div className="type-metric" style={{ color: 'var(--text)' }}>
                     {fmt(mcData.summary.bullMarketP90)}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
@@ -666,7 +666,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     FIRE Readiness Score
                   </div>
-                  <div style={{ fontSize: 26, fontWeight: 900, color: retData.summary.fireReadinessScore >= 90 ? 'var(--green)' : 'var(--pop)' }}>
+                  <div className="type-metric" style={{ color: retData.summary.fireReadinessScore >= 90 ? 'var(--green)' : 'var(--pop)' }}>
                     {retData.summary.fireReadinessScore}%
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
@@ -680,11 +680,11 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     Target Corpus Needed (at age {retData.summary.retirementAge})
                   </div>
-                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)' }}>
+                  <div className="type-metric" style={{ color: 'var(--text)' }}>
                     {fmt(retData.summary.targetCorpusNeeded)}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
-                    Future Cost of Living: {fmt(retData.summary.futureMonthlyExpenseAtRetirement)}/mo
+                  <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 4 }}>
+                    Future Cost of Living: <span className="type-amount">{fmt(retData.summary.futureMonthlyExpenseAtRetirement)}</span>/mo
                   </div>
                 </div>
 
@@ -692,11 +692,11 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     Projected Corpus at Retirement
                   </div>
-                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--pop)' }}>
+                  <div className="type-metric" style={{ color: 'var(--pop)' }}>
                     {fmt(retData.summary.projectedCorpusAtRetirement)}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
-                    Surplus / Gap: <strong style={{ color: retData.summary.surplusOrShortfall >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                  <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 4 }}>
+                    Surplus / Gap: <strong className="type-amount" style={{ color: retData.summary.surplusOrShortfall >= 0 ? 'var(--green)' : 'var(--red)' }}>
                       {retData.summary.surplusOrShortfall >= 0 ? '+' : ''}{fmt(retData.summary.surplusOrShortfall)}
                     </strong>
                   </div>
@@ -706,11 +706,11 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>
                     Recommended Monthly Savings
                   </div>
-                  <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--text)' }}>
+                  <div className="type-metric" style={{ color: 'var(--text)' }}>
                     {fmt(retData.summary.recommendedMonthlySavings)}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text2)', marginTop: 4 }}>
-                    Current SIP: {fmt(retData.summary.currentMonthlySavings)}/mo
+                  <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 4 }}>
+                    Current SIP: <span className="type-amount">{fmt(retData.summary.currentMonthlySavings)}</span>/mo
                   </div>
                 </div>
               </div>
@@ -738,7 +738,7 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                         .filter((_, idx) => idx % 5 === 0 || idx === retData.schedule.length - 1)
                         .map(row => (
                           <tr key={row.age}>
-                            <td style={{ fontWeight: 700 }}>{row.age}</td>
+                            <td className="type-amount" style={{ fontWeight: 700 }}>{row.age}</td>
                             <td>
                               <span
                                 style={{
@@ -753,10 +753,10 @@ export default function WealthSimulations({ initialNetWorth }: WealthSimulations
                                 {row.isRetired ? 'Decumulation' : 'Accumulation'}
                               </span>
                             </td>
-                            <td>{fmt(row.annualLivingExpense)}</td>
-                            <td>{row.annualContribution > 0 ? `+${fmt(row.annualContribution)}` : '—'}</td>
-                            <td>{row.annualWithdrawal > 0 ? `-${fmt(row.annualWithdrawal)}` : '—'}</td>
-                            <td style={{ fontWeight: 700, color: row.portfolioValue > 0 ? 'var(--text)' : 'var(--red)' }}>
+                            <td className="type-amount">{fmt(row.annualLivingExpense)}</td>
+                            <td className="type-amount">{row.annualContribution > 0 ? `+${fmt(row.annualContribution)}` : '—'}</td>
+                            <td className="type-amount">{row.annualWithdrawal > 0 ? `-${fmt(row.annualWithdrawal)}` : '—'}</td>
+                            <td className="type-amount" style={{ fontWeight: 700, color: row.portfolioValue > 0 ? 'var(--text)' : 'var(--red)' }}>
                               {fmt(row.portfolioValue)}
                             </td>
                           </tr>

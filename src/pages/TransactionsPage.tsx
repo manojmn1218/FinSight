@@ -678,7 +678,7 @@ export default function TransactionsPage() {
           <div className="kpi-strip">
             <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 0 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Total Records</p>
-              <p className="type-h2 tnum" style={{ margin: '2px 0 0' }}>{txns.length}</p>
+              <p className="type-metric" style={{ margin: '2px 0 0' }}>{txns.length}</p>
               <p className="type-caption" style={{ margin: '2px 0 0' }}>
                 {filtered.length !== txns.length ? `${filtered.length} filtered` : 'Statement & manual entries'}
               </p>
@@ -686,7 +686,7 @@ export default function TransactionsPage() {
 
             <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 1 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Total Inflow</p>
-              <p className="type-h2 tnum" style={{ color: 'var(--green)', margin: '2px 0 0' }}>+{fmt(totalIncome)}</p>
+              <p className="type-metric" style={{ color: 'var(--green)', margin: '2px 0 0' }}>+{fmt(totalIncome)}</p>
               <p className="type-caption" style={{ margin: '2px 0 0' }}>
                 {txns.filter(t => t.amount > 0).length} credit entries
               </p>
@@ -694,7 +694,7 @@ export default function TransactionsPage() {
 
             <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 2 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Total Outflow</p>
-              <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>-{fmt(totalExpense)}</p>
+              <p className="type-metric" style={{ color: 'var(--text)', margin: '2px 0 0' }}>-{fmt(totalExpense)}</p>
               <p className="type-caption" style={{ margin: '2px 0 0' }}>
                 {txns.filter(t => t.amount < 0).length} debit expenses
               </p>
@@ -702,7 +702,7 @@ export default function TransactionsPage() {
 
             <div className="kpi-cell stagger-reveal" style={{ '--stagger-i': 3 } as React.CSSProperties}>
               <p className="type-overline" style={{ margin: 0 }}>Active Categories</p>
-              <p className="type-h2 tnum" style={{ color: 'var(--text)', margin: '2px 0 0' }}>
+              <p className="type-metric" style={{ color: 'var(--text)', margin: '2px 0 0' }}>
                 {new Set(txns.map(t => t.category)).size} / 12
               </p>
               <p className="type-caption" style={{ margin: '2px 0 0' }}>
@@ -1507,25 +1507,25 @@ export default function TransactionsPage() {
               }}>
                 <div>
                   <p style={{ fontSize: 11, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 600 }}>Transactions Found</p>
-                  <p style={{ fontSize: 18, fontWeight: 700, margin: '2px 0 0' }}>
+                  <p className="type-metric" style={{ margin: '2px 0 0' }}>
                     {stagedTransactions.filter(t => t.selected).length} of {stagedTransactions.length} Selected
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: 11, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 600 }}>Total Inflow (Credits)</p>
-                  <p style={{ fontSize: 18, fontWeight: 700, color: 'var(--green)', margin: '2px 0 0' }}>
+                  <p className="type-metric" style={{ color: 'var(--green)', margin: '2px 0 0' }}>
                     +{fmt(stagedTransactions.filter(t => t.selected && t.amount > 0).reduce((s, t) => s + t.amount, 0))}
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: 11, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 600 }}>Total Outflow (Debits)</p>
-                  <p style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)', margin: '2px 0 0' }}>
+                  <p className="type-metric" style={{ color: 'var(--text)', margin: '2px 0 0' }}>
                     -{fmt(stagedTransactions.filter(t => t.selected && t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0))}
                   </p>
                 </div>
                 <div>
                   <p style={{ fontSize: 11, color: 'var(--text3)', textTransform: 'uppercase', fontWeight: 600 }}>Categories Identified</p>
-                  <p style={{ fontSize: 18, fontWeight: 700, color: 'var(--purple)', margin: '2px 0 0' }}>
+                  <p className="type-metric" style={{ color: 'var(--purple)', margin: '2px 0 0' }}>
                     {new Set(stagedTransactions.filter(t => t.selected).map(t => t.category)).size} Categories
                   </p>
                 </div>
@@ -1537,9 +1537,9 @@ export default function TransactionsPage() {
                     border: '1px solid rgba(52,211,153,0.25)',
                   }}>
                     <p style={{ fontSize: 11, color: 'var(--green)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', margin: 0 }}>
-                      🏦 Closing Balance
+                      Closing Balance
                     </p>
-                    <p style={{ fontSize: 18, fontWeight: 800, color: 'var(--green)', margin: '2px 0 0' }}>
+                    <p className="type-metric" style={{ color: 'var(--green)', margin: '2px 0 0' }}>
                       {fmt(detectedClosingBalance)}
                     </p>
                   </div>
@@ -1693,10 +1693,10 @@ export default function TransactionsPage() {
                               {t.rawDescription}
                             </div>
                           </td>
-                          <td style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 650, fontSize: 13.5, color: t.amount >= 0 ? 'var(--green)' : 'var(--text)' }}>
+                          <td className="type-amount" style={{ color: t.amount >= 0 ? 'var(--green)' : 'var(--text)' }}>
                             <div>{t.amount >= 0 ? '+' : ''}{fmt(t.amount)}</div>
                             {t.balance !== undefined && (
-                              <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text3)', marginTop: 1 }}>
+                              <div className="type-amount" style={{ fontWeight: 500, color: 'var(--text3)', marginTop: 1 }}>
                                 Bal: {fmt(t.balance)}
                               </div>
                             )}
@@ -1741,10 +1741,9 @@ export default function TransactionsPage() {
                               )}
                             </AnimatePresence>
                           </td>
-                          <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontSize: 11 }}>
+                          <td className="type-amount" style={{ textAlign: 'right' }}>
                             <span style={{
                               color: t.confidence >= 0.9 ? 'var(--green)' : t.confidence >= 0.7 ? 'var(--amber)' : 'var(--text3)',
-                              fontWeight: 600,
                             }}>
                               {Math.round(t.confidence * 100)}%
                             </span>
@@ -2086,7 +2085,7 @@ export default function TransactionsPage() {
 
                 <div style={{ padding: '14px 16px', borderRadius: 12, background: 'var(--bg2)', border: '1px solid var(--border)' }}>
                   <div className="type-overline" style={{ marginBottom: 4 }}>Transaction Amount</div>
-                  <div className="type-h1 tnum" style={{ color: isCredit ? 'var(--green)' : 'var(--text)' }}>
+                  <div className="type-metric" style={{ color: isCredit ? 'var(--green)' : 'var(--text)' }}>
                     {isCredit ? '+' : ''}{fmt(inspectedTx.amount)}
                   </div>
                 </div>

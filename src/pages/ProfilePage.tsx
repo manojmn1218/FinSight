@@ -308,12 +308,12 @@ export default function ProfilePage() {
           <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ textAlign: 'right' }}>
               <p className="type-overline" style={{ margin: 0 }}>Ledger Records</p>
-              <p className="type-h3 tnum" style={{ color: 'var(--green)', margin: '4px 0 0 0' }}>{data.transactions?.length || 0} entries</p>
+              <p className="type-metric" style={{ color: 'var(--green)', margin: '4px 0 0 0' }}>{data.transactions?.length || 0} entries</p>
             </div>
             <div style={{ width: 1, height: 32, background: 'var(--border)' }} />
             <div style={{ textAlign: 'right' }}>
               <p className="type-overline" style={{ margin: 0 }}>Savings Target</p>
-              <p className="type-h3 tnum" style={{ color: 'var(--pop)', margin: '4px 0 0 0' }}>{savingsPercent}%</p>
+              <p className="type-metric" style={{ color: 'var(--pop)', margin: '4px 0 0 0' }}>{savingsPercent}%</p>
             </div>
           </div>
         </div>
