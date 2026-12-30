@@ -314,18 +314,9 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
   if (isAuthenticated) {
     return (
       <div className="auth-stage">
-        <div className="ambient-stage" aria-hidden="true">
-          <div className="ambient-grid-overlay" />
-        </div>
+        <div className="auth-bg-backdrop" aria-hidden="true" />
         <motion.div
-          className="glass-layer-3"
-          style={{
-            width: '100%',
-            maxWidth: 420,
-            padding: '36px 32px',
-            textAlign: 'center',
-            zIndex: 2,
-          }}
+          className="auth-session-card"
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
         >
@@ -334,28 +325,28 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               <FinSightLogo size={52} className="app-logo auth-blend" style={{ cursor: 'pointer' }} />
             </Link>
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>Active Session Found</h2>
-          <p style={{ fontSize: 13.5, color: 'var(--text2)', marginBottom: 24, lineHeight: 1.5 }}>
-            Signed in as <strong style={{ color: 'var(--text)' }}>{data.userEmail || 'Active User'}</strong>.
+          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8, color: '#f0f8fa' }}>Active Session Found</h2>
+          <p style={{ fontSize: 13.5, color: '#b5ced4', marginBottom: 24, lineHeight: 1.5 }}>
+            Signed in as <strong style={{ color: '#f0f8fa' }}>{data.userEmail || 'Active User'}</strong>.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button
               type="button"
-              className="btn-primary"
-              style={{ width: '100%', padding: '11px', fontSize: 14 }}
+              className="auth-submit-btn"
+              style={{ width: '100%', padding: '11px', fontSize: 14, borderRadius: 10, border: 'none', cursor: 'pointer' }}
               onClick={() => nav(data.isAdmin ? '/admin' : '/dashboard')}
             >
               Continue to Dashboard
             </button>
             <button
               type="button"
-              className="btn-outline"
+              className="auth-google-pill"
               style={{
                 width: '100%',
                 padding: '11px',
                 fontSize: 13.5,
-                borderColor: 'rgba(239, 68, 68, 0.35)',
-                color: '#f87171',
+                borderColor: 'rgba(248, 113, 113, 0.35)',
+                color: '#fca5a5',
               }}
               onClick={() => logoutUser()}
             >
@@ -371,10 +362,8 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
 
   return (
     <div className="auth-stage">
-      {/* Subtle Architectural Stage Backdrop */}
-      <div className="ambient-stage" aria-hidden="true">
-        <div className="ambient-grid-overlay" />
-      </div>
+      {/* Security Padlock Background Layer */}
+      <div className="auth-bg-backdrop" aria-hidden="true" />
 
       {/* Centered Sliding Dual Card */}
       <motion.div
@@ -383,7 +372,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className={`glass-layer-3 auth-sliding-card${isSignup ? ' is-signup' : ''}`}>
+        <div className={`auth-sliding-card${isSignup ? ' is-signup' : ''}`}>
           {/* ─── LEFT HALF: SIGN UP FORM (Revealed when overlay slides right) ─── */}
           <section
             aria-label="Create account"
@@ -772,15 +761,15 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               {/* Centerpiece Headline + Unclipped Interactive 3D Ledger Card */}
               <div className="auth-showcase-hero">
                 <h2 className="type-editorial-display auth-showcase-headline">
-                  {isSignup ? (
+                    {isSignup ? (
                     <>
                       Start Your{' '}
-                      <TextDecode text="Ledger." style={{ color: 'var(--text3)' }} />
+                      <TextDecode text="Ledger." style={{ color: '#8eb8c2' }} />
                     </>
                   ) : (
                     <>
                       Personal Capital,{' '}
-                      <TextDecode text="Measured." style={{ color: 'var(--text3)' }} />
+                      <TextDecode text="Measured." style={{ color: '#8eb8c2' }} />
                     </>
                   )}
                 </h2>
