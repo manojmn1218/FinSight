@@ -225,18 +225,27 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     setAdminUsersList([]);
   }, []);
 
-  // Single expiration timer (avoids re-rendering all FinanceContext chart pages every second)
+  // Safe chunked expiration timer (prevents 32-bit setTimeout overflow on 30-day sessions)
   useEffect(() => {
     if (!sessionExpiresAt || !currentUserEmail) return;
-    const remaining = sessionExpiresAt - Date.now();
-    if (remaining <= 0) {
-      logoutUser();
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      logoutUser();
-    }, remaining);
-    return () => window.clearTimeout(timer);
+    let timerId: number | undefined;
+    const MAX_SAFE_TIMER_MS = 24 * 60 * 60 * 1000;
+
+    const scheduleCheck = () => {
+      const remaining = sessionExpiresAt - Date.now();
+      if (remaining <= 0) {
+        logoutUser();
+        return;
+      }
+      timerId = window.setTimeout(scheduleCheck, Math.min(remaining, MAX_SAFE_TIMER_MS));
+    };
+
+    scheduleCheck();
+    return () => {
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
+    };
   }, [sessionExpiresAt, currentUserEmail, logoutUser]);
 
   // Load user data from backend API

@@ -163,9 +163,9 @@ class ApiService {
         throw err;
       }
 
-      if (response.status === 401 || response.status === 403) {
-        // If unauthorized, clear invalid token
-        if (endpoint !== '/api/auth/login' && endpoint !== '/api/auth/register') {
+      if (response.status === 401) {
+        // Clear stored token only on 401 Unauthorized (never on plan/permission 403s)
+        if (!endpoint.startsWith('/api/auth/')) {
           this.setToken(null);
         }
       }
