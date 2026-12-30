@@ -1,8 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
+import AuthPortalPage from './pages/AuthPortalPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import PrivacyConsentBanner from './components/PrivacyConsentBanner';
 import DocumentMeta from './components/DocumentMeta';
@@ -61,8 +60,8 @@ export default function App() {
         <DocumentMeta />
         <Suspense fallback={<SkeletonHandoff variant="workspace" />}>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/login" element={<AuthPortalPage defaultMode="login" />} />
+          <Route path="/signup" element={<AuthPortalPage defaultMode="signup" />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/legal" element={<LegalPage />} />
           <Route path="/terms" element={<Navigate to="/legal#terms" replace />} />
