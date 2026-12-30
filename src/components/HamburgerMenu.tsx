@@ -14,8 +14,6 @@ import {
   HelpCircle,
   Shield,
   ShieldCheck,
-  Sun,
-  Moon,
   Eye,
   EyeOff,
   Timer,
@@ -43,14 +41,14 @@ const ACCOUNT_EXTRA_NAV = [
 ];
 
 /**
- * Component 2 of Navigation: Theme-synced Top Workspace Bar & Origin-Aware Hamburger Menu
- * containing all secondary tools, planning, and account routes removed from the sidebar.
+ * Component 2 of Navigation: Theme-synced Top Workspace Bar (Brand anchored left, Menu anchored right)
+ * & Origin-Aware Hamburger Menu containing all secondary tools, planning, and account routes.
  */
 export default function HamburgerMenu() {
   const loc = useLocation();
   const nav = useNavigate();
   const { data, setData, logoutUser, sessionTimeLeft } = useFinance();
-  const [theme, toggleTheme] = useThemeSync();
+  const [theme] = useThemeSync();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -104,7 +102,7 @@ export default function HamburgerMenu() {
           return (
             <motion.div
               key={item.path}
-              initial={{ opacity: 0, x: -6 }}
+              initial={{ opacity: 0, x: 6 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: Math.min(idx * 0.025, 0.14), duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             >
@@ -140,29 +138,15 @@ export default function HamburgerMenu() {
     <>
       <header className="workspace-topbar" data-theme={theme}>
         <div className="workspace-topbar-inner">
-          {/* Left: Hamburger Trigger + Brand Mark + Extra Route Breadcrumb */}
+          {/* Left: Anchored FinSight App Logo & Optional Active Extra Route Crumb */}
           <div className="workspace-topbar-left">
-            <button
-              ref={triggerRef}
-              type="button"
-              onClick={() => setOpen(v => !v)}
-              className={`hamburger-trigger${open ? ' open' : ''}${activeExtra ? ' has-active' : ''}`}
-              aria-expanded={open}
-              aria-controls="hamburger-nav-drawer"
-              aria-label={open ? 'Close features menu' : 'Open features menu'}
-            >
-              {open ? <X size={18} /> : <Menu size={18} />}
-              <span className="hamburger-trigger-label">Menu</span>
-              {activeExtra && !open && <span className="hamburger-active-dot" aria-hidden="true" />}
-            </button>
-
-            <Link to="/dashboard" className="workspace-brand">
-              <FinSightLogo size={32} className="app-logo" />
+            <Link to="/dashboard" className="workspace-brand" aria-label="FinSight Home">
+              <FinSightLogo size={34} className="app-logo" />
               <span
                 style={{
                   fontWeight: 900,
-                  fontSize: 18,
-                  letterSpacing: -0.4,
+                  fontSize: 18.5,
+                  letterSpacing: -0.45,
                   background: 'var(--grad)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
@@ -180,23 +164,26 @@ export default function HamburgerMenu() {
             )}
           </div>
 
-          {/* Right: Synced Theme Switch + Profile Pill */}
+          {/* Right: Profile Identity Pill + Hamburger Features Menu Trigger */}
           <div className="workspace-topbar-right">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="topbar-utility-btn"
-              aria-label={theme === 'dark' ? 'Switch to Swiss Slate Light theme' : 'Switch to Obsidian Dark theme'}
-              aria-pressed={theme === 'light'}
-            >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-              <span className="topbar-utility-label">{theme === 'dark' ? 'Light' : 'Obsidian'}</span>
-            </button>
-
             <Link to="/profile" className="topbar-profile-pill" title={data.userName || 'Account Profile'}>
               <span className="topbar-avatar">{initials}</span>
               <span className="topbar-username">{data.userName || 'Account'}</span>
             </Link>
+
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={() => setOpen(v => !v)}
+              className={`hamburger-trigger${open ? ' open' : ''}${activeExtra ? ' has-active' : ''}`}
+              aria-expanded={open}
+              aria-controls="hamburger-nav-drawer"
+              aria-label={open ? 'Close features menu' : 'Open features menu'}
+            >
+              {open ? <X size={18} /> : <Menu size={18} />}
+              <span className="hamburger-trigger-label">Menu</span>
+              {activeExtra && !open && <span className="hamburger-active-dot" aria-hidden="true" />}
+            </button>
           </div>
         </div>
       </header>
@@ -258,19 +245,9 @@ export default function HamburgerMenu() {
                 {renderSection('Account & Help', accountItems)}
               </div>
 
-              {/* Synced Theme + Stealth + Sign Out Controls */}
+              {/* Stealth + Sign Out Footer */}
               <div className="hamburger-panel-footer">
                 <div className="hamburger-quick-controls">
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    className="hamburger-footer-btn"
-                    aria-pressed={theme === 'light'}
-                  >
-                    {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-                    <span>{theme === 'dark' ? 'Swiss Light' : 'Obsidian Dark'}</span>
-                  </button>
-
                   <button
                     type="button"
                     onClick={() => setData({ stealthMode: !data.stealthMode })}
@@ -280,16 +257,16 @@ export default function HamburgerMenu() {
                     {data.stealthMode ? <EyeOff size={15} /> : <Eye size={15} />}
                     <span>{data.stealthMode ? 'Masked' : 'Stealth'}</span>
                   </button>
-                </div>
 
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="hamburger-signout-btn"
-                >
-                  <LogOut size={15} />
-                  <span>Sign Out</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="hamburger-signout-btn"
+                  >
+                    <LogOut size={15} />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
               </div>
             </motion.nav>
           </>

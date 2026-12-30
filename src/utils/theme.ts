@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
 import type React from 'react';
-import { pushToast } from './toast';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -56,12 +55,6 @@ export function toggleThemeWithInkWipe(e?: React.MouseEvent<HTMLElement>): Theme
   } else {
     applyTheme(next);
   }
-
-  pushToast(
-    next === 'light' ? 'Swiss Slate Light' : 'Obsidian Dark Mode',
-    `Synced workspace chrome to ${next === 'light' ? 'Light Slate' : 'Obsidian Dark'}.`,
-    'info'
-  );
 
   return next;
 }

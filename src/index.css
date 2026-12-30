@@ -168,7 +168,6 @@
 }
 
 :root[data-theme="light"] .hamburger-trigger,
-:root[data-theme="light"] .topbar-utility-btn,
 :root[data-theme="light"] .topbar-profile-pill,
 :root[data-theme="light"] .hamburger-footer-btn:not(.active) {
   background: rgba(15, 23, 42, 0.04);
@@ -181,7 +180,6 @@
 }
 
 :root[data-theme="light"] .hamburger-trigger:hover,
-:root[data-theme="light"] .topbar-utility-btn:hover,
 :root[data-theme="light"] .topbar-profile-pill:hover,
 :root[data-theme="light"] .hamburger-footer-btn:not(.active):hover,
 :root[data-theme="light"] .hamburger-item:not(.active):hover,
@@ -1727,7 +1725,7 @@ textarea:focus-visible {
 .workspace-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   text-decoration: none;
   color: inherit;
   flex-shrink: 0;
@@ -1752,33 +1750,6 @@ textarea:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.topbar-utility-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text2);
-  font-size: 12.5px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
-}
-
-.topbar-utility-btn:hover {
-  color: var(--text);
-  background: var(--surface-hover);
-  border-color: var(--border-hover);
-}
-
-.topbar-utility-btn:active {
-  transform: scale(0.96);
 }
 
 .topbar-profile-pill {
@@ -1835,7 +1806,8 @@ textarea:focus-visible {
 .hamburger-menu-panel {
   position: fixed;
   top: 68px;
-  left: max(16px, calc((100vw - 1320px) / 2 + var(--main-pad-x, 40px)));
+  right: max(16px, calc((100vw - 1320px) / 2 + var(--main-pad-x, 40px)));
+  left: auto;
   z-index: 99;
   width: min(344px, calc(100vw - 32px));
   max-height: calc(100svh - 156px);
@@ -1847,7 +1819,7 @@ textarea:focus-visible {
   -webkit-backdrop-filter: blur(28px) saturate(165%);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-studio), var(--studio-specular-rim);
-  transform-origin: top left;
+  transform-origin: top right;
   overflow: hidden;
   color: var(--text);
 }
@@ -2091,12 +2063,12 @@ textarea:focus-visible {
     padding: 0 16px;
   }
   .hamburger-menu-panel {
-    left: 16px;
+    right: 16px;
+    left: auto;
     max-height: calc(100svh - 140px);
   }
   .hamburger-trigger-label,
   .topbar-username,
-  .topbar-utility-label,
   .workspace-crumb {
     display: none;
   }
