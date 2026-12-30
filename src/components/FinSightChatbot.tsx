@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Send, Trash2, ShieldCheck, ChevronDown, Loader2, HelpCircle } from 'lucide-react';
+import { Bot, Send, Trash2, ChevronDown, Loader2, HelpCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { useFinance } from '../context/FinanceContext';
 
@@ -34,8 +34,6 @@ export default function FinSightChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [storageLabel, setStorageLabel] = useState<string>('Redis Memory');
-  const [storageConnected, setStorageConnected] = useState<boolean>(false);
   const hydratedEmailRef = useRef<string>('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     return [
@@ -73,10 +71,6 @@ export default function FinSightChatbot() {
         hydratedEmailRef.current = userKey;
         api.getChatbotHistory()
           .then(res => {
-            if (res.storage) {
-              setStorageConnected(res.storage.connected);
-              setStorageLabel(res.storage.connected ? 'Redis Active' : 'Local Chat DB');
-            }
             if (Array.isArray(res.messages) && res.messages.length > 0) {
               setMessages(
                 res.messages.map(m => ({
@@ -86,10 +80,7 @@ export default function FinSightChatbot() {
               );
             }
           })
-          .catch(() => {
-            setStorageConnected(false);
-            setStorageLabel('Session Memory');
-          });
+          .catch(() => undefined);
       }
     }
   }, [isOpen, messages, data.userEmail]);
@@ -116,11 +107,6 @@ export default function FinSightChatbot() {
       }));
 
       const res = await api.sendChatbotMessage(query, history);
-
-      if (res.storage) {
-        setStorageConnected(res.storage.connected);
-        setStorageLabel(res.storage.connected ? 'Redis Active' : 'Local Chat DB');
-      }
 
       const aiMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
@@ -262,24 +248,9 @@ export default function FinSightChatbot() {
                     <Bot size={20} />
                   </div>
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <h3 style={{ fontSize: 14, fontWeight: 700, margin: 0, color: 'var(--text)' }}>
-                        FinSight AI
-                      </h3>
-                      <span
-                        style={{
-                          fontSize: 11.5,
-                          fontWeight: 700,
-                          padding: '2px 7px',
-                          borderRadius: 6,
-                          background: 'rgba(16, 185, 129, 0.15)',
-                          color: 'var(--green)',
-                          border: '1px solid rgba(16, 185, 129, 0.3)',
-                        }}
-                      >
-                        Python Active
-                      </span>
-                    </div>
+                    <h3 style={{ fontSize: 14, fontWeight: 700, margin: 0, color: 'var(--text)' }}>
+                      FinSight AI
+                    </h3>
                     <p style={{ fontSize: 12, color: 'var(--text2)', margin: '2px 0 0 0' }}>
                       Account and platform assistant
                     </p>
@@ -306,40 +277,6 @@ export default function FinSightChatbot() {
                     <ChevronDown size={18} />
                   </button>
                 </div>
-              </div>
-
-              {/* Guardrail & Storage Scope Notice Badge */}
-              <div
-                style={{
-                  padding: '8px 14px',
-                  background: 'var(--surface)',
-                  borderBottom: '1px solid var(--border)',
-                  fontSize: 12,
-                  color: 'var(--text2)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <ShieldCheck size={13} color="var(--green)" />
-                  <span>FinSight &amp; account scope</span>
-                </span>
-                <span
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: 999,
-                    background: storageConnected ? 'rgba(52, 211, 153, 0.14)' : 'var(--bg3)',
-                    color: storageConnected ? 'var(--green)' : 'var(--text3)',
-                    border: `1px solid ${storageConnected ? 'rgba(52, 211, 153, 0.3)' : 'var(--border)'}`,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {storageLabel}
-                </span>
               </div>
 
               {/* Messages Body */}
