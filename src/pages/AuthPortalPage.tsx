@@ -20,6 +20,7 @@ import InteractiveCard3D from '../components/3d/InteractiveCard3D';
 import TextDecode from '../components/motion/TextDecode';
 import ProgressButton from '../components/motion/ProgressButton';
 import SkeletonHandoff from '../components/motion/SkeletonHandoff';
+import { useGoogleConfig } from '../components/GoogleOAuthShell';
 
 function GoogleIcon() {
   return (
@@ -132,10 +133,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
     };
   }, []);
 
-  const hasGoogleClientId = Boolean(
-    import.meta.env.VITE_GOOGLE_CLIENT_ID &&
-    import.meta.env.VITE_GOOGLE_CLIENT_ID !== 'FINSIGHT_PLACEHOLDER_CLIENT_ID'
-  );
+  const { hasGoogleClientId, googleClientId } = useGoogleConfig();
 
   const navigateAfterAuth = (authEmail: string, isAdmin?: boolean, target: 'dashboard' | 'onboarding' | 'auto' = 'auto') => {
     const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'finsight27@gmail.com').toLowerCase();
@@ -289,7 +287,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
 
   const handleCustomGoogleClick = () => {
     setInfoMsg(
-      'Google OAuth is ready. Add VITE_GOOGLE_CLIENT_ID in .env to enable one-click popup sign-in.'
+      'Google OAuth requires VITE_GOOGLE_CLIENT_ID in Vercel/local .env (or GOOGLE_CLIENT_ID on Render) and your domain added in Google Cloud Authorized Origins.'
     );
   };
 
@@ -394,6 +392,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               <div className="auth-google-slot">
                 {hasGoogleClientId ? (
                   <GoogleLogin
+                    key={googleClientId}
                     onSuccess={handleGoogleSuccess}
                     onError={() => setSignupError('Google sign-up was cancelled or failed.')}
                     theme="filled_black"
@@ -587,6 +586,7 @@ export default function AuthPortalPage({ defaultMode }: AuthPortalPageProps) {
               <div className="auth-google-slot">
                 {hasGoogleClientId ? (
                   <GoogleLogin
+                    key={googleClientId}
                     onSuccess={handleGoogleSuccess}
                     onError={() => setLoginError('Google sign-in was cancelled or failed.')}
                     theme="filled_black"

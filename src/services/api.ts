@@ -198,6 +198,12 @@ class ApiService {
   }
 
   // --- Auth ---
+  async getAuthConfig() {
+    return this.request<{ googleClientId: string | null }>('/api/auth/config', {
+      method: 'GET',
+    });
+  }
+
   async register(email: string, password: string, name: string, rememberMe = false) {
     const data = await this.request<AuthFlowResponse>('/api/auth/register', {
       method: 'POST',

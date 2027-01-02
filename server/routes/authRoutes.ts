@@ -592,6 +592,16 @@ router.post('/change-password', authenticateToken, async (req: AuthenticatedRequ
   }
 });
 
+// GET /api/auth/config — public runtime Google OAuth client ID discovery
+router.get('/config', (_req, res: Response) => {
+  const rawId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+  const isConfigured =
+    rawId.length > 0 &&
+    rawId !== 'FINSIGHT_PLACEHOLDER_CLIENT_ID' &&
+    !rawId.includes('your_google_client_id');
+  return res.json({ googleClientId: isConfigured ? rawId : null });
+});
+
 // GET /api/auth/me
 router.get('/me', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
