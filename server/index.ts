@@ -13,7 +13,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { initDatabase, db } from './config/db';
+import { initDatabase, ensureDatabaseReady, db } from './config/db';
 import { initRedisChatStore, getRedisChatStatus } from './services/redisChatStore';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
@@ -182,6 +182,12 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+// Ensure MongoDB connection / fallback initialization has settled before data/auth routes execute
+app.use('/api', async (_req, _res, next) => {
+  await ensureDatabaseReady();
+  next();
+});
+
 // Mount Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
@@ -206,10 +212,10 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
   res.status(status).json({ error: message });
 });
 
-// Start Server
+// Start Server: bind port immediately so Render / local Vite proxies never hit ECONNREFUSED during DB connect
 async function start() {
-  await initDatabase();
-  await initRedisChatStore();
+  void initDatabase();
+  void initRedisChatStore();
 
   const serverPort = Number(PORT);
   const sslKeyPath = process.env.SSL_KEY_PATH;

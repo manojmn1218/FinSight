@@ -114,15 +114,48 @@ class ApiService {
     return this.token;
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}, retries = 1): Promise<T> {
+  private resolveApiBase(): string {
+    const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^(localhost|127\.0\.0\.1)(:\d+)?/i.test(raw)) return `http://${raw}`;
+    return `https://${raw}`;
+  }
+
+  private buildConnectionError(apiBase: string, err: unknown): Error {
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+    if (apiBase) {
+      return new Error(
+        `Cannot reach FinSight API at ${apiBase}. Verify the server is awake (Render Free tier can take ~30s to wake) and CORS allows this origin.`,
+        { cause: err }
+      );
+    }
+
+    if (isLocalHost) {
+      return new Error(
+        'Cannot connect to FinSight backend server. Please make sure the server is running on http://127.0.0.1:5000 (run "npm run dev").',
+        { cause: err }
+      );
+    }
+
+    return new Error(
+      'Backend API URL is not configured for this deployment. Set VITE_API_URL to your Render backend URL in Vercel Environment Variables and redeploy.',
+      { cause: err }
+    );
+  }
+
+  private async request<T>(endpoint: string, options: RequestInit = {}, retries = 2): Promise<T> {
     const method = (options.method || 'GET').toUpperCase();
-    const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    const apiBase = this.resolveApiBase();
     const url = apiBase ? `${apiBase}${endpoint}` : endpoint;
     const token = this.getToken();
     const dedupKey = method === 'GET' ? `${url}::${token ? token.slice(-12) : 'anon'}` : null;
 
     // Coalesce concurrent identical in-flight GET calls (StrictMode, double mounts, overlapping polls)
-    if (dedupKey && !options.signal && retries === 1) {
+    if (dedupKey && !options.signal && retries === 2) {
       const existing = this.inflightGets.get(dedupKey);
       if (existing) {
         return existing as Promise<T>;
@@ -145,9 +178,9 @@ class ApiService {
           credentials: 'include',
         });
       } catch (err: unknown) {
-        // If server is still booting up (takes ~3s to connect to MongoDB), give it one retry
+        // Retry transient startup/cold-start connection failures
         if (retries > 0) {
-          await new Promise(res => setTimeout(res, 1200));
+          await new Promise(res => setTimeout(res, retries === 2 ? 1000 : 1800));
           return this.request<T>(endpoint, options, retries - 1);
         }
 
@@ -155,12 +188,15 @@ class ApiService {
         const errMsg = err instanceof Error ? err.message : String(err || '');
         const isNetworkErr = errName === 'TypeError' || errMsg.toLowerCase().includes('fetch');
         if (isNetworkErr) {
-          throw new Error(
-            'Cannot connect to FinSight backend server. Please make sure the server is running on http://127.0.0.1:5000 (run "npm run dev").',
-            { cause: err }
-          );
+          throw this.buildConnectionError(apiBase, err);
         }
         throw err;
+      }
+
+      // Retry Vite proxy 503 / Render gateway 502-503 while backend finishes starting
+      if ((response.status === 502 || response.status === 503) && retries > 0) {
+        await new Promise(res => setTimeout(res, retries === 2 ? 1200 : 2000));
+        return this.request<T>(endpoint, options, retries - 1);
       }
 
       if (response.status === 401) {
@@ -180,7 +216,7 @@ class ApiService {
       return data as T;
     };
 
-    if (dedupKey && !options.signal && retries === 1) {
+    if (dedupKey && !options.signal && retries === 2) {
       const promise = execute().finally(() => {
         this.inflightGets.delete(dedupKey);
       });

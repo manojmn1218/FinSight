@@ -10,8 +10,20 @@ import { getErrorMessage } from '../utils/helpers';
 
 let isMongoConnected = false;
 let mongoConnectionError: string | null = null;
+let dbInitPromise: Promise<void> | null = null;
+
+export function ensureDatabaseReady(): Promise<void> {
+  if (!dbInitPromise) {
+    dbInitPromise = runInitDatabase();
+  }
+  return dbInitPromise;
+}
 
 export async function initDatabase(): Promise<void> {
+  return ensureDatabaseReady();
+}
+
+async function runInitDatabase(): Promise<void> {
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
