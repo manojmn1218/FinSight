@@ -37,11 +37,15 @@ export function generateToken(user: UserDocument, rememberMe = false): string {
 export function setAuthCookie(res: Response, token: string, rememberMe = false): void {
   const isProduction = process.env.NODE_ENV === 'production';
   const isSecure = isProduction || process.env.ENFORCE_HTTPS === 'true';
+  const crossOriginCookies = isSecure && process.env.CROSS_ORIGIN_COOKIES !== 'false';
+  const sameSite: 'none' | 'strict' | 'lax' = isProduction
+    ? (crossOriginCookies ? 'none' : 'strict')
+    : 'lax';
 
   res.cookie(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isSecure,
-    sameSite: isProduction ? 'strict' : 'lax', // 'lax' for local cross-origin Vite dev, 'strict' in production
+    sameSite,
     ...(rememberMe ? { maxAge: REMEMBER_SESSION_MS } : {}),
     path: '/',
   });
@@ -53,11 +57,15 @@ export function setAuthCookie(res: Response, token: string, rememberMe = false):
 export function clearAuthCookie(res: Response): void {
   const isProduction = process.env.NODE_ENV === 'production';
   const isSecure = isProduction || process.env.ENFORCE_HTTPS === 'true';
+  const crossOriginCookies = isSecure && process.env.CROSS_ORIGIN_COOKIES !== 'false';
+  const sameSite: 'none' | 'strict' | 'lax' = isProduction
+    ? (crossOriginCookies ? 'none' : 'strict')
+    : 'lax';
 
   res.clearCookie(AUTH_COOKIE_NAME, {
     httpOnly: true,
     secure: isSecure,
-    sameSite: isProduction ? 'strict' : 'lax',
+    sameSite,
     path: '/',
   });
 }

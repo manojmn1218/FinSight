@@ -51,16 +51,18 @@ app.use(compression({ threshold: 1024 }));
 // HTTPS ENFORCEMENT & HSTS (SSL/TLS)
 // ═══════════════════════════════════════════════
 
-// Enforce HTTPS redirection in production or when ENFORCE_HTTPS=true
+// Enforce HTTPS redirection in production or when ENFORCE_HTTPS=true (exempt Render /api/health probe)
 app.use((req, res, next) => {
   const isProduction = process.env.NODE_ENV === 'production';
   const forceHttps = process.env.ENFORCE_HTTPS === 'true' || isProduction;
 
   if (forceHttps) {
-    const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
-    if (!isHttps) {
-      const host = req.headers.host || `localhost:${PORT}`;
-      return res.redirect(301, `https://${host}${req.originalUrl || req.url}`);
+    if (req.path !== '/api/health') {
+      const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+      if (!isHttps) {
+        const host = req.headers.host || `localhost:${PORT}`;
+        return res.redirect(301, `https://${host}${req.originalUrl || req.url}`);
+      }
     }
     // Strict-Transport-Security (HSTS): 1 year duration, includes subdomains & preload
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
@@ -86,24 +88,38 @@ const allowedOrigins = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
   ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL.replace(/\/$/, '')] : []),
-  ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim().replace(/\/$/, '')) : []),
+  ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim().replace(/\/$/, '')).filter(Boolean) : []),
 ];
+
+function isOriginAllowed(origin: string): boolean {
+  const normalized = origin.replace(/\/$/, '');
+  if (allowedOrigins.includes(normalized)) return true;
+
+  // Allow Vercel preview & production deployments when explicitly enabled
+  if (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app$/i.test(normalized)) {
+    return true;
+  }
+
+  // Support wildcard entries in ALLOWED_ORIGINS like https://*.vercel.app
+  return allowedOrigins.some(pattern => {
+    if (!pattern.includes('*')) return false;
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '[a-z0-9.-]+');
+    return new RegExp(`^${escaped}$`, 'i').test(normalized);
+  });
+}
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow non-browser requests (e.g. mobile apps, curl, internal checks)
+    // Allow non-browser requests (health checks, server-to-server, curl)
     if (!origin) return callback(null, true);
 
     const isProduction = process.env.NODE_ENV === 'production';
     if (isProduction) {
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS policy blocked access from origin ${origin}`));
+      return callback(null, isOriginAllowed(origin));
     }
 
     // In local development, permit localhost/127.0.0.1 on any port or listed origins
-    if (allowedOrigins.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) {
+    if (isOriginAllowed(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) {
       return callback(null, true);
     }
     return callback(null, true);

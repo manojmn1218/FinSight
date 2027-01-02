@@ -11,6 +11,7 @@ import { getMockConsentResponse, getMockConsentStatus, getMockFIData } from './s
 
 // Check if we're in mock/dev mode
 const IS_MOCK = import.meta.env.DEV || import.meta.env.VITE_SETU_MOCK === 'true';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export interface ConsentResult {
   consentId: string;
@@ -53,7 +54,7 @@ export async function createConsent(mobileNumber: string): Promise<ConsentResult
     };
   }
 
-  const res = await fetch('/api/setu/create-consent', {
+  const res = await fetch(`${API_BASE}/api/setu/create-consent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ mobileNumber }),
@@ -77,7 +78,7 @@ export async function checkConsentStatus(consentId: string): Promise<ConsentStat
     return getMockConsentStatus(consentId);
   }
 
-  const res = await fetch(`/api/setu/consent-status?consentId=${encodeURIComponent(consentId)}`);
+  const res = await fetch(`${API_BASE}/api/setu/consent-status?consentId=${encodeURIComponent(consentId)}`);
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: 'Failed to check consent status' }));
@@ -101,7 +102,7 @@ export async function fetchBankData(consentId: string): Promise<BankDataResult> 
     return { transactions, accountInfo };
   }
 
-  const res = await fetch('/api/setu/fetch-data', {
+  const res = await fetch(`${API_BASE}/api/setu/fetch-data`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ consentId }),

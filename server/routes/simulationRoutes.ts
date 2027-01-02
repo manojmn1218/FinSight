@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authenticateToken, type AuthenticatedRequest } from '../middleware/auth';
-import { getErrorMessage } from '../utils/helpers';
+import { getErrorMessage, resolvePythonServiceUrl } from '../utils/helpers';
 
 function compoundFutureValue(principal: number, monthlySip: number, monthlyRate: number, months: number): number {
   if (months <= 0) return principal;
@@ -12,7 +12,7 @@ function compoundFutureValue(principal: number, monthlySip: number, monthlyRate:
 }
 
 const router = Router();
-const PYTHON_SERVICE_URL = process.env.PYTHON_CHATBOT_URL || 'http://127.0.0.1:5005';
+const PYTHON_SERVICE_URL = resolvePythonServiceUrl();
 
 // GET /api/simulations/status
 router.get('/status', async (_req, res) => {

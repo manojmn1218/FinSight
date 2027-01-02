@@ -1,0 +1,85 @@
+services:
+  # ═══════════════════════════════════════════════
+  # FinSight Backend API (Node.js + Express)
+  # ═══════════════════════════════════════════════
+  - type: web
+    name: finsight-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: ENFORCE_HTTPS
+        value: "true"
+      - key: CROSS_ORIGIN_COOKIES
+        value: "true"
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false # Set to your Vercel production URL, e.g. https://finsight.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false # Comma-separated origins (custom domain + Vercel URL)
+      - key: ADMIN_EMAIL
+        value: finsight27@gmail.com
+      - key: MONGODB_URI
+        sync: false # MongoDB Atlas connection string
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false # Upstash Redis REST URL for AI chat & job queue
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false # Upstash Redis REST token
+      - key: GEMINI_API_KEY
+        sync: false # Google Gemini API key
+      - key: GOOGLE_CLIENT_ID
+        sync: false # Google OAuth 2.0 Web Client ID
+      - key: TWILIO_SENDGRID_API_KEY
+        sync: false # Optional: SendGrid API key for OTP emails
+      - key: TWILIO_EMAIL_FROM
+        value: security@finsight.com
+      - key: RAZORPAY_KEY_ID
+        sync: false # Optional: Razorpay Key ID
+      - key: RAZORPAY_KEY_SECRET
+        sync: false # Optional: Razorpay Key Secret
+      - key: SETU_BASE_URL
+        value: https://aa-sandbox.setu.co
+      - key: SETU_CLIENT_ID
+        sync: false
+      - key: SETU_CLIENT_SECRET
+        sync: false
+      - key: SETU_PRODUCT_INSTANCE_ID
+        sync: false
+      - key: SETU_REDIRECT_URL
+        sync: false
+      - key: PYTHON_CHATBOT_URL
+        fromService:
+          type: web
+          name: finsight-chatbot
+          property: hostport
+
+  # ═══════════════════════════════════════════════
+  # FinSight Python Microservice (Chatbot + Pandas + Monte Carlo)
+  # ═══════════════════════════════════════════════
+  - type: web
+    name: finsight-chatbot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r chatbot_service/requirements.txt
+    startCommand: gunicorn --chdir chatbot_service app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/simulations/status
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

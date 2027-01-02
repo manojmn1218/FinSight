@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticateToken, type AuthenticatedRequest } from '../middleware/auth';
 import { db } from '../config/db';
+import { resolvePythonServiceUrl } from '../utils/helpers';
 import { getChatRateLimiter } from '../../lib/redis';
 import {
   appendChatMessages,
@@ -11,7 +12,7 @@ import {
 } from '../services/redisChatStore';
 
 const router = Router();
-const PYTHON_CHATBOT_URL = process.env.PYTHON_CHATBOT_URL || 'http://127.0.0.1:5005';
+const PYTHON_CHATBOT_URL = resolvePythonServiceUrl();
 
 router.get('/status', authenticateToken, (_req, res) => {
   res.json(getRedisChatStatus());

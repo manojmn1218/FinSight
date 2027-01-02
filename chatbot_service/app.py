@@ -35,7 +35,7 @@ app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}})
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-PORT = int(os.getenv("CHATBOT_PORT", "5005"))
+PORT = int(os.getenv("PORT") or os.getenv("CHATBOT_PORT") or "5005")
 
 # Initialize Gemini Client if key is configured
 genai_client = None

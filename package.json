@@ -3,9 +3,13 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "concurrently -k -n \"BACKEND,FRONTEND,CHATBOT\" -c \"cyan,magenta,yellow\" \"npm run server:watch\" \"npm run client\" \"npm run chatbot\"",
     "client": "vite --port 5173 --strictPort --force",
+    "start": "tsx server/index.ts",
     "server": "tsx server/index.ts",
     "server:watch": "tsx watch server/index.ts",
     "chatbot": "python chatbot_service/app.py",
@@ -41,7 +45,8 @@
     "react-dom": "^19.2.6",
     "react-router-dom": "^7.17.0",
     "recharts": "^3.8.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -62,7 +67,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
-    "tsx": "^4.23.15",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12"

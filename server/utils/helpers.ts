@@ -29,3 +29,13 @@ export function mongooseJsonTransform(
   delete ret.__v;
   return ret;
 }
+
+/** Normalizes local or Render-injected service URLs (adding protocol when missing). */
+export function resolvePythonServiceUrl(): string {
+  const raw = (process.env.PYTHON_CHATBOT_URL || 'http://127.0.0.1:5005').trim().replace(/\/$/, '');
+  if (!raw) return 'http://127.0.0.1:5005';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  // Internal host:port injected by Render Blueprint uses HTTP inside private network
+  if (raw.includes(':')) return `http://${raw}`;
+  return `https://${raw}`;
+}

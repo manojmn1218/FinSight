@@ -320,7 +320,7 @@ FinSight/
 │   │   └── WealthSimulations.tsx # Interactive Monte Carlo & retirement dashboard
 │   ├── context/FinanceContext.tsx# Unified state management, balance sync & stealth mode
 │   ├── pages/                    # Application page views
-│   │   ├── LoginPage.tsx         # Clean split-panel auth with 30-day session toggle
+│   │   ├── AuthPortalPage.tsx    # Sliding dual-pane auth portal with 30-day session toggle
 │   │   ├── DashboardPage.tsx     # Primary KPI and overview workspace
 │   │   ├── TransactionsPage.tsx  # Statement parser, filtering & export workspace
 │   │   ├── AnalyticsPage.tsx     # Cash flow analysis & category charts
@@ -330,13 +330,36 @@ FinSight/
 │   │   ├── ReportsPage.tsx       # Audit-ready statement generator
 │   │   ├── PremiumPage.tsx       # Pricing tiers with Razorpay checkout
 │   │   └── admin/                # Admin Dashboard, Users, Revenue, Settings, Database
-│   ├── services/api.ts           # Typed Axios/Fetch client with credentials handling
+│   ├── services/api.ts           # Typed Fetch client with request dedupe & credentials
 │   └── utils/                    # Formatting, types, Razorpay helper, statement parser
-├── .env.example                  # Environment configuration template
+├── .env.example                  # Local full-stack environment template
+├── .env.render.example           # Render backend production env template
+├── .env.vercel.example           # Vercel frontend production env template
 ├── package.json                  # Scripts & dependencies
-├── vite.config.ts                # Vite config & API reverse proxy
-└── vercel.json                   # Vercel deployment configuration
+├── render.yaml                   # Render Blueprint (Express API + Python microservice)
+├── vite.config.ts                # Vite config, precompression (.br/.gz) & dev proxy
+└── vercel.json                   # Vercel SPA rewrites, AlphaVantage proxy & CDN headers
 ```
+
+---
+
+## ☁️ Production Deployment (Render Backend + Vercel Frontend)
+
+### 1. Deploy Backend Services on Render
+1. Push this repository to GitHub and in the **Render Dashboard** choose **New → Blueprint** selecting your repo (uses [`render.yaml`](render.yaml)).
+2. Render automatically creates:
+   - **`finsight-api`** (`node`): builds with `npm ci`, starts with `npm start` (`tsx server/index.ts`), and health-checks `/api/health`.
+   - **`finsight-chatbot`** (`python`): builds `chatbot_service/requirements.txt`, starts with `gunicorn`, and health-checks `/api/simulations/status`.
+3. Fill the secret variables listed in [`.env.render.example`](.env.render.example) inside Render's Environment tab (most importantly `MONGODB_URI`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `GEMINI_API_KEY`, `FRONTEND_URL`, and `ALLOWED_ORIGINS`).
+
+### 2. Deploy Frontend on Vercel
+1. In the **Vercel Dashboard**, import the same GitHub repository (auto-detected as **Vite** using `vercel.json`).
+2. Add the variables from [`.env.vercel.example`](.env.vercel.example) under **Settings → Environment Variables**:
+   - `VITE_API_URL=https://<your-render-api-service>.onrender.com`
+   - `VITE_GOOGLE_CLIENT_ID` (if using Google OAuth)
+   - `VITE_ADMIN_EMAIL`
+   - `VITE_RAZORPAY_KEY_ID` (if using Razorpay checkout)
+3. Redeploy Vercel, then copy the live `https://...vercel.app` URL into `FRONTEND_URL` and `ALLOWED_ORIGINS` on Render (and Google OAuth Authorized Origins if enabled).
 
 ---
 

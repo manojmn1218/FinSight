@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { resolvePythonServiceUrl } from '../utils/helpers';
 
 export const FIN_CATEGORIES = [
   'Food & Dining',
@@ -671,7 +672,7 @@ Return JSON with this exact schema:
 
   // Try 2: Python Microservice with PyMuPDF Engine
   try {
-    const pythonUrl = process.env.PYTHON_CHATBOT_URL || 'http://127.0.0.1:5005';
+    const pythonUrl = resolvePythonServiceUrl();
     const pyRes = await fetch(`${pythonUrl}/api/simulations/parse-statement`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
